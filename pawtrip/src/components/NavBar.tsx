@@ -6,7 +6,6 @@ import { useMyProfile } from '@/api/profile';
 import { useAuth } from '@/auth/AuthProvider';
 import { Avatar } from '@/components/ui/Avatar';
 import { Icon } from '@/components/ui/Icon';
-import { useInShell } from '@/components/shell/ShellContext';
 import { COLUMN } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
@@ -15,7 +14,7 @@ export const NAV_HEIGHT = 56;
 
 /**
  * The app's top navigation bar, the same on every signed-in screen: the PawTrip logo (back to all trips)
- * on the left and your avatar (profile) on the right. Settings live on the profile page.
+ * on the left and your avatar (profile) on the right. Calendar, settings and profile sit on the right.
  */
 export function NavBar() {
   const { t } = useT();
@@ -33,28 +32,14 @@ export function NavBar() {
         <Pressable onPress={() => router.navigate('/calendar')} accessibilityRole="button" accessibilityLabel={t('shell.calendar')} hitSlop={8}>
           <Icon name="tab-plan" size={34} />
         </Pressable>
+        <Pressable onPress={() => router.navigate('/settings')} accessibilityRole="button" accessibilityLabel={t('trips.settings')} hitSlop={8}>
+          <Icon name="nav-settings" size={34} />
+        </Pressable>
         <Pressable onPress={() => router.navigate('/profile')} accessibilityRole="button" accessibilityLabel={t('profile.title')} hitSlop={8}>
           <Avatar id={userId ?? 'me'} name={me.data?.display_name} url={me.data?.avatar_url} size={36} />
         </Pressable>
         </View>
       </View>
     </View>
-  );
-}
-
-/** Settings gear: only shown at the top right of the profile page. */
-export function GearButton({ size = 40 }: { size?: number }) {
-  const { t } = useT();
-  const inShell = useInShell();
-  const th = useTheme();
-  if (inShell) return null; // settings are in the rail
-  return (
-    <Pressable
-      onPress={() => router.push('/settings')}
-      accessibilityRole="button"
-      accessibilityLabel={t('trips.settings')}
-      style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: th.card, borderWidth: 2, borderColor: th.line, alignItems: 'center', justifyContent: 'center' }}>
-      <Icon name="nav-settings" size={Math.round(size * 0.8)} />
-    </Pressable>
   );
 }

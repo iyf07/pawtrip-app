@@ -14,7 +14,7 @@ export const NAV_HEIGHT = 56;
 
 /**
  * The app's top navigation bar, the same on every signed-in screen: the PawTrip logo (back to all trips)
- * on the left and your avatar (profile) on the right. Calendar, settings and profile sit on the right.
+ * on the left; calendar, settings and your avatar (profile) on the right.
  */
 export function NavBar() {
   const { t } = useT();

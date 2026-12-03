@@ -681,7 +681,7 @@ Save/discard ✓/✗ buttons use the new `ui/RingButton.tsx` (profile, dog page,
 
 ### later 36 (Claude)
 - **Share popup**: the share buttons (trip invite, family invite code, profile ID) no longer jump to the system share dialog. New `components/ShareSheet.tsx` (bottom sheet on phone, centred dialog on desktop): shows the text to send, 复制文字, 复制链接 (when there is a link), 更多方式 (system share, only where available). Not clicked through in the browser; tsc/eslint silent.
-- **Paw tap effect**: `components/PawTap.tsx` wraps the app; every click/tap shows a paw print (`logo-paw`) that pops and fades in 600 ms. Details in `docs/animations.md` #12.
+- **Paw tap effect**: removed (user request, 2026-12-03); `PawTap.tsx` deleted, animation #12 dropped from `docs/animations.md`.
 
 ### later 37 (Claude)
 Top `NavBar` icons now behave like the tabs: the current section's icon widens (60 px vs 32 px) and scales up, the others narrow, 0.5 s, with cross-page memory (`useTabGrow(on, 'nav:<icon>')`). Checked at 375 px. The desktop vertical rail in `DesktopShell` is unchanged.
@@ -925,3 +925,5 @@ User requested retry. Confirmed remote `main`, reran typecheck and ESLint, check
 
 ### 2026-11-19 (Codex) — circle transitions and friend list
 Added a coloured integrated-paw circle navigation icon, periwinkle friend list, and matching expand/settle transitions for family and friends in both directions. Added explicit desktop back controls on those two pages; ordinary navigation remains the fallback when measurements are unavailable. Checked the mobile family and friend entry/back paths and desktop friend entry; typecheck and lint run before release. Frontend only; no database changes. Claim released.
+
+2026-12-03 Removed the click/tap dog effect (`PawTap`): deleted the component and its wrapper in `app/_layout.tsx` (kept a plain `flex: 1` View), dropped animation #12 from `docs/animations.md`. Merged `main` into the cloud branch (took main's NavBar/profile; my earlier settings-button move was obsolete because settings are now in the avatar menu). Google-login report (can't switch account after sign-out) is a hypothesis only: `signInWithGoogle` lacks `prompt: 'select_account'`; not fixed or verified, needs the user's reproduction. No claim held.

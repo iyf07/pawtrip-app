@@ -21,7 +21,7 @@ import { Reveal } from '@/components/ui/Reveal';
 import { SwipeRow } from '@/components/ui/SwipeRow';
 import { ConfirmSheet } from '@/components/ui/Sheet';
 import { goBackTo } from '@/lib/nav';
-import { AddButton, BentoAction, BentoCard } from '@/features/circle/Bento';
+import { BentoAction, BentoCard, RoundButton } from '@/features/circle/Bento';
 import { isTransforming, runContainerReturn, setContainerTransformTarget } from '@/lib/container-transform';
 
 /** 我的伙伴: people you often travel with. Adding one needs their yes. */
@@ -84,7 +84,7 @@ export function BuddiesScreen() {
   );
 
   return (
-    <Screen nav top={<Header title={t('bd.title')} showLeftInShell left={<BackButton label={t('nav.back')} onPress={() => runContainerReturn('friends', () => goBackTo('/circle'))} />} />} size="narrow">
+    <Screen nav top={<Header title={t('bd.title')} showLeftInShell left={<BackButton label={t('nav.back')} onPress={() => runContainerReturn('friends', () => goBackTo('/circle'))} />} right={<RoundButton label={t('bd.addTitle')} onPress={() => setAdding(true)} />} />} size="narrow">
       {buddies.isPending ? (
         <PageSkeleton cards={3} />
       ) : buddies.isError && !buddies.data ? (
@@ -116,7 +116,7 @@ export function BuddiesScreen() {
           {all.length === 0 ? (
             <EmptyState icon="tab-members" title={t('bd.emptyTitle')} />
           ) : null}
-          {mine.length > 0 ? <BentoCard index={incoming.length} tone="periwinkle" right={<AddButton label={t('bd.addTitle')} onPress={() => setAdding(true)} />}>
+          {mine.length > 0 ? <BentoCard index={incoming.length} tone="periwinkle">
             {mine.map((b, i) => (
               <Reveal key={b.userId} index={incoming.length + i}><SwipeRow enabled={b.status === 'accepted'} radius={0} onTrigger={() => setAskRemove(b)}><View style={{ backgroundColor: th.periwinkle }}><Pressable
                 onPress={() => openBuddy(b)}

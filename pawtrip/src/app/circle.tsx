@@ -12,7 +12,6 @@ import { Header, Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { BENTO_GAP, Tile, TileHeader, bentoUnits } from '@/features/circle/Bento';
 import { DogAccordion } from '@/features/circle/DogAccordion';
-import { NotificationTile } from '@/features/circle/NotificationTile';
 import { PeopleRow } from '@/features/circle/PeopleRow';
 import { AddFriendSheet } from '@/features/buddies/AddFriendSheet';
 import { FamilyCreateSheet, FamilyInviteSheet } from '@/features/family/FamilySheets';
@@ -48,7 +47,6 @@ export default function Circle() {
   const sideW = wide ? half : col * 2 + BENTO_GAP;
   const heroW = sideW;
   const heroH = row * 2 + BENTO_GAP;
-  const small = Math.max(0, (sideW - BENTO_GAP) / 2); // a 1×1 card
   const list = dogs.data ?? [];
   const friends = (buddies.data ?? []).filter((b) => b.status === 'accepted');
   const family = fam.data?.family ?? null;
@@ -136,8 +134,8 @@ export default function Circle() {
     });
   };
   const friendsTile = (
-    <View ref={friendsRef} collapsable={false} style={{ width: small, height: row }}>
-            <Tile index={2} width={small} height={row} tone="periwinkle" onPress={openFriends} accessibilityLabel={t('family.friends')}>
+    <View ref={friendsRef} collapsable={false} style={{ width: sideW, height: row }}>
+            <Tile index={2} width={sideW} height={row} tone="periwinkle" onPress={openFriends} accessibilityLabel={t('family.friends')}>
               <View style={pad}>
                 <TileHeader ink={th.onTint} title={t('family.friends')} addLabel={t('bd.addTitle')} onAdd={() => setAddingFriend(true)} />
                 {friends.length === 0 ? <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="tab-members" size={56} /></View> : (
@@ -152,8 +150,6 @@ export default function Circle() {
     </View>
   );
 
-  const notifyTile = <NotificationTile index={3} width={small} height={row} />;
-
   return (
     <Screen nav size={wide ? "wide" : "narrow"} top={<Header title={t('circle.title')} />}>
       <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ marginTop: 8, gap: BENTO_GAP }}>
@@ -162,9 +158,9 @@ export default function Circle() {
             {wide ? (
               <View style={{ flexDirection: 'row', gap: BENTO_GAP, alignItems: 'flex-start' }}>
                 {heroTile}
-                <View style={{ gap: BENTO_GAP }}>{familyTile}<View style={{ flexDirection: 'row', gap: BENTO_GAP }}>{friendsTile}{notifyTile}</View></View>
+                <View style={{ gap: BENTO_GAP }}>{familyTile}<View style={{ flexDirection: 'row', gap: BENTO_GAP }}>{friendsTile}</View></View>
               </View>
-            ) : <>{heroTile}{familyTile}<View style={{ flexDirection: 'row', gap: BENTO_GAP }}>{friendsTile}{notifyTile}</View></>}
+            ) : <>{heroTile}{familyTile}<View style={{ flexDirection: 'row', gap: BENTO_GAP }}>{friendsTile}</View></>}
           </>
         ) : null}
       </View>

@@ -12,6 +12,7 @@ import { useMyDogs } from '@/api/dogs';
 import { useMyProfile } from '@/api/profile';
 import { useTrips, type TripListItem } from '@/api/trips';
 import { useAuth } from '@/auth/AuthProvider';
+import { NotificationBell } from '@/components/NotificationBell';
 import { Avatar, AvatarStack, DogAvatar } from '@/components/ui/Avatar';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { Meta, Text } from '@/components/ui/Text';
@@ -110,6 +111,7 @@ function Rail({ section }: { section: Section }) {
       {item('trips', 'nav-trips', t('shell.trips'), () => goTab('/trips'))}
       {item('circle', 'nav-circle', t('shell.circle'), () => { router.setParams({ friend: undefined, add: undefined }); goTab('/circle'); })}
       <View style={{ flex: 1 }} />
+      <NotificationBell size={30} box={48} radius={14} />
       {item('settings', 'nav-settings', t('shell.settings'), () => goTab('/settings'))}
       <Pressable
         onPress={() => goTab('/profile')}

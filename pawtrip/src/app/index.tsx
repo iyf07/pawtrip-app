@@ -12,7 +12,6 @@ import { Header, Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { useToast } from '@/components/ui/Toast';
 import { AddButton, BENTO_GAP, BentoAction, BentoCard, Tile, TileHeader, bentoUnits } from '@/features/circle/Bento';
-import { NotificationTile } from '@/features/circle/NotificationTile';
 import { CatIcon } from '@/features/plan/CatIcon';
 import { catEmoji, dayItems, typeOfCat } from '@/features/plan/model';
 import type { CatKey } from '@/constants/theme';
@@ -59,7 +58,6 @@ export default function Home() {
   const half = Math.max(0, (width - BENTO_GAP) / 2);
   const row = wide ? Math.round(((width - 3 * BENTO_GAP) / 4) * 0.9) : phoneRow;
   const sideW = wide ? half : col * 2 + BENTO_GAP;
-  const small = Math.max(0, (sideW - BENTO_GAP) / 2);
   const pad = { flex: 1, padding: 18, gap: 6 } as const;
   const people = (trip?.trip_members ?? []).map((m) => ({ id: m.user_id, name: m.profiles?.display_name, url: m.profiles?.avatar_url }));
 
@@ -91,7 +89,7 @@ export default function Home() {
   );
 
   const weatherTile = (
-    <Tile index={1} width={small} height={row} tone="tint">
+    <Tile index={1} width={sideW} height={row} tone="tint">
       <View style={pad}>
         <TileHeader ink={th.onTint} title={t('home.weather')} />
         {wx ? (
@@ -170,13 +168,13 @@ export default function Home() {
               <View style={{ flexDirection: 'row', gap: BENTO_GAP, alignItems: 'flex-start' }}>
                 <View style={{ flex: 1, minWidth: 0 }}>{timelineCard}</View>
                 <View style={{ gap: BENTO_GAP, width: sideW }}>
-                  <View style={{ flexDirection: 'row', gap: BENTO_GAP }}>{weatherTile}<NotificationTile index={3} width={small} height={row} /></View>
+                  <View style={{ flexDirection: 'row', gap: BENTO_GAP }}>{weatherTile}</View>
                   {recommendTile}
                 </View>
               </View>
             ) : (
               <>
-                <View style={{ flexDirection: 'row', gap: BENTO_GAP }}>{weatherTile}<NotificationTile index={3} width={small} height={row} /></View>
+                <View style={{ flexDirection: 'row', gap: BENTO_GAP }}>{weatherTile}</View>
                 {timelineCard}
                 {recommendTile}
               </>

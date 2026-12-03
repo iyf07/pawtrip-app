@@ -52,7 +52,7 @@ function FamilyInterests({ index, members }: { index: number; members: FamilyMem
 }
 
 /** The family tab on the friends page: create a family, invite friends, see members, leave. Members share all their dogs. */
-export function FamilyPanel() {
+export function FamilyPanel({ editMode }: { editMode: boolean }) {
   const { t } = useT();
   const th = useTheme();
   const toast = useToast();
@@ -82,7 +82,6 @@ export function FamilyPanel() {
   const [inviting, setInviting] = useState(params.invite === '1');
   // pencil edit mode (admin): rename, remove members, disband
   const [editName, setEditName] = useState<string | null>(null); // the rename sheet
-  const [editMode, setEditMode] = useState(false); // edit mode: members can be removed, the name can be changed
   const [askLeave, setAskLeave] = useState(false);
   const [askRemove, setAskRemove] = useState<{ id: string; name: string } | null>(null);
 
@@ -131,7 +130,7 @@ export function FamilyPanel() {
                 <Text weight={800} size={32} numberOfLines={1} style={{ flex: 1, color: th.onTint }}>{state.family.name}</Text>
                 <Icon name="ui-pencil" size={28} />
               </Pressable>
-            ) : <Text weight={800} size={32} numberOfLines={1} style={{ color: th.onTint }}>{state.family.name}</Text>}
+            ) : null}
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 20 }}>
               {state.members.map((m) => (
                 <View key={m.userId} style={{ width: 88, alignItems: 'center', gap: 6 }}>
@@ -166,7 +165,6 @@ export function FamilyPanel() {
           {state.isAdmin ? (
             <View style={{ flexDirection: 'row', gap: BENTO_GAP }}>
               <BentoAction index={1} icon={<Icon name="tab-members" size={56} />} label={t('family.invite')} onPress={() => setInviting(true)} />
-              <BentoAction index={2} icon={<Icon name={editMode ? 'ui-save' : 'ui-pencil'} size={56} />} label={editMode ? t('family.done') : t('family.edit')} onPress={() => setEditMode((v) => !v)} />
             </View>
           ) : (
             <View style={{ flexDirection: 'row' }}>

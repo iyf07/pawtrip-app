@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useMyProfile } from '@/api/profile';
 import { useAuth } from '@/auth/AuthProvider';
+import { NotificationBell } from '@/components/NotificationBell';
 import { Avatar } from '@/components/ui/Avatar';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { PressScale } from '@/components/ui/PressScale';
@@ -57,19 +58,29 @@ export function NavBar() {
           {left.map(btn)}
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
-          <Pressable onPress={() => setMenu(true)} accessibilityRole="button" accessibilityState={{ expanded: menu }} accessibilityLabel={t('profile.title')} hitSlop={8} style={{ marginLeft: 6 }}>
-            <Avatar id={userId ?? 'me'} name={me.data?.display_name} url={me.data?.avatar_url} size={34} border={onAccount ? 3 : 2} />
-          </Pressable>
+          <NotificationBell size={26} box={34} radius={17} renderTrigger={({ count, open }) => (
+            <>
+              <Pressable onPress={() => setMenu(true)} accessibilityRole="button" accessibilityState={{ expanded: menu }} accessibilityLabel={t('profile.title')} hitSlop={8} style={{ marginLeft: 6 }}>
+                <Avatar id={userId ?? 'me'} name={me.data?.display_name} url={me.data?.avatar_url} size={34} border={onAccount ? 3 : 2} />
+                {count > 0 ? <View accessible accessibilityLabel={t('notif.title')} style={{ position: 'absolute', top: -2, right: -2, width: 12, height: 12, borderRadius: 6, backgroundColor: th.danger, borderWidth: 2, borderColor: th.card }} /> : null}
+              </Pressable>
+              <Modal visible={menu} transparent animationType="fade" onRequestClose={() => setMenu(false)}>
+                <Pressable onPress={() => setMenu(false)} accessibilityLabel="Close" style={{ flex: 1 }}>
+                  <View style={{ position: 'absolute', top: insets.top + NAV_HEIGHT - 6, right: 12, minWidth: 190, backgroundColor: th.card, borderRadius: 18, borderWidth: 2, borderColor: th.line, paddingVertical: 4, boxShadow: `0 8px 24px -6px ${th.shadow}` }}>
+                    <Pressable onPress={() => { setMenu(false); open(); }} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 16 }}>
+                      <Icon name="nav-notifications" size={28} />
+                      <Text weight={800} style={{ flex: 1 }}>{t('notif.title')}</Text>
+                      {count > 0 ? <View style={{ minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 6, backgroundColor: th.danger, alignItems: 'center', justifyContent: 'center' }}><Text plain weight={800} size={12} style={{ color: '#FFFFFF', lineHeight: 15 }}>{count}</Text></View> : null}
+                    </Pressable>
+                    {menuItem('nav-profile', t('profile.title'), () => goTab('/profile'))}
+                    {menuItem('nav-settings', t('shell.settings'), () => goTab('/settings'))}
+                  </View>
+                </Pressable>
+              </Modal>
+            </>
+          )} />
         </View>
       </View>
-      <Modal visible={menu} transparent animationType="fade" onRequestClose={() => setMenu(false)}>
-        <Pressable onPress={() => setMenu(false)} accessibilityLabel="Close" style={{ flex: 1 }}>
-          <View style={{ position: 'absolute', top: insets.top + NAV_HEIGHT - 6, right: 12, minWidth: 190, backgroundColor: th.card, borderRadius: 18, borderWidth: 2, borderColor: th.line, paddingVertical: 4, boxShadow: `0 8px 24px -6px ${th.shadow}` }}>
-            {menuItem('nav-profile', t('profile.title'), () => goTab('/profile'))}
-            {menuItem('nav-settings', t('shell.settings'), () => goTab('/settings'))}
-          </View>
-        </Pressable>
-      </Modal>
     </View>
   );
 }

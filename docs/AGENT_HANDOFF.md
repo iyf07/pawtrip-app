@@ -112,6 +112,8 @@ Collections are plural, one item adds `[id]`: `/` (trip list), `/trips/new`, `/t
 
 ## 5. Decisions (append; never silently rewrite — mark old ones "superseded by …")
 
+- 2026-12-03: The user requested arrow-free sunrise and sunset icons; sunrise is golden yellow and sunset is warm orange. This supersedes rule 4b's earlier directional arrows and sunset palette.
+
 - 2026-12-03: User requested a fresh icon redesign under `docs/icon-style-rules.md`, generated individually with restrained request frequency; the new 20–25% paw size supersedes earlier smaller-paw prompts. This explicitly authorizes the redesign held in the earlier 2026-12-03 decision.
 
 - 2026-12-03: **Icon audit (PM + customer view, user asked for it).** Rule of thumb: an icon is added only when it replaces text or makes scanning faster AND customers need no learning; otherwise none. **Keep icons:** nav entries; plan activity categories; weather; the 6 human + 7 dog trait scales and levels; interests, diets, dog interests; notification bell; empty-state illustrations; universal actions (+, pencil, copy, share, back, bell); leader crown / dog-arrangement badges; item-detail row icons (they replace field labels); swipe-to-delete trash (no text there). **No icon:** primary buttons with clear text (save, generate, send code, sign in); destructive actions (delete trip, archive, sign out, disband: text + consequence, red is enough); settings options; dates/times/places/counts; form field labels; status already shown by colour; secondary links; running-text tags; a decorative icon on a data row. **One meaning per icon:** the key = "join with a code" only (join trip, family code), no longer the password. **New/new-ish features get icon + short text** (customers do not know the icon yet). Changes made: removed the note icon beside the email on the profile, the key icon for password (now a small text button), the archive icon and the trash icon on the trip's archive/delete buttons; replaced the ✨ emoji on "AI 排程" with the plan icon and gave "全部转为想法" the ideas icon. **Done later the same day:** a 10 px text label under every nav icon (phone top bar `NavBar`: button 46/66 × 48 px, icon 24; desktop rail: 62 px tiles, icon 34). **Open (needs new art):** a dedicated sparkle icon for AI plan (use `tab-plan` meanwhile). Do not add icons outside this rule.
@@ -193,6 +195,8 @@ Process
 All icons are to be redone/checked against `docs/icon-style-rules.md` (rules 1–8 + prompt template + QA list). The user generates art with ChatGPT; agents only maintain the rules, QA and wire files in. Paw colour = category (palette only), one paw per icon blended in, one outline colour/weight, white sticker border, flat fills, 1024/80%, faces only on dog icons (mascot). Cut 8 unused icons; redo `scale-*`, `ui-*`, food `int-*` first. Supersedes the "do not redo icons without asking" rule for these groups only.
 
 ## 6. State of the project (update whenever it changes)
+
+- 2026-12-03: Arrow-free sunrise/sunset icons deployed to Expo `v9vppcxn0w`, app commit `2f2218e`; production served the exported bundle. Originals are in `/Users/ivan/workplace/icons/2026-12-03-sunrise-sunset/`.
 
 - 2026-12-03: All nine new-style weather icons deployed to Expo `fq1soisl7q`, app commit `1d8afaf`; production domain served the expected bundle. Remaining icon groups are not yet redesigned under the updated rules. Generate sequentially in small batches; mascot-dependent icons require the character reference first.
 
@@ -352,7 +356,6 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 ### 8.2 Active work (claims) — add a row when you start, delete it when you finish
 | Since | Agent | What | Files / area | Status |
 |---|---|---|---|---|
-| 2026-12-03 | Codex | Remove sunrise/sunset arrows and distinguish their colours | weather icon assets, icon rules | In progress |
 
 
 
@@ -1045,3 +1048,6 @@ All nine weather icons completed one by one under the revised medium-paw rule an
 
 ### 2026-12-03 (Claude, local, later 21) — plan boxes 1×1, dog edit button
 `PlanBoxes` now uses `bentoUnits` (same 1×1 as circle/home). Dog page: the "编辑狗狗" box is gone; a round pencil button (`ui-pencil`) sits at the top right of the hero photo (`Hero right`) and opens the same edit sheet. Not seen signed-in. (A sunrise/sunset icon-rule edit was made and then reverted: the user said that line was not meant for me.)
+
+### 2026-12-03 (Codex) — sunrise and sunset icons
+Regenerated the two icons sequentially without arrows, using golden sunrise and warm orange sunset, retaining integrated paws. Cleaned the 512 and 1024 assets, inspected them and the local home page, and passed tsc and ESLint. Deployed Expo `v9vppcxn0w`, app commit `2f2218e`; the production domain served the exported bundle. No backend changes; claim released.

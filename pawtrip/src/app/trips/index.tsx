@@ -4,7 +4,7 @@ import { Pressable, View } from 'react-native';
 
 import { useAuth } from '@/auth/AuthProvider';
 import { useDeleteTrip, useLeaveTrip, useTrips, type TripListItem } from '@/api/trips';
-import { AvatarStack, DogAvatar } from '@/components/ui/Avatar';
+import { TripFaces } from '@/components/TripFaces';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { PageSkeleton } from '@/components/ui/Skeleton';
@@ -38,7 +38,6 @@ export default function Trips() {
 
   const card = (trip: TripListItem, i: number, w: number, h: number) => {
     const done = trip.status === 'completed';
-    const people = trip.trip_members.map((m) => ({ id: m.user_id, name: m.profiles?.display_name, url: m.profiles?.avatar_url }));
     return (
       <SwipeRow key={trip.id} radius={BENTO_RADIUS} onTrigger={() => setAskTrip(trip)}>
         <Tile index={i} width={w} height={h} tone={tone(trip.status)} onPress={() => router.push({ pathname: '/trips/[id]/plan', params: { id: trip.id } })} accessibilityLabel={trip.name}>
@@ -48,9 +47,8 @@ export default function Trips() {
               <Text weight={800} size={22} numberOfLines={2} style={{ color: th.onTint }}>{trip.name}</Text>
               {cityState(trip.place) ? <Text weight={700} size={12} numberOfLines={1} style={{ color: th.onTint, opacity: 0.7 }}>{cityState(trip.place)}</Text> : null}
             </View>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <AvatarStack people={people} max={3} size={26} />
-              {trip.trip_dogs.slice(0, 2).map((d) => <DogAvatar key={d.dog_id} url={d.dogs?.photo_url ?? null} size={24} />)}
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <TripFaces trip={trip} size={26} max={4} />
             </View>
           </View>
         </Tile>

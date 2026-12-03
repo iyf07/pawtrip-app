@@ -1,4 +1,5 @@
 import { Image } from 'expo-image';
+import { usePhotoInk } from '@/lib/photo-ink';
 import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 
@@ -90,8 +91,9 @@ export function BentoCard({ index = 0, title, right, tone = 'card', children, st
  */
 export function Hero({ index = 0, color, photoUrl, avatar, title, subtitle, right, children, minHeight = 220 }: { index?: number; color: string; photoUrl?: string | null; avatar?: ReactNode; title: string; subtitle?: string; right?: ReactNode; children?: ReactNode; minHeight?: number }) {
   const th = useTheme();
-  const ink = photoUrl ? '#FFFFFF' : th.onTint;
-  const shadow = photoUrl ? { textShadowColor: 'rgba(0,0,0,0.5)', textShadowRadius: 6 } : null;
+  const pi = usePhotoInk(photoUrl);
+  const ink = photoUrl ? pi.color : th.onTint;
+  const shadow = photoUrl ? pi.shadow : null;
   return (
     <Reveal index={index} style={{ width: '100%' }}>
       <View style={{ borderRadius: BENTO_RADIUS, backgroundColor: color, minHeight, overflow: 'hidden', justifyContent: 'flex-end', padding: 18, boxShadow: `0 10px 24px -14px ${th.shadow}` }}>

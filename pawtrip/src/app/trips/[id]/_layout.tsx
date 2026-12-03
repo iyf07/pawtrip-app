@@ -92,7 +92,7 @@ export default function TripLayout() {
             title={trip.name}
             onTitlePress={() => setShowInfo(true)}
             titleAccessibilityLabel={t('trip.openInfo', { name: trip.name })}
-            right={<TripFaces trip={trip} />}
+            right={<TripFaces trip={trip} expandable />}
           />
         }>
         <Tabs tabBar={(props) => <TripTabBar {...props} />} screenOptions={{ headerShown: false, tabBarPosition: wide ? 'top' : 'bottom', sceneStyle: { backgroundColor: th.bg } }}>

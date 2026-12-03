@@ -1,4 +1,5 @@
 import { Image } from 'expo-image';
+import { usePhotoInk } from '@/lib/photo-ink';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, ScrollView, View } from 'react-native';
 
@@ -17,6 +18,16 @@ const THUMB_WIDE = 74;
 const THUMB_GAP = 8;
 const THUMB_MS = 420;
 
+/** The whole photo, never cropped: it sits over a blurred copy of itself that fills the rest of the tile. */
+function FullPhoto({ uri, w, h, onLoad }: { uri: string; w: number; h: number; onLoad?: () => void }) {
+  return (
+    <View style={{ width: w, height: h }}>
+      <Image source={{ uri }} blurRadius={24} style={{ position: 'absolute', top: 0, left: 0, width: w, height: h, opacity: 0.9 }} contentFit="cover" cachePolicy="memory-disk" />
+      <Image source={{ uri }} onLoad={onLoad} style={{ width: w, height: h }} contentFit="contain" cachePolicy="memory-disk" />
+    </View>
+  );
+}
+
 /** A dog photo that appears as a rounded window opening from the centre outward once the image has loaded. */
 function CenterReveal({ uri, w, h, ms }: { uri: string; w: number; h: number; ms: number }) {
   const [p] = useState(() => new Animated.Value(0));
@@ -25,7 +36,7 @@ function CenterReveal({ uri, w, h, ms }: { uri: string; w: number; h: number; ms
   return (
     <Animated.View pointerEvents="none" style={{ position: 'absolute', left: lerp(w / 2, 0), top: lerp(h / 2, 0), width: lerp(0, w), height: lerp(0, h), borderRadius: lerp(Math.min(w, h) / 2, 0), overflow: 'hidden' }}>
       <Animated.View style={{ position: 'absolute', left: lerp(-w / 2, 0), top: lerp(-h / 2, 0), width: w, height: h }}>
-        <Image source={{ uri }} onLoad={start} style={{ width: w, height: h }} contentFit="cover" cachePolicy="memory-disk" />
+        <FullPhoto uri={uri} w={w} h={h} onLoad={start} />
       </Animated.View>
     </Animated.View>
   );
@@ -61,7 +72,7 @@ function HeroLayer({ dog, w, h, first, onLoaded }: { dog: Dog; w: number; h: num
   const photo = !!dog.photo_url;
   return (
     <View style={{ position: 'absolute', top: 0, left: 0, width: w, height: h, backgroundColor: dogColor(dog.id, th), overflow: 'hidden' }}>
-      {photo ? (first ? <CenterReveal uri={dog.photo_url!} w={w} h={h} ms={REVEAL_FIRST_MS} /> : <Image source={{ uri: dog.photo_url! }} onLoad={onLoaded} style={{ width: w, height: h }} contentFit="cover" cachePolicy="memory-disk" />) : <View style={{ position: 'absolute', top: 64, left: 0, right: 0, alignItems: 'center' }}><DogAvatar url={null} size={72} border={0} /></View>}
+      {photo ? (first ? <CenterReveal uri={dog.photo_url!} w={w} h={h} ms={REVEAL_FIRST_MS} /> : <FullPhoto uri={dog.photo_url!} w={w} h={h} onLoad={onLoaded} />) : <View style={{ position: 'absolute', top: 64, left: 0, right: 0, alignItems: 'center' }}><DogAvatar url={null} size={72} border={0} /></View>}
     </View>
   );
 }
@@ -120,8 +131,9 @@ export function DogAccordion({ dogs, onOpenDog }: { dogs: Dog[]; onOpenDog: (id:
   };
 
   const photo = !!dog.photo_url;
-  const ink = photo ? '#FFFFFF' : th.text;
-  const shadow = photo ? { textShadowColor: 'rgba(0,0,0,0.5)', textShadowRadius: 6 } : null;
+  const pi = usePhotoInk(dog.photo_url);
+  const ink = photo ? pi.color : th.text;
+  const shadow = photo ? pi.shadow : null;
   const weight = dogWeightLabel(dog);
   const tags = dogTraitKeys(dog).map((k) => t(k as Key)).join(' · ');
   const W = size.w;

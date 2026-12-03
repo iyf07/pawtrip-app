@@ -1,7 +1,7 @@
 # PawTrip icon style rules (DRAFT, being agreed with the user on a call, 2026-12-03)
 
 Goal: every icon looks drawn by one hand. The user generates the art with ChatGPT; these rules are what the prompt and the QA check use.
-Status: rules 1–7 agreed. Rule 8 (keep/cut/redo) is a first proposal awaiting the user's review. Still open: ChatGPT prompt template, QA checklist.
+Status: rules 1–7 agreed. Rules 1–8 agreed (8 = keep/cut/redo list, approved). Sections 9–10: prompt template and QA checklist.
 
 ## 1. Basic drawing
 Rounded, even-weight outline + a few flat fills; the paw print is the small brand fill. Round corners and round line ends only.
@@ -48,7 +48,7 @@ One outline colour for the whole set (dark cocoa `#6B4F3A`). No other outline co
 - No faces on `cat-*`, `int-*`, `diet-*`, `wx-*`, `ui-*`, `tab-*`: objects only.
 - People: simple round head, gender-neutral, no hairstyle.
 
-## 8. Keep / cut / redo (PROPOSAL, 2026-12-03; principle: icons only where they replace text or aid scanning)
+## 8. Keep / cut / redo (agreed 2026-12-03; principle: icons only where they replace text or aid scanning)
 Usage check done against `src` (scale-* are built dynamically as `scale-<stem>-<1..5>`, so all 65 are in use).
 
 **Cut (no reference in code; verify once more, then delete file + registry entry, do not redo):**
@@ -62,3 +62,27 @@ Usage check done against `src` (scale-* are built dynamically as `scale-<stem>-<
 **Keep, then fix only the individual icons that break rules 2–5 (check one by one with the QA list):**
 `cat-*` (9), `wx-*` (9), `nav-*` (9), `diet-*` (7), `pin-*` (3), `tab-*` (3), `logo-paw`, `int-*` non-food (14), `dog-int-*`, `dog-with`, `empty-*` (6 in use), `mood-ok`, `mood-yay`.
 Unused-in-code weather icons (`wx-fog` etc. may be built dynamically): keep.
+
+## 9. ChatGPT prompt template (copy, fill the {…} parts)
+```
+Create ONE standalone PawTrip UI icon, part of one consistent set. Attach 3 existing approved icons of the same group as the style reference and match them exactly.
+Style: chunky rounded dark cocoa outline (#6B4F3A), the same weight on every icon (about 3% of the width), round corners and round line ends. Flat fills only, soft muted warm colours, no gradients, no shadows, no glow, at most one small white highlight at the top-left. A clean white die-cut sticker border around the whole silhouette, the same thickness as the references.
+Paw print: exactly ONE small paw print (at most a quarter of the icon), blended into the object ({how: e.g. as the logo on the cup / cut-out in the plate}); only if impossible, a small badge at the bottom-right. Paw colour: {soft blue | peach | mint | lavender | apricot | sand}, from the palette only.
+Palette only: cream #FFF0C4, soft blue #CDE7F0, mint #E2F3E9, peach #FDE5D8, lavender #EDE6F8, butter #FFF3B8, sand #ECE3D6, gold #FFC72C, ink #6B4F3A.
+Composition: square 1024x1024, pure flat white background, icon fills 80%, centred, equal margin, nothing cropped. Front eye-level view, at most a slight tilt. One main subject plus at most one small accessory.
+Faces: {no face and no people | the PawTrip corgi mascot (cream and white, same eyes, ears and collar as the references)}.
+No text, numbers, letters, extra decoration, specks or grids.
+Subject: {what the icon shows}. {For a set: keep subject, size, angle and position identical to the other levels; change only {details}.}
+```
+Output: one icon per image; filename `{name}.png`; keep the 1024 master in `assets/icons/masters`, the 512 version in `assets/icons`.
+
+## 10. QA checklist (every generated icon, before it goes into the app)
+1. Exactly one paw print, small, blended in (or a bottom-right badge if blending is impossible).
+2. Paw colour matches the group table in rule 4 and comes from the palette.
+3. Outline colour and weight match the references; no other outline colour.
+4. White sticker border present, same thickness; flat fills, no gradient or shadow.
+5. 1024 square, 80% fill, centred, nothing cropped, flat white background.
+6. Front view; for sets: same subject, size, angle, position at every level.
+7. Face only on dog-related icons and it is the mascot; no faces on objects.
+8. Still readable at 24 px next to its neighbours (view it small on the contact sheet).
+9. No text, numbers or specks.

@@ -187,6 +187,9 @@ Process
 - 2026-12-03: **Standing instruction (user): every change is committed, pushed and deployed automatically.** Deploy = merge into `main` (the GitHub Action `deploy.yml` deploys on push to main). Cloud sessions work on `claude/remote-control-5unb8k`, open a PR and merge it. Frontend only; Supabase function/migration changes still need a backend deploy (see the backend repo).
 - 2026-12-03: **AI trip planner** (user request). Plan tab → leader-only "✨ AI 排程": the leader may type a free-text request; the `plan-trip` Edge Function (backend repo, Gemini, same pattern as `recommend`) reads the trip, everyone's travel scales/interests/diets, each dog's traits, the weather and what is already planned (all with the caller's RLS, no names/addresses sent), and returns a **draft** (max 6 entries/day, validated server-side: sane times 06:00–23:00, no overlaps with the plan or each other, no stay/transit). The app shows the draft; "加入计划" inserts the entries as **confirmed** plan items (`source='ai-plan'`, leader only; dogs default to going along), "重新生成" asks again. Nothing is written by the function itself. Cap: 10 generations per person per day (`plan_generations` table, service role only). Needs backend deploy (see log); until then the button shows a generic error.
 
+### 2026-12-03 — Icon style rulebook (decision, agreed with the user on a call)
+All icons are to be redone/checked against `docs/icon-style-rules.md` (rules 1–8 + prompt template + QA list). The user generates art with ChatGPT; agents only maintain the rules, QA and wire files in. Paw colour = category (palette only), one paw per icon blended in, one outline colour/weight, white sticker border, flat fills, 1024/80%, faces only on dog icons (mascot). Cut 8 unused icons; redo `scale-*`, `ui-*`, food `int-*` first. Supersedes the "do not redo icons without asking" rule for these groups only.
+
 ## 6. State of the project (update whenever it changes)
 
 - 2026-11-19: Circle icon and family/friends transitions deployed to Expo production `nhnrocm5s2`, app commit `3579173`. Typecheck and ESLint passed; mobile family and friend round trips and desktop friend navigation were checked.
@@ -1018,3 +1021,6 @@ All my earlier plan-page updates (bento row, overview tiles, "⋯" menu, trimmed
 
 ### 2026-12-03 (Claude, local, later 19) — day change animation, wider selected day
 `useDayBox(day)` now also owns `x`: on every day change the header's weather/date and the timeline window slide in from the side of the new day (next day from the right, earlier from the left, 340 ms, fading with distance; `slideStyle`). The strip's `DayChip` uses `useTabGrow` like the nav bar: the selected day is wider (92 vs 54) and slightly larger, gold pill. The old content does not slide out (the new day just slides in). Not seen in a browser (signed-in).
+
+### 2026-12-03 (Claude, local, later 20) — icon style rulebook
+Wrote `docs/icon-style-rules.md` with the user on a voice call: rules 1–8, ChatGPT prompt template, QA checklist; no icon files changed yet (8 unused icons still to be deleted after a re-check; redo batches go through the user's ChatGPT agent).

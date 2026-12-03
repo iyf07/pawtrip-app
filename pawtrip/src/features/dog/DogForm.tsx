@@ -14,7 +14,6 @@ import { ScaleInput, scaleStem } from '@/components/ScaleInput';
 import { Button } from '@/components/ui/Button';
 import { DogAvatar } from '@/components/ui/Avatar';
 import { Segmented } from '@/components/ui/Chip';
-import { Icon } from '@/components/ui/Icon';
 import { Field } from '@/components/ui/Field';
 import { ConfirmSheet, Sheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
@@ -23,8 +22,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useT, type Key } from '@/i18n';
 import { deletePhotoByUrl } from '@/lib/photos';
 import { dogScales } from '@/constants/options';
-import { PressScale } from '@/components/ui/PressScale';
-import { BENTO_GAP, BentoCard, BentoColumns, Hero } from '@/features/circle/Bento';
+import { BENTO_GAP, BentoCard, BentoColumns, Hero, RoundButton } from '@/features/circle/Bento';
 import { dogColor } from '@/features/circle/dogColor';
 import { dogWeightLabel } from '@/lib/dog-weight';
 import { clearContainerOrigin, isTransforming, setContainerTransformTarget } from '@/lib/container-transform';
@@ -58,7 +56,7 @@ export function DogForm({ dog, onClose, children }: { dog: Dog; onClose: () => v
   const body = (
     <View style={{ gap: BENTO_GAP, marginTop: 8 }}>
       <View ref={heroRef} collapsable={false}><Hero index={0} minHeight={260} color={dogColor(dog.id, th)} photoUrl={dog.photo_url} avatar={<DogAvatar url={null} size={92} />} title={dog.name} subtitle={weight ?? undefined}
-        right={<PressScale onPress={() => setEditing(true)} accessibilityRole="button" accessibilityLabel={t('dog.edit')} hitSlop={6} style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.7)', alignItems: 'center', justifyContent: 'center' }}><Icon name="ui-pencil" size={22} /></PressScale>}>
+        right={<RoundButton glass icon="ui-pencil" label={t('dog.edit')} onPress={() => setEditing(true)} />}>
         <DogTraits dog={scales} ink={dog.photo_url ? '#FFFFFF' : undefined} />
       </Hero></View>
       <ExpandGroup><BentoColumns

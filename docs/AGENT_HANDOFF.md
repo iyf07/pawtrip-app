@@ -1051,3 +1051,6 @@ All nine weather icons completed one by one under the revised medium-paw rule an
 
 ### 2026-12-03 (Codex) — sunrise and sunset icons
 Regenerated the two icons sequentially without arrows, using golden sunrise and warm orange sunset, retaining integrated paws. Cleaned the 512 and 1024 assets, inspected them and the local home page, and passed tsc and ESLint. Deployed Expo `v9vppcxn0w`, app commit `2f2218e`; the production domain served the exported bundle. No backend changes; claim released.
+
+### 2026-12-03 (Claude, local, later 22) — one round button, profile edit, trips plus menu
+`RoundButton` (Bento.tsx, 32 px, `glass` = translucent white, else peach; glyph or icon) is now the single round action button: `TileHeader` plus, `AddButton`, and the new pencil "edit" button (dog hero top right via `Hero right`, profile via new `PersonHeader right`). The "编辑狗狗" / "编辑资料" boxes are gone. Trips page: the new / join boxes are gone; a plus in the header opens a small sheet with two cards (new trip, join with code), so the page holds only trip boxes. Home page still has its own join box. Not seen signed-in.

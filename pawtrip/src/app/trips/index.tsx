@@ -12,7 +12,7 @@ import { Header, Screen } from '@/components/ui/Screen';
 import { ConfirmSheet, Sheet } from '@/components/ui/Sheet';
 import { SwipeRow } from '@/components/ui/SwipeRow';
 import { Text } from '@/components/ui/Text';
-import { BENTO_GAP, BENTO_RADIUS, BentoAction, Tile, type Tone } from '@/features/circle/Bento';
+import { BENTO_GAP, BENTO_RADIUS, BentoAction, RoundButton, Tile, type Tone } from '@/features/circle/Bento';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
 import { datesLabel } from '@/lib/dates';
@@ -31,6 +31,7 @@ export default function Trips() {
   const [askTrip, setAskTrip] = useState<TripListItem | null>(null);
   const [width, setWidth] = useState(0);
   const [all, setAll] = useState(false);
+  const [menu, setMenu] = useState(false);
   const mineTrip = askTrip?.creator_id === userId;
   const list = trips.data ?? [];
   const col = Math.max(0, (width - BENTO_GAP) / 2);
@@ -86,23 +87,21 @@ export default function Trips() {
     </View>
   );
 
-  const actions = (
-    <View style={{ flexDirection: 'row', gap: BENTO_GAP }}>
-      <BentoAction index={6} icon={<Icon name="nav-trips" size={56} />} label={t('trips.new')} onPress={() => router.push('/trips/new')} />
-      <BentoAction index={7} icon={<Icon name="ui-key" size={56} />} label={t('trips.joinShort')} onPress={() => router.push('/join')} />
-    </View>
-  );
-
   return (
-    <Screen nav size="narrow" top={<Header title={t('trips.title')} />}>
+    <Screen nav size="narrow" top={<Header title={t('trips.title')} right={<RoundButton label={t('trips.new')} onPress={() => setMenu(true)} />} />}>
       {trips.isPending ? <PageSkeleton cards={3} /> : trips.isError ? (
         <View style={{ alignItems: 'center', gap: 12, marginTop: 24 }}><Icon name="empty-offline" size={110} /><Text weight={800} size={18}>{t('common.loadFailed')}</Text><Button label={t('common.retry')} onPress={() => trips.refetch()} /></View>
       ) : (
         <View style={{ marginTop: 8, gap: BENTO_GAP }}>
           {grid}
-          {actions}
         </View>
       )}
+      <Sheet visible={menu} onClose={() => setMenu(false)}>
+        <View style={{ flexDirection: 'row', gap: BENTO_GAP }}>
+          <BentoAction icon={<Icon name="nav-trips" size={56} />} label={t('trips.new')} onPress={() => { setMenu(false); router.push('/trips/new'); }} />
+          <BentoAction icon={<Icon name="ui-key" size={56} />} label={t('trips.joinShort')} onPress={() => { setMenu(false); router.push('/join'); }} />
+        </View>
+      </Sheet>
       <Sheet visible={all} tall onClose={() => setAll(false)}>
         <Text weight={800} size={22} style={{ textAlign: 'center' }}>{t('trips.title')}</Text>
         <View style={{ marginTop: 12 }}>

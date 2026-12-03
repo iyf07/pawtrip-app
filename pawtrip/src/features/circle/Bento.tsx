@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 
+import { Icon, type IconName } from '@/components/ui/Icon';
 import { PressScale } from '@/components/ui/PressScale';
 import { Text } from '@/components/ui/Text';
 import { Reveal } from '@/components/ui/Reveal';
@@ -53,9 +54,7 @@ export function TileHeader({ title, onAdd, addLabel, ink }: { title: string; onA
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 30 }}>
       <Text weight={800} size={12} numberOfLines={1} style={{ flex: 1, color, letterSpacing: 1.4, textTransform: 'uppercase' }}>{title}</Text>
       {onAdd ? (
-        <PressScale onPress={onAdd} accessibilityRole="button" accessibilityLabel={addLabel ?? title} hitSlop={6} style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.55)', alignItems: 'center', justifyContent: 'center' }}>
-          <Text plain size={20} weight={800} style={{ color: th.onGold, lineHeight: 22 }}>+</Text>
-        </PressScale>
+        <RoundButton glass onPress={onAdd} label={addLabel ?? title} />
       ) : null}
     </View>
   );
@@ -123,14 +122,22 @@ export function Hero({ index = 0, color, photoUrl, avatar, title, subtitle, righ
   );
 }
 
-/** The "+" for a white card's title row: a small cream circle (the Tile "+" is translucent white, for coloured cards). */
-export function AddButton({ onPress, label, glyph = '+' }: { onPress: () => void; label: string; glyph?: string }) {
+/**
+ * The one round action button of the bento system (32 px): "+" by default, or any glyph / icon (the pencil for "edit").
+ * `glass` = translucent white, for coloured cards and photos; otherwise a peach circle for white cards.
+ */
+export function RoundButton({ onPress, label, glyph = '+', icon, glass }: { onPress: () => void; label: string; glyph?: string; icon?: IconName; glass?: boolean }) {
   const th = useTheme();
   return (
-    <PressScale onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={6} style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: th.peach, alignItems: 'center', justifyContent: 'center' }}>
-      <Text plain size={22} weight={800} style={{ color: th.onTint, lineHeight: 24 }}>{glyph}</Text>
+    <PressScale onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={6} style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: glass ? 'rgba(255,255,255,0.6)' : th.peach, alignItems: 'center', justifyContent: 'center' }}>
+      {icon ? <Icon name={icon} size={20} /> : <Text plain size={22} weight={800} style={{ color: th.onTint, lineHeight: 24 }}>{glyph}</Text>}
     </PressScale>
   );
+}
+
+/** The "+" for a white card's title row. */
+export function AddButton({ onPress, label, glyph = '+' }: { onPress: () => void; label: string; glyph?: string }) {
+  return <RoundButton onPress={onPress} label={label} glyph={glyph} />;
 }
 
 /** A tappable bento card for one action: icon over a short label. Put two side by side in a row (`flex: 1` each). */
@@ -159,11 +166,12 @@ export function BentoColumns({ left, right }: { left: ReactNode; right: ReactNod
 }
 
 /** A compact page header for a person: avatar on the left, name / ID / tags / small actions to its right. */
-export function PersonHeader({ index = 0, color, avatar, title, subtitle, children }: { index?: number; color: string; avatar: ReactNode; title: string; subtitle?: string; children?: ReactNode }) {
+export function PersonHeader({ index = 0, color, avatar, title, subtitle, right, children }: { index?: number; color: string; avatar: ReactNode; title: string; subtitle?: string; right?: ReactNode; children?: ReactNode }) {
   const th = useTheme();
   return (
     <Reveal index={index} style={{ width: '100%' }}>
       <View style={{ borderRadius: BENTO_RADIUS, backgroundColor: color, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 16, boxShadow: `0 10px 24px -14px ${th.shadow}` }}>
+        {right ? <View style={{ position: 'absolute', top: 14, right: 14, zIndex: 2 }}>{right}</View> : null}
         {avatar}
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text weight={800} size={28} numberOfLines={1} style={{ color: th.onTint }}>{title}</Text>

@@ -966,3 +966,6 @@ Tapping the big dog photo on the circle page now runs the same container transfo
 
 ### 2026-12-03 (Claude, local, later 4) — dog page return transform
 The dog page's back button (and the DogForm `onClose`) uses `runContainerReturn('dog', …)`: the page's photo card grows, the previous page appears, and the shape shrinks onto the circle's dog tile. Only when the page was reached through the circle transform: `DogForm` calls `clearContainerOrigin('dog')` when it mounts without one, so opening a dog from the dogs list just goes back normally. tsc/eslint silent; not seen in a browser (signed-in).
+
+### 2026-12-03 (Claude, local, later 5) — dog tile flash on return from friends
+User: coming back from the friends page to the circle (shrink animation), the dog tile flashes. Cause not reproduced (no signed-in browser). Most likely suspect: the blurred backdrop I added in `FullPhoto` (CSS `filter: blur` on a big image, rebuilt when the hidden page re-appears). Removed it: the photo is `contain`ed on the tile colour only. If it still flashes, next suspects: expo-image re-setting `src` when the inactive circle page is shown again (try a `recyclingKey`/memory-only cache), or the circle page remounting on back (the `first` CenterReveal would replay).

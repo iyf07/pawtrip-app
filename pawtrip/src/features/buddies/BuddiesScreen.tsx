@@ -116,7 +116,7 @@ export function BuddiesScreen() {
           {all.length === 0 ? (
             <EmptyState icon="tab-members" title={t('bd.emptyTitle')} />
           ) : null}
-          {mine.length > 0 ? <BentoCard index={incoming.length} tone="periwinkle" title={t('family.friends')} right={<AddButton label={t('bd.addTitle')} onPress={() => setAdding(true)} />}>
+          {mine.length > 0 ? <BentoCard index={incoming.length} tone="periwinkle" right={<AddButton label={t('bd.addTitle')} onPress={() => setAdding(true)} />}>
             {mine.map((b, i) => (
               <Reveal key={b.userId} index={incoming.length + i}><SwipeRow enabled={b.status === 'accepted'} radius={0} onTrigger={() => setAskRemove(b)}><View style={{ backgroundColor: th.periwinkle }}><Pressable
                 onPress={() => openBuddy(b)}

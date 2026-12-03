@@ -88,8 +88,8 @@ Exception to "paw colour = category": for weather the *main body fill* of the ic
 | `wx-rain` | soft blue (deep `#3D7590` drops) | blue cloud, slanted raindrops |
 | `wx-snow` | pale blue-white | pale cloud, snowflakes |
 | `wx-storm` | deep blue-lavender (deep `#7B5EA7`) | dark cloud, gold lightning bolt |
-| `wx-sunrise` | butter + gold | golden half sun on horizon, no arrow |
-| `wx-sunset` | warm peach + orange | orange half sun on horizon, no arrow |
+| `wx-sunrise` | butter + gold | golden half sun on horizon, rounded rays including a top centre ray, no arrow |
+| `wx-sunset` | warm peach + orange | orange half sun on horizon, rounded rays including a top centre ray, no arrow |
 Temperature cues in the same set: cold = blue tint, hot = peach/orange tint. All nine redo (move `wx-*` from "keep" to "redo first").
 
 ### Rule 4c — object colours stay natural and plain (user, 2026-12-03)

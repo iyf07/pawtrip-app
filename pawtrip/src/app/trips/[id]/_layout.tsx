@@ -48,6 +48,7 @@ export default function TripLayout() {
   const th = useTheme();
   const { wide, medium } = useLayout();
   const [showInfo, setShowInfo] = useState(false);
+  const [facesOpen, setFacesOpen] = useState(false); // the opened face group replaces the title
   useTripRealtime(id);
   const q = useTrip(id);
 
@@ -89,10 +90,10 @@ export default function TripLayout() {
           <Header
             left={back}
             sideWidth={wide ? 144 : 68}
-            title={trip.name}
+            title={facesOpen ? undefined : trip.name}
             onTitlePress={() => setShowInfo(true)}
             titleAccessibilityLabel={t('trip.openInfo', { name: trip.name })}
-            right={<TripFaces trip={trip} expandable />}
+            right={<TripFaces trip={trip} expandable open={facesOpen} onOpenChange={setFacesOpen} sideWidth={wide ? 144 : 68} />}
           />
         }>
         <Tabs tabBar={(props) => <TripTabBar {...props} />} screenOptions={{ headerShown: false, tabBarPosition: wide ? 'top' : 'bottom', sceneStyle: { backgroundColor: th.bg } }}>

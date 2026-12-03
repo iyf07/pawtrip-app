@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Pressable, useWindowDimensions, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Animated, Easing, Pressable, useWindowDimensions, View } from 'react-native';
 
 import { Avatar, DogAvatar } from '@/components/ui/Avatar';
 import { Text } from '@/components/ui/Text';
@@ -18,12 +18,11 @@ const MAX = 4;
 
 /** Everyone on the trip as ONE row of overlapping avatars (people first, then dogs); extra faces collapse into "+N".
  *  `expandable`: tap the row and a panel with every face and its name opens over the title; tap again and it folds back. */
-export function TripFaces({ trip, size, max, expandable }: { trip: Source; size?: number; max?: number; expandable?: boolean }) {
+export function TripFaces({ trip, size, max, expandable, open, onOpenChange, sideWidth = 68 }: { trip: Source; size?: number; max?: number; expandable?: boolean; open?: boolean; onOpenChange?: (open: boolean) => void; sideWidth?: number }) {
   const { t } = useT();
   const th = useTheme();
   const { wide } = useLayout();
   const { width } = useWindowDimensions();
-  const [open, setOpen] = useState(false);
   const SIZE = size ?? (wide ? 38 : 26); // bigger on a desktop screen
   const overlap = -Math.round(SIZE * 0.28);
 
@@ -52,22 +51,75 @@ export function TripFaces({ trip, size, max, expandable }: { trip: Source; size?
   );
   if (!expandable) return row;
 
+  return <FaceGroup faces={faces} size={SIZE} open={!!open} onToggle={() => onOpenChange?.(!open)} room={Math.min(width - 32 - sideWidth - 8, 560)} face={face} />;
+}
+
+const STEP_MS = 40; // between one face and the next
+const MOVE_MS = 280;
+const dur = (v: Animated.Value, to: number, ms: number, delay: number, easing = Easing.out(Easing.cubic)) =>
+  Animated.timing(v, { toValue: to, duration: ms, delay, easing, useNativeDriver: false }).start();
+
+/** One face of the group: slides between its spot in the folded stack and its spot in the opened row; its name pops in below. */
+function FaceCell({ f, i, count, open, size, cell, foldedLeft, openLeft, face }: { f: Face; i: number; count: number; open: boolean; size: number; cell: number; foldedLeft: number; openLeft: number; face: (f: Face, s: number) => React.ReactNode }) {
+  const [p] = useState(() => new Animated.Value(0)); // 0 folded, 1 opened
+  const [n] = useState(() => new Animated.Value(0)); // the name
+  useEffect(() => {
+    if (open) {
+      dur(p, 1, MOVE_MS, (count - 1 - i) * STEP_MS); // spreads out to the left, the one next to the stack first
+      dur(n, 1, 260, MOVE_MS * 0.6 + (count - 1 - i) * STEP_MS, Easing.out(Easing.back(2)));
+    } else {
+      dur(n, 0, 120, 0, Easing.in(Easing.quad));
+      dur(p, 0, MOVE_MS, i * STEP_MS, Easing.inOut(Easing.cubic)); // folds back from the left, one after the other
+    }
+  }, [open, i, count, p, n]);
+  const hidden = foldedLeft < 0; // faces beyond the stack wait behind the "+N" circle
   return (
-    <View style={{ flexShrink: 0, zIndex: open ? 50 : 0 }}>
-      <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => setOpen((o) => !o)} hitSlop={6}>{row}</Pressable>
-      {open ? (
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => setOpen(false)}
-          style={{ position: 'absolute', top: -6, right: -6, width: Math.min(width - 24, 460), maxWidth: width - 24, padding: 12, borderRadius: 20, backgroundColor: th.card, borderWidth: 2, borderColor: th.line, boxShadow: `0 12px 28px -12px ${th.shadow}`, flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'flex-end' }}>
-          {faces.map((f) => (
-            <View key={f.key} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, maxWidth: '100%' }}>
-              {face(f, 34)}
-              <Text weight={700} numberOfLines={1} style={{ flexShrink: 1 }}>{f.name ?? ''}</Text>
-            </View>
-          ))}
-        </Pressable>
+    <Animated.View
+      pointerEvents={open ? 'auto' : 'none'}
+      style={{ position: 'absolute', top: 0, width: size, height: size, zIndex: i, left: p.interpolate({ inputRange: [0, 1], outputRange: [hidden ? -foldedLeft - 1 : foldedLeft, openLeft] }), opacity: hidden ? p.interpolate({ inputRange: [0, 0.25, 1], outputRange: [0, 1, 1] }) : 1 }}>
+      {face(f, size)}
+      <Animated.View pointerEvents="none" style={{ position: 'absolute', top: size + 3, left: -(cell - size) / 2, width: cell, alignItems: 'center', opacity: n, transform: [{ scale: n.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1] }) }, { translateY: n.interpolate({ inputRange: [0, 1], outputRange: [-4, 0] }) }] }}>
+        <Text plain weight={700} size={11} numberOfLines={1}>{f.name ?? ''}</Text>
+      </Animated.View>
+    </Animated.View>
+  );
+}
+
+/** At most two faces and a "+N" circle; opened, the faces spread to the left in one row (replacing the title), each with its name. */
+function FaceGroup({ faces, size, open, onToggle, room, face }: { faces: Face[]; size: number; open: boolean; onToggle: () => void; room: number; face: (f: Face, s: number) => React.ReactNode }) {
+  const th = useTheme();
+  const { t } = useT();
+  const [q] = useState(() => new Animated.Value(1)); // the "+N" circle
+  const count = faces.length;
+  const shown = Math.min(count, 2);
+  const more = count - shown;
+  const overlap = -Math.round(size * 0.28);
+  const slots = shown + (more > 0 ? 1 : 0);
+  const groupW = slots * size + (slots - 1) * overlap;
+  const cell = Math.max(size, Math.min(68, Math.floor(room / Math.max(count, 1))));
+  useEffect(() => {
+    if (open) dur(q, 0, 140, 0, Easing.in(Easing.quad));
+    else dur(q, 1, 200, count * STEP_MS + MOVE_MS * 0.6);
+  }, [open, count, q]);
+  const slotLeft = (k: number) => k * (size + overlap);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ expanded: open }}
+      accessibilityLabel={`${t('people', { n: faces.filter((f) => f.person).length })} · ${t('dogs', { n: faces.filter((f) => !f.person).length })}`}
+      onPress={onToggle}
+      hitSlop={6}
+      style={{ width: groupW, height: size, flexShrink: 0, zIndex: open ? 50 : 0 }}>
+      {faces.map((f, i) => (
+        <FaceCell key={f.key} f={f} i={i} count={count} open={open} size={size} cell={cell} face={face}
+          foldedLeft={i < shown ? slotLeft(i) : -slotLeft(shown) - 1}
+          openLeft={groupW - count * cell + i * cell + (cell - size) / 2} />
+      ))}
+      {more > 0 ? (
+        <Animated.View pointerEvents="none" style={{ position: 'absolute', top: 0, left: slotLeft(shown), width: size, height: size, borderRadius: size / 2, backgroundColor: th.line, borderWidth: 1.5, borderColor: th.sticker, alignItems: 'center', justifyContent: 'center', zIndex: 9, opacity: q }}>
+          <Text plain size={11} weight={800} style={{ lineHeight: 13 }}>+{more}</Text>
+        </Animated.View>
       ) : null}
-    </View>
+    </Pressable>
   );
 }

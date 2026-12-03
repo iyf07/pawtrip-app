@@ -112,6 +112,8 @@ Collections are plural, one item adds `[id]`: `/` (trip list), `/trips/new`, `/t
 
 ## 5. Decisions (append; never silently rewrite — mark old ones "superseded by …")
 
+- 2026-12-03: **User reverted the icon redesign.** All 300 icon PNGs (UI + masters) that the 2026-11-19 "integrated paw / premium" redesign changed are restored to their 2026-11-16 versions (`git checkout 6d1f89c -- <files>`), because the user prefers the earlier look. Only icons that did not exist before stay in the new style (`nav-home`, `nav-circle`, `nav-family`, `nav-admin`, `nav-notifications`, `empty-diet`, `empty-interest`). **Icon agent: do not redo or replace icons without asking the user first**; the redesign commits are `6ec8fee`…`3579173` if the user ever wants them back (`docs/icon-redesign-v2.md` direction is on hold). Supersedes the 2026-11-19 icon decisions above.
+
 - 2026-11-19: Circle navigation uses a coloured integrated-paw `nav-circle` icon. Family and friends cards use matching expand/settle transitions into their pages and reverse on the page back button, on mobile and desktop; friend list uses the same periwinkle as its circle card.
 
 - 2026-11-19: User corrected the paw requirement: the paw must be integrated into the icon itself, not applied as a lower-right badge. Initial `LineIcon` implementation with a corner paw is withdrawn and must not be re-enabled.
@@ -982,3 +984,6 @@ On a return (family / friends / dog back button) the full-window shape started s
 
 ### 2026-12-03 (Claude, local, later 9) — title fade, slower spread
 `Header` has `titleFade` (an `Animated.Value` opacity for the title). The trip layout fades the title out (160 ms) when the face group opens and fades it back in (260 ms) only after the last face has folded into the stack (`foldMs(count)` exported from `TripFaces`), instead of reappearing at once. Spreading out is slower: `OPEN_MS` 400 (was 280); folding back stays 280 ms with 40 ms between faces. Not seen in a browser (signed-in).
+
+### 2026-12-03 (Claude, local, later 10) — icons reverted
+See the decision at the top of §5. Code (`Icon.tsx`, `LineIcon`) untouched; only PNG files restored. tsc/eslint not affected.

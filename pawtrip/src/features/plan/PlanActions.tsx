@@ -24,8 +24,8 @@ export function PlanActions() {
 
   return (
     <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 8, paddingTop: 8 }}>
-      <Button label={`✨ ${t('plan.ai.title')}`} small onPress={() => setAi(true)} />
-      {planned > 0 ? <Button label={t('plan.clearAll')} small variant="ghost" onPress={() => setAsk(true)} /> : null}
+      <Button label={t('plan.ai.title')} icon="tab-plan" small onPress={() => setAi(true)} />
+      {planned > 0 ? <Button label={t('plan.clearAll')} icon="tab-ideas" small variant="ghost" onPress={() => setAsk(true)} /> : null}
       <PlanAISheet visible={ai} onClose={() => setAi(false)} />
       <ConfirmSheet
         visible={ask}

@@ -85,12 +85,11 @@ function ProfileView({ profile }: { profile: ProfileRow }) {
         </ExpandGroup>
         <BentoCard index={4} title={t("pf.account")}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-            <Icon name="ui-note" size={24} />
             <View style={{ flex: 1 }}>
               <Text weight={800}>{t("set.methodEmail")}</Text>
               <Meta numberOfLines={1}>{email}</Meta>
             </View>
-            <Pressable accessibilityRole="button" accessibilityLabel={t('pf.setPassword')} onPress={() => setSettingPw(true)} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Icon name="ui-key" size={28} /></Pressable>
+            <Button label={t('pf.setPassword')} small variant="ghost" onPress={() => setSettingPw(true)} />
           </View>
         </BentoCard>
         <View style={{ flexDirection: "row", gap: BENTO_GAP }}>

@@ -205,14 +205,13 @@ export default function Group() {
     <View style={{ marginTop: 40, gap: 10 }}>
       {isLeader ? (
         <>
-          {trip.status !== "completed" ? <Button label={t("group.archive")} icon="ui-archive" variant="ghost" block onPress={() => setConfirm("archive")} /> : null}
+          {trip.status !== "completed" ? <Button label={t("group.archive")} variant="ghost" block onPress={() => setConfirm("archive")} /> : null}
           <Pressable
             onPress={() => setConfirm("delete")}
             accessibilityRole="button"
             style={{ minHeight: 48, borderRadius: 24, backgroundColor: th.danger, alignItems: "center", justifyContent: "center" }}
           >
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-              <Icon name="ui-trash" size={26} />
               <Text weight={800} style={{ color: "#fff" }}>
                 {t("group.delete")}
               </Text>

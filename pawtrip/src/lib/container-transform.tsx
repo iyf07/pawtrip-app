@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Animated, Easing, useWindowDimensions } from 'react-native';
 
+import { PUSH_MS } from '@/lib/push-transition';
+
 type Rect = { x: number; y: number; width: number; height: number; color: string; radius: number };
 let listener: ((r: Rect, go: () => void) => void) | null = null;
 let active = false;
@@ -10,6 +12,7 @@ const origins: Partial<Record<TransformKey, Rect>> = {};
 const destinations: Partial<Record<TransformKey, Rect>> = {};
 let currentKey: TransformKey | undefined;
 let generation = 0;
+let settleDelay = 120; // how long the shape waits after `go()` before it shrinks
 
 /** True while a container transform runs: the page transition stays still so the two do not fight. */
 export const isTransforming = () => active;
@@ -28,13 +31,14 @@ export function setContainerTransformTarget(r: { x: number; y: number; width: nu
  * with nothing else happening (mounting the next page at the same moment starved the animation of frames, and it jumped to
  * its end). Only then `go` runs, the page mounts behind the shape, and the shape fades away to reveal it.
  */
-export function runContainerTransform(rect: Rect, go: () => void, key?: TransformKey) {
+export function runContainerTransform(rect: Rect, go: () => void, key?: TransformKey, delay = 120) {
   if (!listener) return go();
   if (active) return; // a second tap while one transform runs
   active = true;
   const thisGeneration = ++generation;
   target = null;
   currentKey = key;
+  settleDelay = delay;
   if (key) origins[key] = rect;
   // the navigation must happen exactly once, even if the animation never finishes (frames starved, page hidden)
   let gone = false;
@@ -60,7 +64,8 @@ export function runContainerReturn(key: TransformKey, go: () => void) {
   const destination = destinations[key];
   if (active) return;
   if (!origin || !destination || !listener) return go();
-  runContainerTransform(destination, go);
+  // going back: the page we leave stays on screen until the stack's own transition ends, so wait for it, then shrink onto the page behind
+  runContainerTransform(destination, go, undefined, PUSH_MS + 80);
   target = origin;
 }
 
@@ -98,7 +103,7 @@ export function ContainerTransformHost() {
       setRect(r);
       Animated.timing(p, { toValue: 1, duration: 420, easing: Easing.inOut(Easing.cubic), useNativeDriver: false }).start(() => {
         go();
-        setTimeout(() => finish(0), 120); // the page mounts behind the shape first
+        setTimeout(() => finish(0), settleDelay); // the page behind must really be in place (mounted, or the old one gone) before the shape shrinks
       });
     };
     return () => { listener = null; };

@@ -194,6 +194,8 @@ All icons are to be redone/checked against `docs/icon-style-rules.md` (rules 1�
 
 ## 6. State of the project (update whenever it changes)
 
+- 2026-12-03: All nine new-style weather icons deployed to Expo `fq1soisl7q`, app commit `1d8afaf`; production domain served the expected bundle. Remaining icon groups are not yet redesigned under the updated rules. Generate sequentially in small batches; mascot-dependent icons require the character reference first.
+
 - 2026-12-03: All nine `wx-*` icons were individually regenerated with medium integrated paw prints and compared together at 24px and 48px. First five deployed as Expo `m4d5y09lwq`, app commit `ce0131b`; snow, storm, sunrise and sunset prepared in the following batch. Other icon groups remain unfinished.
 
 - 2026-12-03: First new-style weather batch `wx-{sun,partly,cloud,fog,rain}` generated individually, originals saved to `/Users/ivan/workplace/icons/2026-12-03-weather-medium/`, cleaned into 1024px masters and 512px UI PNGs; 24px/48px contact sheet checked. Remaining weather icons and other required groups still need generation. User's 20–25% paw rule applies to subsequent work.
@@ -350,7 +352,6 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 ### 8.2 Active work (claims) — add a row when you start, delete it when you finish
 | Since | Agent | What | Files / area | Status |
 |---|---|---|---|---|
-| 2026-12-03 | Codex | Redo icons individually per latest style rules | weather icons, icon docs | In progress |
 
 
 
@@ -1037,3 +1038,6 @@ User requested individual icon generation from current rules, then updated paw s
 
 ### 2026-12-03 (Codex) — medium-paw weather batch 2
 Generated `wx-snow`, `wx-storm`, `wx-sunrise`, `wx-sunset` sequentially, saved original images under `/Users/ivan/workplace/icons/2026-12-03-weather-medium/`, processed with the project cleaner, and compared all nine at 24px/48px. First five deployed to Expo `m4d5y09lwq` (`ce0131b`); the production domain returned the expected bundle. Typecheck and ESLint passed. Other icon groups remain; mascot-based groups require the character reference described in the mascot brief. No backend changes.
+
+### 2026-12-03 (Codex) — weather batch deployed
+All nine weather icons completed one by one under the revised medium-paw rule and deployed to Expo `fq1soisl7q`, app commit `1d8afaf`; production domain served the exported bundle. Each original is in `/Users/ivan/workplace/icons/2026-12-03-weather-medium/`. Both checks passed, and 24px/48px contact sheet plus desktop/mobile home were inspected. User requested restrained generation volume, so further groups are pending. No backend changes; claim released.

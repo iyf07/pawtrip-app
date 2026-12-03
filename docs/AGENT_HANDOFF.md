@@ -112,6 +112,8 @@ Collections are plural, one item adds `[id]`: `/` (trip list), `/trips/new`, `/t
 
 ## 5. Decisions (append; never silently rewrite — mark old ones "superseded by …")
 
+- 2026-12-03: Sunrise and sunset each need the top-centre rounded sunray as well as the side rays; neither has an arrow.
+
 - 2026-12-03: The user requested arrow-free sunrise and sunset icons; sunrise is golden yellow and sunset is warm orange. This supersedes rule 4b's earlier directional arrows and sunset palette.
 
 - 2026-12-03: User requested a fresh icon redesign under `docs/icon-style-rules.md`, generated individually with restrained request frequency; the new 20–25% paw size supersedes earlier smaller-paw prompts. This explicitly authorizes the redesign held in the earlier 2026-12-03 decision.
@@ -195,6 +197,8 @@ Process
 All icons are to be redone/checked against `docs/icon-style-rules.md` (rules 1–8 + prompt template + QA list). The user generates art with ChatGPT; agents only maintain the rules, QA and wire files in. Paw colour = category (palette only), one paw per icon blended in, one outline colour/weight, white sticker border, flat fills, 1024/80%, faces only on dog icons (mascot). Cut 8 unused icons; redo `scale-*`, `ui-*`, food `int-*` first. Supersedes the "do not redo icons without asking" rule for these groups only.
 
 ## 6. State of the project (update whenever it changes)
+
+- 2026-12-03: Restored the top-centre ray on sunrise/sunset, built from app commit `e6dfdb9` and deployed to Expo `edcrm2gvi8`. Its deployment URL serves the new bundle, but `pawtrip.expo.app` still returned another bundle after two promotions; investigate production routing/cache.
 
 - 2026-12-03: Arrow-free sunrise/sunset icons deployed to Expo `v9vppcxn0w`, app commit `2f2218e`; production served the exported bundle. Originals are in `/Users/ivan/workplace/icons/2026-12-03-sunrise-sunset/`.
 
@@ -356,7 +360,6 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 ### 8.2 Active work (claims) — add a row when you start, delete it when you finish
 | Since | Agent | What | Files / area | Status |
 |---|---|---|---|---|
-| 2026-12-03 | Codex | Restore central sunray on sunrise/sunset | weather icon assets, icon rules | In progress |
 
 
 
@@ -1052,6 +1055,9 @@ All nine weather icons completed one by one under the revised medium-paw rule an
 
 ### 2026-12-03 (Codex) — sunrise and sunset icons
 Regenerated the two icons sequentially without arrows, using golden sunrise and warm orange sunset, retaining integrated paws. Cleaned the 512 and 1024 assets, inspected them and the local home page, and passed tsc and ESLint. Deployed Expo `v9vppcxn0w`, app commit `2f2218e`; the production domain served the exported bundle. No backend changes; claim released.
+
+### 2026-12-03 (Codex) — restore sunrise and sunset rays
+Restored the missing central ray in both icons without reintroducing arrows. Originals are in `/Users/ivan/workplace/icons/2026-12-03-sunrise-sunset-rays/`; cleaned assets inspected and tsc/eslint passed. Exported `e6dfdb9` and promoted `edcrm2gvi8`: its deployment URL serves the expected bundle but the production domain continued returning a different bundle after two promotions. Claim released.
 
 ### 2026-12-03 (Claude, local, later 22) — one round button, profile edit, trips plus menu
 `RoundButton` (Bento.tsx, 32 px, `glass` = translucent white, else peach; glyph or icon) is now the single round action button: `TileHeader` plus, `AddButton`, and the new pencil "edit" button (dog hero top right via `Hero right`, profile via new `PersonHeader right`). The "编辑狗狗" / "编辑资料" boxes are gone. Trips page: the new / join boxes are gone; a plus in the header opens a small sheet with two cards (new trip, join with code), so the page holds only trip boxes. Home page still has its own join box. Not seen signed-in.

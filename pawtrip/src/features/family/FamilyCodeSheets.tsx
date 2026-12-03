@@ -77,7 +77,7 @@ export function JoinFamilySheet({ visible, onClose }: { visible: boolean; onClos
 }
 
 /** Admin: a brand-new one-hour code every time this opens, with share and copy. */
-export function FamilyCodeSheet({ visible, onClose, familyName }: { visible: boolean; onClose: () => void; familyName: string }) {
+export function FamilyCodeSheet({ visible, onClose, familyId, familyName }: { visible: boolean; onClose: () => void; familyId: string | null; familyName: string }) {
   const { t } = useT();
   const th = useTheme();
   const toast = useToast();
@@ -86,7 +86,7 @@ export function FamilyCodeSheet({ visible, onClose, familyName }: { visible: boo
   const [now] = useState(() => Date.now());
 
   useEffect(() => {
-    if (visible) mutate();
+    if (visible && familyId) mutate(familyId);
     else reset();
     // only when it opens or closes
     // eslint-disable-next-line react-hooks/exhaustive-deps

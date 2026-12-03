@@ -52,12 +52,12 @@ function FamilyInterests({ index, members }: { index: number; members: FamilyMem
 }
 
 /** The family tab on the friends page: create a family, invite friends, see members, leave. Members share all their dogs. */
-export function FamilyPanel({ editMode }: { editMode: boolean }) {
+export function FamilyPanel({ editMode, familyId, onCreated, onLeft }: { editMode: boolean; familyId: string | null; onCreated?: (id: string) => void; onLeft?: () => void }) {
   const { t } = useT();
   const th = useTheme();
   const toast = useToast();
   const { userId } = useAuth();
-  const fam = useFamily();
+  const fam = useFamily(familyId);
   const dogs = useMyDogs();
   const cardRef = useRef<ComponentRef<typeof View>>(null);
   // arriving through a container transform: tell it where the name + members block sits so the shape can settle onto it
@@ -114,7 +114,7 @@ export function FamilyPanel({ editMode }: { editMode: boolean }) {
           <BentoAction index={2} icon={<Icon name="ui-key" size={40} />} label={t('family.joinCode')} onPress={() => setJoining(true)} />
         </View>
         <JoinFamilySheet visible={joining} onClose={() => setJoining(false)} />
-        <FamilyCreateSheet visible={creating} onClose={() => setCreating(false)} />
+        <FamilyCreateSheet visible={creating} onClose={() => setCreating(false)} onCreated={onCreated} />
       </View>
     );
   }
@@ -175,13 +175,13 @@ export function FamilyPanel({ editMode }: { editMode: boolean }) {
         right={<FamilyInterests index={3} members={state.members} />}
       />
 
-      <FamilyInviteSheet visible={inviting} onClose={() => setInviting(false)} />
+      <FamilyInviteSheet visible={inviting} onClose={() => setInviting(false)} familyId={state.family.id} />
 
       <Sheet visible={editName !== null} onClose={() => setEditName(null)}>
         <Text weight={800} size={22} style={{ textAlign: 'center' }}>{t('family.edit')}</Text>
         <Field accessibilityLabel={t('family.namePh')} value={editName ?? ''} onChangeText={setEditName} placeholder={t('family.namePh')} maxLength={40} autoFocus />
         <Button label={t('nav.save')} block disabled={!editName?.trim()} loading={rename.isPending} style={{ marginTop: 12 }}
-          onPress={() => run(async () => { const n = (editName ?? '').trim(); if (n && n !== state.family!.name) await rename.mutateAsync(n); setEditName(null); }, t('toast.saved'))} />
+          onPress={() => run(async () => { const n = (editName ?? '').trim(); if (n && n !== state.family!.name) await rename.mutateAsync({ familyId: state.family!.id, name: n }); setEditName(null); }, t('toast.saved'))} />
         <Button label={t('family.disband')} variant="danger" block style={{ marginTop: 8 }} onPress={() => { setEditName(null); setAskLeave(true); }} />
       </Sheet>
       <ConfirmSheet
@@ -191,7 +191,7 @@ export function FamilyPanel({ editMode }: { editMode: boolean }) {
         confirmLabel={t(state.isAdmin ? 'family.disband' : 'family.leave')}
         danger
         busy={leave.isPending || disband.isPending}
-        onConfirm={() => run(async () => { if (state.isAdmin) await disband.mutateAsync(); else await leave.mutateAsync(); setAskLeave(false); }, t(state.isAdmin ? 'family.disbanded' : 'family.left'))}
+        onConfirm={() => run(async () => { if (state.isAdmin) await disband.mutateAsync(state.family!.id); else await leave.mutateAsync(state.family!.id); setAskLeave(false); onLeft?.(); }, t(state.isAdmin ? 'family.disbanded' : 'family.left'))}
         onClose={() => setAskLeave(false)}
       />
       <ConfirmSheet
@@ -201,7 +201,7 @@ export function FamilyPanel({ editMode }: { editMode: boolean }) {
         confirmLabel={t('family.remove')}
         danger
         busy={remove.isPending}
-        onConfirm={() => run(async () => { await remove.mutateAsync(askRemove!.id); setAskRemove(null); })}
+        onConfirm={() => run(async () => { await remove.mutateAsync({ familyId: state.family!.id, userId: askRemove!.id }); setAskRemove(null); })}
         onClose={() => setAskRemove(null)}
       />
     </View>

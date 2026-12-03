@@ -1,24 +1,54 @@
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
+import { ScrollView, View } from 'react-native';
 
 import { useFamily } from '@/api/family';
+import { Chip } from '@/components/ui/Chip';
+import { Icon } from '@/components/ui/Icon';
 import { BackButton, Header, Screen } from '@/components/ui/Screen';
-import { RoundButton } from '@/features/circle/Bento';
+import { Sheet } from '@/components/ui/Sheet';
+import { BENTO_GAP, BentoAction, RoundButton } from '@/features/circle/Bento';
 import { useT } from '@/i18n';
 
+import { JoinFamilySheet } from './FamilyCodeSheets';
 import { FamilyPanel } from './FamilyPanel';
+import { FamilyCreateSheet } from './FamilySheets';
 import { goBackTo } from '@/lib/nav';
 import { runContainerReturn } from '@/lib/container-transform';
 
-/** /family: my family (members, dogs, invitations). Reached from the circle. The title carries the family's name, the leader's edit button sits to its right. */
+/**
+ * /family: my squads (a person can be in several). The title carries the shown squad's name, the leader's edit button sits
+ * to its right; a row of squad chips switches between squads and a plus makes a new one or joins with a code.
+ */
 export function FamilyScreen() {
   const { t } = useT();
-  const fam = useFamily();
+  const params = useLocalSearchParams<{ id?: string }>();
+  const [picked, setPicked] = useState<string | null>(params.id ?? null);
+  const fam = useFamily(picked);
   const [editMode, setEditMode] = useState(false); // edit mode: members can be removed, the name can be changed
+  const [menu, setMenu] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [joining, setJoining] = useState(false);
   const name = fam.data?.family?.name;
-  const edit = fam.data?.isAdmin ? <RoundButton glass={false} icon={editMode ? 'ui-save' : 'ui-pencil'} label={editMode ? t('family.done') : t('family.edit')} onPress={() => setEditMode((v) => !v)} /> : null;
+  const squads = fam.data?.squads ?? [];
+  const edit = fam.data?.isAdmin ? <RoundButton icon={editMode ? 'ui-save' : 'ui-pencil'} label={editMode ? t('family.done') : t('family.edit')} onPress={() => setEditMode((v) => !v)} /> : null;
+  const right = fam.data?.family ? <View style={{ flexDirection: 'row', gap: 8 }}>{edit}<RoundButton label={t('family.createTitle')} onPress={() => setMenu(true)} /></View> : null;
   return (
-    <Screen nav size="narrow" top={<Header title={name ? `${t('family.title')} · ${name}` : t('family.title')} showLeftInShell left={<BackButton label={t('nav.back')} onPress={() => runContainerReturn('family', () => goBackTo('/circle'))} />} right={edit} />}>
-      <FamilyPanel editMode={editMode} />
+    <Screen nav size="narrow" top={<Header title={name ? `${t('family.title')} · ${name}` : t('family.title')} sideWidth={squads.length ? 84 : 64} showLeftInShell left={<BackButton label={t('nav.back')} onPress={() => runContainerReturn('family', () => goBackTo('/circle'))} />} right={right} />}>
+      {squads.length > 1 ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingTop: 8 }}>
+          {squads.map((s) => <Chip key={s.id} label={s.name} on={s.id === fam.data?.family?.id} onPress={() => { setEditMode(false); setPicked(s.id); }} />)}
+        </ScrollView>
+      ) : null}
+      <FamilyPanel editMode={editMode} familyId={picked} onCreated={(id) => { setEditMode(false); setPicked(id); }} onLeft={() => { setEditMode(false); setPicked(null); }} />
+      <Sheet visible={menu} onClose={() => setMenu(false)}>
+        <View style={{ flexDirection: 'row', gap: BENTO_GAP }}>
+          <BentoAction icon={<Icon name="nav-family" size={56} />} label={t('family.createTitle')} onPress={() => { setMenu(false); setCreating(true); }} />
+          <BentoAction icon={<Icon name="ui-key" size={56} />} label={t('family.joinCode')} onPress={() => { setMenu(false); setJoining(true); }} />
+        </View>
+      </Sheet>
+      <FamilyCreateSheet visible={creating} onClose={() => setCreating(false)} onCreated={(id) => { setEditMode(false); setPicked(id); }} />
+      <JoinFamilySheet visible={joining} onClose={() => setJoining(false)} />
     </Screen>
   );
 }

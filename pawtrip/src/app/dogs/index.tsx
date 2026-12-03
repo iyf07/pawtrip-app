@@ -29,7 +29,7 @@ export default function Dogs() {
   const { userId } = useAuth();
   const del = useDeleteDog();
   const [askDog, setAskDog] = useState<{ id: string; name: string } | null>(null);
-  const ownerName = (id: string) => (id === userId ? null : fam.data?.members.find((m) => m.userId === id)?.name ?? null);
+  const ownerName = (id: string) => (id === userId ? null : fam.data?.mates.find((m) => m.userId === id)?.name ?? null);
 
   return (
     <Screen nav top={<Header title={t('profile.myDogs')} left={<BackButton label={t('nav.back')} onPress={() => goBackTo('/circle')} />} right={<AddAction icon="nav-dogs" label={t('profile.addDog')} onPress={() => router.push('/dogs/new')} />} />} size="narrow">

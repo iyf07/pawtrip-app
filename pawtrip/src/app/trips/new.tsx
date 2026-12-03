@@ -45,8 +45,9 @@ export default function NewTrip() {
   // everyone who can come: friends and family mates, each person once (family mates first)
   const { userId } = useAuth();
   const family = useFamily();
-  const familyMates = (family.data?.members ?? []).filter((m) => m.status === 'accepted' && m.userId !== userId);
+  const familyMates = family.data?.mates ?? [];
   const familyIds = familyMates.map((m) => m.userId);
+  const squadIds = (members: { userId: string; status: string }[]) => members.filter((m) => m.status === 'accepted' && m.userId !== userId).map((m) => m.userId);
   const people = [
     ...familyMates.map((m) => ({ userId: m.userId, name: m.name, avatar: m.avatar })),
     ...(buddies.data ?? []).filter((b) => b.status === 'accepted' && !familyIds.includes(b.userId)).map((b) => ({ userId: b.userId, name: b.name, avatar: b.avatar })),
@@ -124,7 +125,10 @@ export default function NewTrip() {
             optional: true,
             content: (
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                {familyIds.length > 0 ? <Chip icon={<Icon name="nav-family" size={24} />} label={t('family.tab')} on={familyIds.every((id) => buddyIds.includes(id))} onPress={() => setBuddyIds((cur) => (familyIds.every((id) => cur.includes(id)) ? cur.filter((x) => !familyIds.includes(x)) : [...new Set([...cur, ...familyIds])]))} /> : null}
+                {(family.data?.squads ?? []).map((sq) => {
+                  const ids = squadIds(sq.members);
+                  return ids.length > 0 ? <Chip key={sq.id} icon={<Icon name="nav-family" size={24} />} label={sq.name} on={ids.every((id) => buddyIds.includes(id))} onPress={() => setBuddyIds((cur) => (ids.every((id) => cur.includes(id)) ? cur.filter((x) => !ids.includes(x)) : [...new Set([...cur, ...ids])]))} /> : null;
+                })}
                 {people.map((p) => (
                   <Chip key={p.userId} icon={<Avatar id={p.userId} name={p.name} url={p.avatar} size={26} border={2} />} label={p.name} on={buddyIds.includes(p.userId)} onPress={() => setBuddyIds((cur) => (cur.includes(p.userId) ? cur.filter((x) => x !== p.userId) : [...cur, p.userId]))} />
                 ))}

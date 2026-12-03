@@ -360,6 +360,7 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 ### 8.2 Active work (claims) — add a row when you start, delete it when you finish
 | Since | Agent | What | Files / area | Status |
 |---|---|---|---|---|
+| 2026-12-03 | Codex | Redraw first three food interest icons | int-chinese, int-japanese, int-pizza assets | In progress |
 
 
 
@@ -1067,3 +1068,6 @@ Notifications are no longer tiles (circle, home): the avatar menu in `NavBar` no
 
 ### 2026-12-03 (Claude, local, later 24) — roomier phone header
 `Header` (Screen.tsx) on phone is now half a bento row tall (`((width-44)/2*0.85)/2`, about 70 px; title centred, so it gets padding above and below). Desktop unchanged (52). Not seen signed-in.
+
+### 2026-12-03 (Claude, local, later 25) — families become squads ("小队")
+Decision (user): a person can be in several families; shown as **小队 / Squad**, no tags for now. Backend migration `20261203100000_squads.sql` (pushed, additive): dropped the one-family unique index; new functions take the family id (`create_squad`, `rename_family(fid,name)`, `invite_to_family(fid,user)`, `remove_family_member(fid,user)`, `leave_family(fid)`, `disband_family(fid)`, `rotate_family_code(fid)`, `add_squad_to_trip(trip, fid, dogs)` — not used by the app yet), `peek_family`/`join_family`/`respond_family_invite` no longer refuse people already in another squad. Dogs: squad mates SEE each other's dogs and can bring them on trips, but only the owner edits; the pre-existing families keep mutual edit (`families.legacy_edit = true`, `is_family_editor`). The old no-argument functions still exist (they use `my_family_id()` = first squad) and can be dropped later. App: `useFamily(id?)` returns the shown squad plus `squads` and `mates`; `FamilyScreen` has squad chips + a plus (create / join code); circle tile shows `小队 · name +N`; new-trip wizard has one chip per squad; copy renamed 家庭→小队 / Family→Squad. `database.types.ts` regenerated with the newer CLI format. Not seen signed-in; the multi-squad flows are untested against real data.

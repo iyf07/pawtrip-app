@@ -14,10 +14,10 @@ import { useT } from '@/i18n';
 import { FamilyCodeSheet } from './FamilyCodeSheets';
 
 /** Pick friends and invite them to my family. Used on the family page and straight from the circle. */
-export function FamilyInviteSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+export function FamilyInviteSheet({ visible, onClose, familyId }: { visible: boolean; onClose: () => void; familyId: string | null }) {
   const { t } = useT();
   const toast = useToast();
-  const fam = useFamily();
+  const fam = useFamily(familyId);
   const buddies = useBuddies();
   const invite = useInviteToFamily();
   const [picked, setPicked] = useState<string[]>([]);
@@ -31,7 +31,7 @@ export function FamilyInviteSheet({ visible, onClose }: { visible: boolean; onCl
     for (const id of picked) {
       const name = (buddies.data ?? []).find((b) => b.userId === id)?.name ?? '';
       try {
-        await invite.mutateAsync(id);
+        await invite.mutateAsync({ familyId: familyId ?? '', userId: id });
         sent += 1;
       } catch (e) {
         const msg = e instanceof Error ? e.message : String((e as { message?: string })?.message ?? '');
@@ -67,22 +67,23 @@ export function FamilyInviteSheet({ visible, onClose }: { visible: boolean; onCl
         {/* the second way in: a one-hour code anyone can type; whoever joins with it becomes the admin's friend */}
         <Button label={t('family.inviteCode')} icon="ui-key" variant="ghost" block onPress={() => { onClose(); setPicked([]); setCodeOpen(true); }} style={{ marginTop: invitable.length > 0 ? 8 : 16 }} />
       </Sheet>
-      <FamilyCodeSheet visible={codeOpen} onClose={() => setCodeOpen(false)} familyName={fam.data?.family?.name ?? ''} />
+      <FamilyCodeSheet visible={codeOpen} onClose={() => setCodeOpen(false)} familyId={familyId} familyName={fam.data?.family?.name ?? ''} />
     </>
   );
 }
 
 /** Name a new family and create it. */
-export function FamilyCreateSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+export function FamilyCreateSheet({ visible, onClose, onCreated }: { visible: boolean; onClose: () => void; onCreated?: (id: string) => void }) {
   const { t } = useT();
   const toast = useToast();
   const create = useCreateFamily();
   const [name, setName] = useState('');
   async function submit() {
     try {
-      await create.mutateAsync(name.trim());
+      const id = await create.mutateAsync(name.trim());
       setName('');
       onClose();
+      onCreated?.(id);
     } catch {
       toast(t('common.saveFailed'));
     }

@@ -106,7 +106,7 @@ export default function Circle() {
     <View ref={familyRef} collapsable={false} style={{ width: sideW, height: row }}>
             <Tile index={1} width={sideW} height={row} tone="apricot" onPress={openFamily} accessibilityLabel={t('family.tab')}>
               <View style={pad}>
-                <TileHeader ink={th.onTint} title={family ? `${t('family.tab')} · ${family.name}` : t('family.tab')} addLabel={family ? t('family.invite') : t('family.createTitle')} onAdd={() => (family ? setInviting(true) : setCreating(true))} />
+                <TileHeader ink={th.onTint} title={family ? `${t('family.tab')} · ${family.name}${(fam.data?.squads.length ?? 0) > 1 ? ` +${(fam.data?.squads.length ?? 1) - 1}` : ''}` : t('family.tab')} addLabel={family ? t('family.invite') : t('family.createTitle')} onAdd={() => (family ? setInviting(true) : setCreating(true))} />
                 {family ? (
                   <View style={{ flex: 1, justifyContent: 'center' }}>
                     <View style={{ flex: 1 }}>
@@ -164,7 +164,7 @@ export default function Circle() {
           </>
         ) : null}
       </View>
-      <FamilyInviteSheet visible={inviting} onClose={() => setInviting(false)} />
+      <FamilyInviteSheet visible={inviting} onClose={() => setInviting(false)} familyId={family?.id ?? null} />
       <FamilyCreateSheet visible={creating} onClose={() => setCreating(false)} />
       <AddFriendSheet visible={addingFriend} onClose={() => setAddingFriend(false)} />
     </Screen>

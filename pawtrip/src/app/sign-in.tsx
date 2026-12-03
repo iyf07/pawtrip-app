@@ -15,13 +15,15 @@ const COOLDOWN = 60;
 
 export default function SignIn() {
   const { t, lang, setLang } = useT();
-  const { sendCode, verifyCode, signInWithGoogle } = useAuth();
+  const { sendCode, verifyCode, signInWithGoogle, signInWithPassword } = useAuth();
   const [stage, setStage] = useState<'email' | 'code'>('email');
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [wait, setWait] = useState(0);
+  const [usePw, setUsePw] = useState(false);
+  const [password, setPassword] = useState('');
 
   useEffect(() => {
     if (wait <= 0) return;
@@ -40,6 +42,20 @@ export default function SignIn() {
     } catch (e) {
       const msg = e instanceof Error ? e.message.toLowerCase() : '';
       setError(msg.includes('rate') || msg.includes('seconds') ? t('auth.errRate') : t('auth.errSend'));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function signInPw() {
+    if (!parseLoginIdentifier(email)) return setError(t('auth.errIdentifier'));
+    if (password.length < 6) return setError(t('auth.errPassword'));
+    setBusy(true);
+    setError(null);
+    try {
+      await signInWithPassword(email, password);
+    } catch {
+      setError(t('auth.errPassword'));
     } finally {
       setBusy(false);
     }
@@ -92,11 +108,27 @@ export default function SignIn() {
               autoComplete="username"
               keyboardType="default"
               textContentType="username"
-              returnKeyType="go"
-              onSubmitEditing={send}
-              error={error}
+              returnKeyType={usePw ? 'next' : 'go'}
+              onSubmitEditing={usePw ? undefined : send}
+              error={usePw ? null : error}
             />
-            <Button label={t('auth.sendCode')} block loading={busy} onPress={send} style={{ marginTop: 16 }} />
+            {usePw ? (
+              <Field
+                label={t('auth.passwordLabel')}
+                value={password}
+                onChangeText={setPassword}
+                secureTextEntry
+                autoCapitalize="none"
+                autoComplete="current-password"
+                textContentType="password"
+                returnKeyType="go"
+                onSubmitEditing={signInPw}
+                error={error}
+                style={{ marginTop: 12 }}
+              />
+            ) : null}
+            <Button label={usePw ? t('auth.signIn') : t('auth.sendCode')} block loading={busy} onPress={usePw ? signInPw : send} style={{ marginTop: 16 }} />
+            <Button label={usePw ? t('auth.useCode') : t('auth.usePassword')} variant="text" block onPress={() => { setUsePw(!usePw); setError(null); }} style={{ marginTop: 4 }} />
             {Platform.OS === 'web' ? <Button label={t('auth.google')} variant="ghost" block onPress={() => signInWithGoogle().catch(() => setError(t('auth.errSend')))} style={{ marginTop: 10 }} /> : null}
           </>
         ) : (

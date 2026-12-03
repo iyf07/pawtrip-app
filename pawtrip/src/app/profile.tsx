@@ -19,7 +19,9 @@ import { useLayout } from "@/hooks/use-layout";
 import { useTheme } from "@/hooks/use-theme";
 import { useT, type Key } from "@/i18n";
 import { goBack } from "@/lib/nav";
-import { ConfirmSheet } from '@/components/ui/Sheet';
+import { ConfirmSheet, Sheet } from '@/components/ui/Sheet';
+import { Button } from '@/components/ui/Button';
+import { Field } from '@/components/ui/Field';
 import { BENTO_GAP, BentoAction, BentoCard, BentoColumns, PersonHeader } from '@/features/circle/Bento';
 import { ProfileEditSheet } from '@/features/profile/ProfileEditSheet';
 import { ShareSheet } from '@/components/ShareSheet';
@@ -36,11 +38,14 @@ function ProfileView({ profile }: { profile: ProfileRow }) {
   const { t } = useT();
   const th = useTheme();
   const toast = useToast();
-  const { email, signOut } = useAuth();
+  const { email, signOut, setPassword } = useAuth();
   const { wide } = useLayout();
   const [askSignOut, setAskSignOut] = useState(false);
   const [editing, setEditing] = useState(false);
   const [sharingId, setSharingId] = useState(false);
+  const [settingPw, setSettingPw] = useState(false);
+  const [pw, setPw] = useState('');
+  const [pwErr, setPwErr] = useState<string | null>(null);
   const scales = personScales(profile);
 
   async function copyPublicId() {
@@ -48,6 +53,11 @@ function ProfileView({ profile }: { profile: ProfileRow }) {
       if (!await Clipboard.setStringAsync(profile.handle)) throw new Error("copy_failed");
       toast(t("group.copied"));
     } catch { toast(t("common.saveFailed")); }
+  }
+
+  async function savePassword() {
+    if (pw.length < 6) return setPwErr(t('pf.errPasswordShort'));
+    try { await setPassword(pw); setSettingPw(false); setPw(''); setPwErr(null); toast(t('pf.passwordSaved')); } catch { setPwErr(t('common.saveFailed')); }
   }
 
   return (
@@ -80,6 +90,7 @@ function ProfileView({ profile }: { profile: ProfileRow }) {
               <Text weight={800}>{t("set.methodEmail")}</Text>
               <Meta numberOfLines={1}>{email}</Meta>
             </View>
+            <Pressable accessibilityRole="button" accessibilityLabel={t('pf.setPassword')} onPress={() => setSettingPw(true)} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Icon name="ui-key" size={28} /></Pressable>
           </View>
         </BentoCard>
         <View style={{ flexDirection: "row", gap: BENTO_GAP }}>
@@ -88,6 +99,10 @@ function ProfileView({ profile }: { profile: ProfileRow }) {
         </View>
       </View>
       <ProfileEditSheet visible={editing} onClose={() => setEditing(false)} profile={profile} />
+      <Sheet visible={settingPw} onClose={() => { setSettingPw(false); setPw(''); setPwErr(null); }} footer={<View style={{ paddingHorizontal: 16, paddingBottom: 16 }}><Button label={t('pf.setPassword')} block onPress={savePassword} /></View>}>
+        <Text weight={800} size={22} style={{ marginBottom: 12 }}>{t('pf.setPassword')}</Text>
+        <Field label={t('auth.passwordLabel')} value={pw} onChangeText={setPw} secureTextEntry autoCapitalize="none" autoComplete="new-password" textContentType="newPassword" onSubmitEditing={savePassword} error={pwErr} />
+      </Sheet>
       <ShareSheet visible={sharingId} onClose={() => setSharingId(false)} message={t("pf.shareIdMessage", { name: profile.display_name, id: profile.handle })} />
       <ConfirmSheet visible={askSignOut} title={t('profile.signout')} body={t('profile.signoutBody')} confirmLabel={t('profile.signout')} danger
         onConfirm={() => { setAskSignOut(false); signOut().catch(() => toast(t('auth.signOutFailed'))); }} onClose={() => setAskSignOut(false)} />

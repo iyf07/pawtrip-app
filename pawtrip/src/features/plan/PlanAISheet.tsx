@@ -14,6 +14,7 @@ import { useT, type Key } from '@/i18n';
 import { parseIso, weekdayShort } from '@/lib/dates';
 
 import { catEmoji } from './model';
+import { TimeField } from './TimeFields';
 
 /** The leader describes what they want (optional); Gemini drafts the whole trip from everyone's preferences, the dogs' traits,
  *  the weather and what is already planned. The leader reviews the draft and adds it to the plan in one go. */
@@ -25,13 +26,15 @@ export function PlanAISheet({ visible, onClose }: { visible: boolean; onClose: (
   const generate = usePlanDraft(trip.id);
   const apply = useApplyDraft(trip.id);
   const [request, setRequest] = useState('');
+  const [from, setFrom] = useState(9 * 60); // daily window the plan must stay inside
+  const [to, setTo] = useState(21 * 60);
   const [draft, setDraft] = useState<PlanDraft | null>(null);
   const [failed, setFailed] = useState<PlanError | null>(null);
 
   const close = () => { if (!generate.isPending && !apply.isPending) onClose(); };
   const run = () => {
     setFailed(null);
-    generate.mutate({ request, lang }, { onSuccess: setDraft, onError: (e) => setFailed((e as { kind?: PlanError }).kind ?? 'generic') });
+    generate.mutate({ request, lang, from, to }, { onSuccess: setDraft, onError: (e) => setFailed((e as { kind?: PlanError }).kind ?? 'generic') });
   };
   const add = () => {
     if (!draft) return;
@@ -75,6 +78,11 @@ export function PlanAISheet({ visible, onClose }: { visible: boolean; onClose: (
           ))}
         </View>
       ) : (
+        <View style={{ gap: 14 }}>
+          <View style={{ flexDirection: 'row', gap: 12 }}>
+            <TimeField label={t('add.start')} value={from} onChange={(m) => { setFrom(m); if (m >= to) setTo(Math.min(m + 60, 23 * 60)); }} />
+            <TimeField label={t('add.end')} value={to} onChange={(m) => { setTo(m); if (m <= from) setFrom(Math.max(m - 60, 6 * 60)); }} />
+          </View>
         <Field
           value={request}
           onChangeText={setRequest}
@@ -85,6 +93,7 @@ export function PlanAISheet({ visible, onClose }: { visible: boolean; onClose: (
           style={{ minHeight: 120, textAlignVertical: 'top' }}
           error={failed ? t(`plan.ai.err.${failed}` as Key) : null}
         />
+        </View>
       )}
       {draft && failed ? <Text color="muted" style={{ marginTop: 12 }}>{t(`plan.ai.err.${failed}` as Key)}</Text> : null}
     </Sheet>

@@ -9,8 +9,10 @@ export type PlanDraft = { items: DraftItem[]; days: string[] };
 /** Why a generation failed, from the Edge Function's error code. */
 export type PlanError = 'rate' | 'off' | 'busy' | 'generic';
 
-async function ask(tripId: string, request: string, lang: 'zh' | 'en'): Promise<PlanDraft> {
-  const { data, error } = await supabase.functions.invoke('plan-trip', { body: { tripId, request, lang } });
+export type PlanInput = { request: string; lang: 'zh' | 'en'; from: number; to: number };
+
+async function ask(tripId: string, { request, lang, from, to }: PlanInput): Promise<PlanDraft> {
+  const { data, error } = await supabase.functions.invoke('plan-trip', { body: { tripId, request, lang, from, to } });
   if (error) {
     let code = '';
     try { code = (await (error as { context?: Response }).context?.json())?.error ?? ''; } catch { /* no body */ }
@@ -22,4 +24,4 @@ async function ask(tripId: string, request: string, lang: 'zh' | 'en'): Promise<
 
 /** Ask Gemini for a draft schedule of the whole trip (nothing is saved; the leader reviews it first). */
 export const usePlanDraft = (tripId: string | undefined) =>
-  useMutation({ mutationFn: ({ request, lang }: { request: string; lang: 'zh' | 'en' }) => ask(tripId!, request, lang) });
+  useMutation({ mutationFn: (input: PlanInput) => ask(tripId!, input) });

@@ -27,7 +27,6 @@ import { Colors } from '@/constants/theme';
 import { ContainerTransformHost } from '@/lib/container-transform';
 import { pushInterpolator, pushSpec } from '@/lib/push-transition';
 import { useColorScheme } from '@/hooks/use-color-scheme';
-import { PawTap } from '@/components/PawTap';
 import { PrefsProvider } from '@/hooks/use-prefs';
 import { I18nProvider } from '@/i18n';
 
@@ -85,9 +84,7 @@ export default function RootLayout() {
           <AuthProvider>
             <PrefsProvider>
               <ToastProvider>
-                <PawTap>
-                  <Gate fontsLoaded={fontsLoaded} />
-                </PawTap>
+                <Gate fontsLoaded={fontsLoaded} />
               </ToastProvider>
             </PrefsProvider>
           </AuthProvider>

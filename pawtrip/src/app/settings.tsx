@@ -4,7 +4,6 @@ import { PageSkeleton } from '@/components/ui/Skeleton';
 import { BackButton, Header, Screen, SectionTitle } from '@/components/ui/Screen';
 import { Reveal } from '@/components/ui/Reveal';
 import { Text } from '@/components/ui/Text';
-import { useTapEffect, setTapEffect } from '@/hooks/use-tap-effect';
 import { useT, type Lang } from '@/i18n';
 import { goBack } from '@/lib/nav';
 
@@ -14,7 +13,6 @@ export default function Settings() {
   const settings = useSettings();
   const update = useUpdateSettings();
   const s = settings.data;
-  const tapEffect = useTapEffect();
 
   let seq = 1; // entrance order: the section title is 0, then each setting in turn
   const row = (label: string, control: React.ReactNode) => (
@@ -96,17 +94,6 @@ export default function Settings() {
         />,
       )}
 
-      {row(
-        t('settings.tapDog'),
-        <Segmented<'off' | 'on'>
-          value={tapEffect ? 'on' : 'off'}
-          onChange={(v) => setTapEffect(v === 'on')}
-          options={[
-            { value: 'off', label: t('common.off') },
-            { value: 'on', label: t('common.on') },
-          ]}
-        />,
-      )}
     </Screen>
   );
 }

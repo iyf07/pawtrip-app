@@ -16,6 +16,10 @@ type AuthCtx = {
   verifyCode: (identifier: string, code: string) => Promise<void>;
   /** Web: continue with a Google account (Supabase OAuth); the page navigates to Google and comes back signed in. */
   signInWithGoogle: () => Promise<void>;
+  /** Sign in with an email or public ID plus a password. */
+  signInWithPassword: (identifier: string, password: string) => Promise<void>;
+  /** Set or change the password of the signed-in account. */
+  setPassword: (password: string) => Promise<void>;
   signOut: () => Promise<void>;
 };
 
@@ -76,6 +80,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (error) throw error;
   }, []);
 
+  const signInWithPassword = useCallback(async (identifier: string, password: string) => {
+    const id = parseLoginIdentifier(identifier);
+    if (!id) throw new Error('invalid_identifier');
+    if (id.kind === 'email') {
+      const { error } = await supabase.auth.signInWithPassword({ email: id.value, password });
+      if (error) throw error;
+    } else {
+      const { data, error } = await supabase.functions.invoke('id-login', { body: { action: 'password', identifier: id.value, password } });
+      if (error || !data?.session?.access_token || !data?.session?.refresh_token) throw error ?? new Error('invalid_credentials');
+      const { error: sessionError } = await supabase.auth.setSession(data.session);
+      if (sessionError) throw sessionError;
+    }
+  }, []);
+
+  const setPassword = useCallback(async (password: string) => {
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error) throw error;
+  }, []);
+
   const signOut = useCallback(async () => {
     const { error } = await supabase.auth.signOut();
     if (error) throw error;
@@ -90,9 +113,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       sendCode,
       verifyCode,
       signInWithGoogle,
+      signInWithPassword,
+      setPassword,
       signOut,
     }),
-    [session, ready, sendCode, verifyCode, signInWithGoogle, signOut],
+    [session, ready, sendCode, verifyCode, signInWithGoogle, signInWithPassword, setPassword, signOut],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

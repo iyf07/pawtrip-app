@@ -81,6 +81,7 @@ export function DogAccordion({ dogs, onOpenDog }: { dogs: Dog[]; onOpenDog: (id:
   const [text] = useState(() => new Animated.Value(0));
   const busy = useRef(false);
   const loaded = useRef<(() => void) | null>(null);
+  const baseLoaded = useRef<(() => void) | null>(null); // the settled (bottom) photo has painted the new dog
   const [first, setFirst] = useState(true); // until the first switch, the photo opens from the middle
   const idx = Math.min(cur, dogs.length - 1);
   const dog = dogs[idx];
@@ -103,8 +104,15 @@ export function DogAccordion({ dogs, onOpenDog }: { dogs: Dog[]; onOpenDog: (id:
     if (!dogs[i].photo_url) loaded.current?.();
     await ready; // 2. the new photo has fully loaded
     await anim(fade, 1, FADE_MS, Easing.inOut(Easing.cubic)); // 3. the two photos cross-fade
+    // 3b. swap the bottom layer to the new dog while the incoming layer still covers it, and only remove the cover once
+    // the bottom photo has painted (removing it at once showed the old photo for a frame, then the new one)
+    const painted = new Promise<void>((resolve) => { baseLoaded.current = resolve; setTimeout(resolve, 700); });
     setFirst(false);
     setCur(i);
+    if (!dogs[i].photo_url) baseLoaded.current?.();
+    await painted;
+    await new Promise<void>((r) => requestAnimationFrame(() => r()));
+    baseLoaded.current = null;
     setInc(null);
     fade.setValue(0);
     Animated.spring(text, { toValue: 1, stiffness: 320, damping: 19, mass: 1, useNativeDriver: false }).start(); // 4. the new text pops in
@@ -124,7 +132,7 @@ export function DogAccordion({ dogs, onOpenDog }: { dogs: Dog[]; onOpenDog: (id:
         {W > 0 ? (
           <>
             <View style={{ position: 'absolute', top: 0, left: 0, width: W, height: size.h }}>
-              <HeroLayer dog={dog} w={W} h={size.h} first={first} />
+              <HeroLayer key={dog.id} dog={dog} w={W} h={size.h} first={first} onLoaded={() => baseLoaded.current?.()} />
             </View>
             {inc !== null ? (
               <Animated.View style={{ position: 'absolute', top: 0, left: 0, width: W, height: size.h, opacity: fade }}>

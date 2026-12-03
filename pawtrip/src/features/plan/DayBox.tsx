@@ -1,0 +1,91 @@
+import { useEffect, useState, type ReactNode } from 'react';
+import { Animated, Easing, Pressable, ScrollView, View } from 'react-native';
+
+import { Text } from '@/components/ui/Text';
+import { WeatherIcon } from '@/features/plan/WeatherIcon';
+import { useTheme } from '@/hooks/use-theme';
+import { useT } from '@/i18n';
+import { parseIso, weekdayShort } from '@/lib/dates';
+import { tempOut, type DayWx } from '@/lib/weather';
+
+/** Open / closed state of the day box and its 0..1 animation value. */
+export function useDayBox() {
+  const [open, setOpen] = useState(false);
+  const [e] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    Animated.timing(e, { toValue: open ? 1 : 0, duration: 460, easing: Easing.inOut(Easing.cubic), useNativeDriver: false }).start();
+  }, [open, e]);
+  return { open, e, toggle: () => setOpen((o) => !o) };
+}
+
+const R = 26;
+
+/** The box's header: the day's weather and date, ‹ › to change day, and a chevron. It is pinned: tapping it opens or folds the timeline. */
+export function DayHeader({ iso, wx, unit, open, e, toggle, onPrev, onNext }: { iso: string; wx: DayWx | undefined; unit: 'C' | 'F'; open: boolean; e: Animated.Value; toggle: () => void; onPrev?: () => void; onNext?: () => void }) {
+  const th = useTheme();
+  const { t, locale } = useT();
+  const d = parseIso(iso);
+  const arrow = (glyph: string, on: (() => void) | undefined, label: string) => (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={!on} onPress={on} hitSlop={6} style={{ width: 36, height: 40, alignItems: 'center', justifyContent: 'center', opacity: on ? 1 : 0.25 }}>
+      <Text plain size={26} weight={800} style={{ color: th.onTint, lineHeight: 28 }}>{glyph}</Text>
+    </Pressable>
+  );
+  return (
+    <View style={{ backgroundColor: th.bg, paddingTop: 8 }}>
+      <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={open ? t('plan.fold') : t('plan.unfold')} onPress={toggle}
+        style={{ backgroundColor: th.softBlue, borderTopLeftRadius: R, borderTopRightRadius: R, borderBottomLeftRadius: open ? R : 0, borderBottomRightRadius: open ? R : 0, paddingHorizontal: 10, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        {arrow('‹', onPrev, t('plan.previousDates'))}
+        <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
+          {wx ? <WeatherIcon icon={wx.icon} size={42} /> : null}
+          <View>
+            <Text weight={800} size={20} style={{ color: th.onTint }}>{`${weekdayShort(iso, locale)} ${d.getMonth() + 1}/${d.getDate()}`}</Text>
+            {wx ? <Text plain weight={700} size={13} style={{ color: th.onTint, opacity: 0.75 }}>{tempOut(wx.hi, unit)}° / {tempOut(wx.lo, unit)}°</Text> : null}
+          </View>
+        </View>
+        {arrow('›', onNext, t('plan.nextDates'))}
+        <Animated.View style={{ transform: [{ rotate: e.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '180deg'] }) }] }}>
+          <Text plain size={18} weight={800} style={{ color: th.onTint }}>⌄</Text>
+        </Animated.View>
+      </Pressable>
+    </View>
+  );
+}
+
+/** The window onto the day's timeline: one hour while folded (the hour that matters now), the whole day when opened. */
+export function DayWindow({ e, open, toggle, grid, px, startHour, label }: { e: Animated.Value; open: boolean; toggle: () => void; grid: ReactNode; px: number; startHour: number; label: string }) {
+  const th = useTheme();
+  const height = e.interpolate({ inputRange: [0, 1], outputRange: [px + 24, 24 * px + 34] });
+  const shift = e.interpolate({ inputRange: [0, 1], outputRange: [-startHour * px, 0] });
+  return (
+    <Animated.View style={{ height, overflow: 'hidden', backgroundColor: th.card, paddingHorizontal: 16, paddingTop: 12 }}>
+      <Animated.View style={{ marginTop: shift }}>{grid}</Animated.View>
+      {open ? null : <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={toggle} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />}
+    </Animated.View>
+  );
+}
+
+/** The days under the box, to jump to another one. */
+export function DayStrip({ days, day, setDay, weather, unit }: { days: string[]; day: number; setDay: (i: number) => void; weather: Record<string, DayWx> | undefined; unit: 'C' | 'F' }) {
+  const th = useTheme();
+  const { locale } = useT();
+  return (
+    <View style={{ backgroundColor: th.card, borderBottomLeftRadius: R, borderBottomRightRadius: R, paddingBottom: 12, paddingTop: 4 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 12 }}>
+        {days.map((iso, i) => {
+          const on = i === day;
+          const dw = weather?.[iso];
+          const d = parseIso(iso);
+          return (
+            <Pressable key={iso} onPress={() => setDay(i)} accessibilityRole="tab" accessibilityState={{ selected: on }}
+              style={{ minWidth: 58, paddingVertical: 6, paddingHorizontal: 10, borderRadius: 16, alignItems: 'center', backgroundColor: on ? th.gold : th.bg }}>
+              <Text size={11} weight={800} color={on ? 'onGold' : 'muted'}>{weekdayShort(iso, locale)}</Text>
+              <Text plain size={15} weight={800} color={on ? 'onGold' : 'text'}>{`${d.getMonth() + 1}/${d.getDate()}`}</Text>
+              {dw ? <WeatherIcon icon={dw.icon} size={16} /> : null}
+              {dw ? <Text plain size={10} weight={700} color={on ? 'onGold' : 'muted'}>{tempOut(dw.hi, unit)}°</Text> : null}
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+    </View>
+  );
+}

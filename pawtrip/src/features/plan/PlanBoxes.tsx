@@ -1,0 +1,55 @@
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { View } from 'react-native';
+
+import { useClearPlan } from '@/api/items';
+import { Icon, type IconName } from '@/components/ui/Icon';
+import { ConfirmSheet } from '@/components/ui/Sheet';
+import { Text } from '@/components/ui/Text';
+import { useToast } from '@/components/ui/Toast';
+import { BENTO_GAP, Tile, type Tone } from '@/features/circle/Bento';
+import { useTripCtx } from '@/features/trip/TripContext';
+import { useTheme } from '@/hooks/use-theme';
+import { useT } from '@/i18n';
+
+import { PlanAISheet } from './PlanAISheet';
+import { isLive } from './model';
+
+/** The bottom of the phone plan page: every other place and action as a 1×1 box, two per row. */
+export function PlanBoxes({ width }: { width: number }) {
+  const { t } = useT();
+  const th = useTheme();
+  const toast = useToast();
+  const { trip, day, isLeader, items, addItem } = useTripCtx();
+  const clear = useClearPlan(trip.id);
+  const [ai, setAi] = useState(false);
+  const [ask, setAsk] = useState(false);
+  const planned = items.filter((i) => isLive(i) && i.confirmed).length;
+  const go = (name: 'map' | 'ideas' | 'group') => router.navigate({ pathname: `/trips/[id]/${name}`, params: { id: trip.id } });
+
+  const boxes: { key: string; icon: IconName; label: string; tone: Tone; onPress: () => void }[] = [
+    { key: 'add', icon: 'tab-plan', label: t('add.title'), tone: 'peach', onPress: () => addItem({ origin: 'plan', day, start: 600, end: 660 }) },
+    { key: 'map', icon: 'pin-stop', label: t('tab.map'), tone: 'card', onPress: () => go('map') },
+    { key: 'ideas', icon: 'tab-ideas', label: t('tab.ideas'), tone: 'card', onPress: () => go('ideas') },
+    { key: 'group', icon: 'tab-members', label: t('tab.group'), tone: 'card', onPress: () => go('group') },
+    ...(isLeader ? [{ key: 'ai', icon: 'tab-plan' as IconName, label: t('plan.ai.title'), tone: 'peach' as Tone, onPress: () => setAi(true) }] : []),
+    ...(isLeader && planned > 0 ? [{ key: 'clear', icon: 'tab-ideas' as IconName, label: t('plan.clearAll'), tone: 'peach' as Tone, onPress: () => setAsk(true) }] : []),
+  ];
+  const w = Math.max(0, (width - 32 - BENTO_GAP) / 2);
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: BENTO_GAP, marginTop: 20 }}>
+      {boxes.map((b, i) => (
+        <Tile key={b.key} index={i} width={w} height={Math.round(w * 0.78)} tone={b.tone} accessibilityLabel={b.label} onPress={b.onPress}>
+          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 8 }}>
+            <Icon name={b.icon} size={40} />
+            <Text weight={800} size={13} numberOfLines={1} style={{ color: th.onTint }}>{b.label}</Text>
+          </View>
+        </Tile>
+      ))}
+      <PlanAISheet visible={ai} onClose={() => setAi(false)} />
+      <ConfirmSheet visible={ask} title={t('plan.clear.title')} body={t('plan.clear.body', { n: planned })} confirmLabel={t('plan.clear.yes')} danger busy={clear.isPending}
+        onConfirm={() => clear.mutate(undefined, { onSuccess: () => { setAsk(false); toast(t('plan.clear.done')); }, onError: () => toast(t('common.saveFailed')) })}
+        onClose={() => setAsk(false)} />
+    </View>
+  );
+}

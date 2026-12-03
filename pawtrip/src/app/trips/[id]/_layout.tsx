@@ -8,7 +8,6 @@ import { TripFaces, foldMs } from '@/components/TripFaces';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Icon, type IconName } from '@/components/ui/Icon';
-import { Sheet } from '@/components/ui/Sheet';
 import { PageSkeleton } from '@/components/ui/Skeleton';
 import { BackButton, Header, Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
@@ -18,8 +17,6 @@ import { ItemDetailSheet } from '@/features/plan/ItemDetailSheet';
 import { TripProvider } from '@/features/trip/TripContext';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
-import { datesLabel } from '@/lib/dates';
-import { cityState } from '@/lib/place';
 import { goBack } from '@/lib/nav';
 
 type BarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
@@ -30,8 +27,8 @@ function TripTabBar({ state, navigateToTab }: BarProps) {
   const { t } = useT();
   const { wide } = useLayout();
 
-  // desktop: the sections are a column in the shell instead
-  if (wide) return null;
+  // desktop: the sections are a column in the shell instead. The phone's plan page carries them as boxes at its bottom.
+  if (wide || state.routes[state.index].name === 'plan') return null;
 
   return (
     <BottomTabBar
@@ -44,10 +41,9 @@ function TripTabBar({ state, navigateToTab }: BarProps) {
 
 export default function TripLayout() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { t, locale } = useT();
+  const { t } = useT();
   const th = useTheme();
   const { wide, medium } = useLayout();
-  const [showInfo, setShowInfo] = useState(false);
   const [headerW, setHeaderW] = useState(0);
   const [facesOpen, setFacesOpen] = useState(false); // the opened face group replaces the title
   const [titleFade] = useState(() => new Animated.Value(1));
@@ -100,8 +96,8 @@ export default function TripLayout() {
             sideWidth={wide ? 144 : 68}
             title={trip.name}
             titleFade={titleFade}
-            onTitlePress={() => setShowInfo(true)}
-            titleAccessibilityLabel={t('trip.openInfo', { name: trip.name })}
+            onTitlePress={() => setFacesOpen((o) => !o)}
+            titleAccessibilityLabel={trip.name}
             right={<TripFaces trip={trip} expandable open={facesOpen} onOpenChange={setFacesOpen} sideWidth={wide ? 144 : 68} headerWidth={headerW || undefined} />}
           /></View>
         }>
@@ -111,13 +107,6 @@ export default function TripLayout() {
           <Tabs.Screen name="ideas" />
           <Tabs.Screen name="group" />
         </Tabs>
-        <Sheet visible={showInfo} onClose={() => setShowInfo(false)}>
-          <Text weight={800} size={22}>{trip.name}</Text>
-          <Text weight={800} size={14} color="muted" style={{ marginTop: 16 }}>{t('trip.date')}</Text>
-          <Text>{datesLabel(trip.start_date, trip.end_date, locale)}</Text>
-          <Text weight={800} size={14} color="muted" style={{ marginTop: 12 }}>{t('trip.location')}</Text>
-          <Text>{cityState(trip.place) || '—'}</Text>
-        </Sheet>
         <ItemDetailSheet />
         <AddItemSheet />
       </Screen>

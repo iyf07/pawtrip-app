@@ -129,18 +129,11 @@ export function Header({ titleFade, bottomPad = 4, title, titleSize, sideWidth =
         backgroundColor: t.bg,
       }}>
       <View style={{ minWidth: sideWidth, alignItems: 'flex-start' }}>{inShell && !showLeftInShell ? null : left}</View>
-      <Animated.View pointerEvents={titleFade ? undefined : 'auto'} style={{ flex: 1, alignItems: 'center', opacity: titleFade ?? 1 }}>
-        {title ? (
-          onTitlePress ? <Pressable onPress={onTitlePress} accessibilityRole="button" accessibilityLabel={titleAccessibilityLabel ?? title} style={{ maxWidth: '100%' }}>
-            <Text weight={800} size={titleSize ?? (wide ? 32 : 26)} numberOfLines={1}>{title}</Text>
-          </Pressable> : <Text weight={800} size={titleSize ?? (wide ? 32 : 26)} numberOfLines={1}>{title}</Text>
-        ) : null}
-        {subtitleNode ??
-          (subtitle ? (
-            <Text size={13} color="muted" numberOfLines={1}>
-              {subtitle}
-            </Text>
-          ) : null)}
+      <Animated.View pointerEvents={titleFade ? undefined : 'auto'} style={{ flex: 1, alignSelf: 'stretch', opacity: titleFade ?? 1 }}>
+        <Pressable onPress={onTitlePress} disabled={!onTitlePress} accessibilityRole={onTitlePress ? 'button' : undefined} accessibilityLabel={titleAccessibilityLabel ?? title} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+          {title ? <Text weight={800} size={titleSize ?? (wide ? 32 : 26)} numberOfLines={1}>{title}</Text> : null}
+          {subtitleNode ?? (subtitle ? <Text size={13} color="muted" numberOfLines={1}>{subtitle}</Text> : null)}
+        </Pressable>
       </Animated.View>
       <View style={{ minWidth: sideWidth, alignItems: 'flex-end' }}>{right}</View>
     </View>

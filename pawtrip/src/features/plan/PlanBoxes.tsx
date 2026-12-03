@@ -7,7 +7,7 @@ import { Icon, type IconName } from '@/components/ui/Icon';
 import { ConfirmSheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
 import { useToast } from '@/components/ui/Toast';
-import { BENTO_GAP, Tile, type Tone } from '@/features/circle/Bento';
+import { BENTO_GAP, bentoUnits, Tile, type Tone } from '@/features/circle/Bento';
 import { useTripCtx } from '@/features/trip/TripContext';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
@@ -35,11 +35,11 @@ export function PlanBoxes({ width }: { width: number }) {
     ...(isLeader ? [{ key: 'ai', icon: 'tab-plan' as IconName, label: t('plan.ai.title'), tone: 'peach' as Tone, onPress: () => setAi(true) }] : []),
     ...(isLeader && planned > 0 ? [{ key: 'clear', icon: 'tab-ideas' as IconName, label: t('plan.clearAll'), tone: 'peach' as Tone, onPress: () => setAsk(true) }] : []),
   ];
-  const w = Math.max(0, (width - 32 - BENTO_GAP) / 2);
+  const { col: w, row: h } = bentoUnits(width - 32); // the same 1×1 as the circle and home pages
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: BENTO_GAP, marginTop: 20 }}>
       {boxes.map((b, i) => (
-        <Tile key={b.key} index={i} width={w} height={Math.round(w * 0.78)} tone={b.tone} accessibilityLabel={b.label} onPress={b.onPress}>
+        <Tile key={b.key} index={i} width={w} height={h} tone={b.tone} accessibilityLabel={b.label} onPress={b.onPress}>
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 8 }}>
             <Icon name={b.icon} size={40} />
             <Text weight={800} size={13} numberOfLines={1} style={{ color: th.onTint }}>{b.label}</Text>

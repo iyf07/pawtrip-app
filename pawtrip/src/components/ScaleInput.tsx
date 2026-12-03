@@ -1,13 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { PanResponder, View, type ViewStyle } from 'react-native';
 
+import { Icon, hasIcon, type IconName } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
 import { useTheme } from '@/hooks/use-theme';
 import { useT, type Key } from '@/i18n';
+import { Reveal } from '@/components/ui/Reveal';
 
 /** DB column name -> i18n key stem (the prototype used camelCase). */
-const STEM: Record<string, string> = { with_dogs: 'withDogs', with_people: 'withPeople' };
+const STEM: Record<string, string> = { with_dogs: 'withDogs', with_people: 'withPeople', recall_level: 'recall' };
 export const scaleStem = (col: string) => STEM[col] ?? col;
+/** file-name key of a scale's icons: scale-<key>-<1..5> */
+const ICON_KEY: Record<string, string> = { withDogs: 'withdogs', withPeople: 'withpeople', walking: 'walk' };
 
 type Props = {
   /** DB column / profile field, e.g. 'energy', 'with_dogs', 'walking' */
@@ -16,15 +20,53 @@ type Props = {
   onChange: (v: number) => void;
   /** the surrounding screen already shows the question (wizard) */
   hideTitle?: boolean;
+  /** Description of the selected answer, when supplied by the question. */
+  description?: string;
+  iconSize?: number;
+  /** two-per-row card (phone, view mode): title, icon, answer, then the title of the answer */
+  compact?: boolean;
+  compactWidth?: number;
+  /** view mode: show the answer, not editable */
+  readOnly?: boolean;
+  /** position in its list: the card fades in after the ones before it */
+  index?: number;
+  /** a cell inside a bento card (cream, no border) instead of its own card */
+  inset?: boolean;
 };
 
-/** One 1-5 personality scale: question, five steps, and the label of the chosen step. Starts in the middle (3). */
-export function ScaleInput({ field, value, onChange, hideTitle }: Props) {
+/** Icon name of a scale's answer, e.g. scale-energy-4 (undefined when there is no such icon). */
+export const scaleIconName = (field: string, value: number | null) => {
+  const stem = scaleStem(field);
+  const name = `scale-${ICON_KEY[stem] ?? stem}-${value ?? 3}`;
+  return hasIcon(name) ? (name as IconName) : undefined;
+};
+
+/** One 1-5 personality scale: question, five steps, and the label of the chosen step. Defaults to the middle (3). */
+export function ScaleInput({ field, value, onChange, hideTitle, description, readOnly, iconSize = 28, compact, compactWidth, index, inset }: Props) {
   const { t } = useT();
   const th = useTheme();
   const stem = scaleStem(field);
   const v = value ?? 3;
-  return (
+  const iconName = `scale-${ICON_KEY[stem] ?? stem}-${v}`;
+  const showIcon = hasIcon(iconName);
+  if (compact) {
+    const size = { width: compactWidth ?? '48%', flexGrow: compactWidth ? 0 : 1 } as const;
+    const card = (
+      <View style={{ ...(index == null ? size : { flex: 1 }), padding: 12, backgroundColor: inset ? th.bg : th.card, borderWidth: inset ? 0 : 2, borderColor: th.line, borderRadius: 18, alignItems: 'center', gap: 6 }}>
+        <Text weight={800} size={18} numberOfLines={1} style={{ textAlign: 'center' }}>{t(`scale.${stem}` as Key)}</Text>
+        {showIcon ? <Icon name={iconName as IconName} size={iconSize} /> : null}
+        <Text weight={700} size={14} color="link" numberOfLines={2} style={{ textAlign: 'center' }}>{description ?? t(`scale.${stem}.${v}` as Key)}</Text>
+        <Text size={11} color="muted" numberOfLines={1} style={{ textAlign: 'center' }}>{t(`scale.${stem}.${v}` as Key)}</Text>
+        {!readOnly ? (
+          <View style={{ width: '100%' }}>
+            <Slider v={v} onChange={onChange} label={t(`scale.${stem}` as Key)} />
+          </View>
+        ) : null}
+      </View>
+    );
+    return index == null ? card : <Reveal index={index} style={size}>{card}</Reveal>;
+  }
+  const full = (
     <View
       style={{
         marginTop: 14,
@@ -34,19 +76,18 @@ export function ScaleInput({ field, value, onChange, hideTitle }: Props) {
         borderColor: th.line,
         borderRadius: 18,
       }}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
-        {hideTitle ? <View style={{ flex: 1 }} /> : (
-          <Text weight={800} size={14} style={{ flex: 1 }}>
-            {t(`scale.${stem}` as Key)}
-          </Text>
-        )}
-        <Text weight={800} size={14} color="link">
-          {t(`scale.${stem}.${v}` as Key)}
-        </Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+        {!hideTitle ? <Text weight={800} size={18} style={{ flex: 1 }}>{t(`scale.${stem}` as Key)}</Text> : <View style={{ flex: 1 }} />}
+        <Text size={13} color="muted" style={{ maxWidth: '50%', textAlign: 'right' }}>{t(`scale.${stem}.${v}` as Key)}</Text>
       </View>
-      <Slider v={v} onChange={onChange} label={t(`scale.${stem}` as Key)} />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 10 }}>
+        {showIcon ? <Icon name={iconName as IconName} size={iconSize} /> : null}
+        <Text weight={700} size={17} color="link" style={{ flex: 1, minWidth: 0 }}>{description ?? t(`scale.${stem}.${v}` as Key)}</Text>
+      </View>
+      {!readOnly ? <Slider v={v} onChange={onChange} label={t(`scale.${stem}` as Key)} /> : null}
     </View>
   );
+  return index == null ? full : <Reveal index={index}>{full}</Reveal>;
 }
 
 const THUMB = 32;

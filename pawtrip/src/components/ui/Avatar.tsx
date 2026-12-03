@@ -5,6 +5,7 @@ import { AVATAR_COLORS } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 import { Text } from './Text';
+import { Icon } from './Icon';
 
 const hash = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
 
@@ -21,14 +22,15 @@ export function Avatar({ id, name, url, size = 32, border = 3 }: PersonProps) {
         height: size,
         borderRadius: size / 2,
         backgroundColor: bg,
-        borderWidth: border,
-        borderColor: t.sticker,
+        borderWidth: border > 0 ? Math.max(border, Math.round(size * 0.045)) : 0,
+        borderColor: t.gold,
+        boxShadow: border > 0 ? `0 0 0 ${Math.max(2, Math.round(size * 0.025))}px ${t.sticker}` : undefined,
         alignItems: 'center',
         justifyContent: 'center',
         overflow: 'hidden',
       }}>
       {url ? (
-        <Image source={{ uri: url }} style={{ width: '100%', height: '100%' }} contentFit="cover" />
+        <Image source={{ uri: url }} style={{ width: '100%', height: '100%' }} contentFit="cover" transition={350} cachePolicy="memory-disk" />
       ) : (
         <Text weight={800} size={Math.round(size * 0.42)} style={{ color: '#4A3628' }}>
           {(name?.trim()[0] ?? '?').toUpperCase()}
@@ -50,7 +52,7 @@ export function AvatarStack({ people, max = 4, size = 32 }: { people: { id: stri
   );
 }
 
-/** Dog avatar: photo or 🐕. */
+/** Dog avatar: photo or the shared paw dog sticker. */
 export function DogAvatar({ url, size = 44, border = 3 }: { url?: string | null; size?: number; border?: number }) {
   const t = useTheme();
   return (
@@ -58,18 +60,19 @@ export function DogAvatar({ url, size = 44, border = 3 }: { url?: string | null;
       style={{
         width: size,
         height: size,
-        borderRadius: size / 2,
-        backgroundColor: t.blueBg,
-        borderWidth: border,
-        borderColor: t.sticker,
+        borderRadius: size / 2, // everyone is a circle; people have a gold border, dogs a blue one
+        backgroundColor: t.softButter,
+        borderWidth: border > 0 ? Math.max(border, Math.round(size * 0.045)) : 0,
+        borderColor: t.dogRing, // every dog has a light-yellow ring, every person a gold one
+        boxShadow: border > 0 ? `0 0 0 ${Math.max(2, Math.round(size * 0.025))}px ${t.sticker}` : undefined,
         alignItems: 'center',
         justifyContent: 'center',
         overflow: 'hidden',
       }}>
       {url ? (
-        <Image source={{ uri: url }} style={{ width: '100%', height: '100%' }} contentFit="cover" />
+        <Image source={{ uri: url }} style={{ width: '100%', height: '100%' }} contentFit="cover" transition={350} cachePolicy="memory-disk" />
       ) : (
-        <Text size={Math.round(size * 0.5)}>🐕</Text>
+        <Icon name="nav-dogs" size={Math.round(size * 0.8)} />
       )}
     </View>
   );

@@ -1,5 +1,178 @@
 # Ready-to-send icon batches (copy one whole block into ChatGPT)
 
+## Batch 15 — 已批准的菜系与活动兴趣（2026-11-15）
+
+用户明确确认 11 类饮食与 6 类活动，咖啡和甜点独立保留。生成 17 个独立爪爪图标：中餐、日料、韩餐、泰餐、越南菜、印度菜、意大利菜、披萨、美式餐、墨西哥菜、地中海／中东菜；市集、演出／现场音乐、手作体验、游乐园、水上活动、温泉／SPA。参考实际 `cat-food`、`int-dessert`、`cat-fun` masters，爪爪融入食物、餐具或物件。逐图提示词：[icon-batch15-prompts.json](icon-batch15-prompts.json)。图集：[icon-interests-batch15.png](icon-interests-batch15.png)。归档 `/Users/ivan/workplace/icons/batch-15-cuisines-experiences`。原图 contact sheet 全部通过完整性与风格检查；保留旧 food/fun 数据，不推断新偏好。
+
+## Batch 14 — 早晨／午后与清静环境区分（2026-11-15）
+
+问题：早晨与午后都使用咖啡＋太阳，难以区分；偏爱人少的咖啡杯没有表达环境氛围。更换为早晨床头闹钟（八点、爪爪轴心）、午后茶壶茶点（爪爪壶身）和清静小花园单张座椅（爪爪椅背）。使用 Batch 13 实际图像作风格参考，保留粗棕描边、暖色、白边并经过现有清理流程。逐图提示词：[icon-batch14-prompts.json](icon-batch14-prompts.json)。归档 `/Users/ivan/workplace/icons/batch-14-scale-clarity`。仅替换这三个量表图标；后续用户已确认兴趣方案，见 Batch 15。
+
+## Batch 13 — 全站爪爪图标（2026-11-15）
+
+用户要求覆盖全站。130 个独立图标重新生成，保留 10 个已经具有爪爪元素且风格一致的图标，共 140 个注册图标。每次使用目标原图与已批准的咖啡／徒步图标作为真实图片参考，保持粗圆棕色描边、奶油色、暖色填充、白色贴纸边；爪爪融入物件本身（鞋面、杯子、项圈、云朵、印章、按钮轮廓），避免统一贴在角落。
+
+完整逐图提示词与参考文件：[icon-batch13-prompts.json](icon-batch13-prompts.json)。原图归档：`/Users/ivan/workplace/icons/batch-13-paw-family/raw`。透明底 1024px masters / 512px UI 图标使用现有 `clean-icons-white.py` 处理。新增 `scale-recall-1..5`、`diet-kosher`；欢迎页沿用同一套狗狗贴纸，邮箱装饰替换为爪爪便笺。
+
+检查记录：所有原始输出均通过 contact sheet 检查，图形完整、可辨识、爪爪可见。犹太洁食使用六芒星，清真使用新月，两者独立。保存／放弃使用爪形轮廓与勾／叉，保留操作含义。最终图集见 `icon-paw-family-batch13.png`。
+
+## Batch 12 — six travel preferences and inline actions (2026-11-15)
+
+**Style correction:** Batch 11 lakes/dessert were rejected for not matching. Text-only style descriptions are insufficient: always attach the approved `int-hiking`, `cat-coffee`, and `scale-walk-3` masters as the style reference sheet. These actual images were supplied to built-in imagegen for Batch 12. Compare contact sheets against approved originals before integration. Morning 4/5 now mean noon/afternoon, never sunset/night. Temperature/pace/spending use human-neutral objects; no dog faces. Rebuild borders with the existing cleanup pipeline to keep white-rim thickness and visual size aligned.
+
+21 final icons, one independent image per call. Source archive: `/Users/ivan/workplace/icons/batch-12-six-scales/`; frontend masters/UI in `pawtrip/assets/icons/masters` and `pawtrip/assets/icons`; comparison sheet in `docs/icon-style-alignment-batch12.png`. Spending level 2 was refined against level 1 to remove an inconsistent paw mark and keep the exact wallet.
+
+### int-dessert.png
+
+```text
+Create ONE standalone PawTrip UI sticker icon as part of the exact EXISTING family shown in the attached reference images. Treat those images as the style reference sheet: match their thick rounded dark cocoa outline, creamy whites, gently shaded flat fills, muted warm palette, little white highlight, clean white die-cut rim, softly chubby silhouette and visual density exactly. No new art direction. Same outline weight and rim-to-object ratio as the references. Center complete subject in square 1024x1024 canvas, 80% fill, equal whitespace, nothing cropped. Pure flat WHITE background for the existing cleanup pipeline. No text, numerals, labels, realistic texture, shadows, glow, extra decorative blobs, specks or grids. No dog or human faces. A simple small strawberry shortcake slice, muted cream and dusty pink, tiny red strawberry, on a small cream plate. Keep it as restrained, chunky and simple as the coffee reference. Replaces an overly bright detailed dessert icon.
+```
+
+### int-lakes.png
+
+```text
+Create ONE standalone PawTrip UI sticker icon as part of the exact EXISTING family shown in the attached reference images. Treat those images as the style reference sheet: match their thick rounded dark cocoa outline, creamy whites, gently shaded flat fills, muted warm palette, little white highlight, clean white die-cut rim, softly chubby silhouette and visual density exactly. No new art direction. Same outline weight and rim-to-object ratio as the references. Center complete subject in square 1024x1024 canvas, 80% fill, equal whitespace, nothing cropped. Pure flat WHITE background for the existing cleanup pipeline. No text, numerals, labels, realistic texture, shadows, glow, extra decorative blobs, specks or grids. No dog or human faces. One small tranquil blue lake with two broad cream ripple lines, one small green pine at the bank, a simple low grassy shore. Muted blue and green. Same simple object-like silhouette as the hiking boot reference; no big yellow bushes, no sun, no extra landscape frame.
+```
+
+### scale-morning-4.png
+
+```text
+Create ONE standalone PawTrip UI sticker icon as part of the exact EXISTING family shown in the attached reference images. Treat those images as the style reference sheet: match their thick rounded dark cocoa outline, creamy whites, gently shaded flat fills, muted warm palette, little white highlight, clean white die-cut rim, softly chubby silhouette and visual density exactly. No new art direction. Same outline weight and rim-to-object ratio as the references. Center complete subject in square 1024x1024 canvas, 80% fill, equal whitespace, nothing cropped. Pure flat WHITE background for the existing cleanup pipeline. No text, numerals, labels, realistic texture, shadows, glow, extra decorative blobs, specks or grids. No dog or human faces. A simple cream lunch plate with a tiny golden sun directly overhead; depicts starting a trip at noon (12–14), not sunset. Amber and cream.
+```
+
+### scale-morning-5.png
+
+```text
+Create ONE standalone PawTrip UI sticker icon as part of the exact EXISTING family shown in the attached reference images. Treat those images as the style reference sheet: match their thick rounded dark cocoa outline, creamy whites, gently shaded flat fills, muted warm palette, little white highlight, clean white die-cut rim, softly chubby silhouette and visual density exactly. No new art direction. Same outline weight and rim-to-object ratio as the references. Center complete subject in square 1024x1024 canvas, 80% fill, equal whitespace, nothing cropped. Pure flat WHITE background for the existing cleanup pipeline. No text, numerals, labels, realistic texture, shadows, glow, extra decorative blobs, specks or grids. No dog or human faces. A simple cream tea cup with a golden afternoon sun behind it; depicts starting a trip after 14:00, daylight, not moon/night. Amber and cream.
+```
+
+### scale-temperature-1.png
+
+```text
+Create ONE standalone PawTrip UI sticker icon as part of the exact EXISTING family shown in the attached reference images. Treat those images as the style reference sheet: match their thick rounded dark cocoa outline, creamy whites, gently shaded flat fills, muted warm palette, little white highlight, clean white die-cut rim, softly chubby silhouette and visual density exactly. No new art direction. Same outline weight and rim-to-object ratio as the references. Center complete subject in square 1024x1024 canvas, 80% fill, equal whitespace, nothing cropped. Pure flat WHITE background for the existing cleanup pipeline. No text, numerals, labels, realistic texture, shadows, glow, extra decorative blobs, specks or grids. No dog or human faces. One rounded thermometer with very low BLUE fluid, a chunky blue snowflake and a small scarf wrapped around its base: extremely sensitive to cold. Temperature set: fixed thermometer subject/size/angle across levels.
+```
+
+### scale-temperature-2.png
+
+```text
+Create ONE standalone PawTrip UI sticker icon as part of the exact EXISTING family shown in the attached reference images. Treat those images as the style reference sheet: match their thick rounded dark cocoa outline, creamy whites, gently shaded flat fills, muted warm palette, little white highlight, clean white die-cut rim, softly chubby silhouette and visual density exactly. No new art direction. Same outline weight and rim-to-object ratio as the references. Center complete subject in square 1024x1024 canvas, 80% fill, equal whitespace, nothing cropped. Pure flat WHITE background for the existing cleanup pipeline. No text, numerals, labels, realistic texture, shadows, glow, extra decorative blobs, specks or grids. No dog or human faces. The SAME rounded thermometer with low blue fluid and a small cream scarf: slightly sensitive to cold. Temperature set: fixed thermometer subject/size/angle across levels.
+```
+
+### scale-temperature-3.png
+
+```text
+Create ONE standalone PawTrip UI sticker icon as part of the exact EXISTING family shown in the attached reference images. Treat those images as the style reference sheet: match their thick rounded dark cocoa outline, creamy whites, gently shaded flat fills, muted warm palette, little white highlight, clean white die-cut rim, softly chubby silhouette and visual density exactly. No new art direction. Same outline weight and rim-to-object ratio as the references. Center complete subject in square 1024x1024 canvas, 80% fill, equal whitespace, nothing cropped. Pure flat WHITE background for the existing cleanup pipeline. No text, numerals, labels, realistic texture, shadows, glow, extra decorative blobs, specks or grids. No dog or human faces. The SAME rounded thermometer with fluid at the midpoint, a small sun and snowflake balanced on either side: adapts to both cold and heat. Temperature set: fixed thermometer subject/size/angle across levels.
+```
+
+### scale-temperature-4.png
+
+```text
+Create ONE standalone PawTrip UI sticker icon as part of the exact EXISTING family shown in the attached reference images. Treat those images as the style reference sheet: match their thick rounded dark cocoa outline, creamy whites, gently shaded flat fills, muted warm palette, little white highlight, clean white die-cut rim, softly chubby silhouette and visual density exactly. No new art direction. Same outline weight and rim-to-object ratio as the references. Center complete subject in square 1024x1024 canvas, 80% fill, equal whitespace, nothing cropped. Pure flat WHITE background for the existing cleanup pipeline. No text, numerals, labels, realistic texture, shadows, glow, extra decorative blobs, specks or grids. No dog or human faces. The SAME rounded thermometer with high warm orange fluid and one sweat drop: slightly sensitive to heat. Temperature set: fixed thermometer subject/size/angle across levels.
+```
+
+### scale-temperature-5.png
+
+```text
+Create ONE standalone PawTrip UI sticker icon as part of the exact EXISTING family shown in the attached reference images. Treat those images as the style reference sheet: match their thick rounded dark cocoa outline, creamy whites, gently shaded flat fills, muted warm palette, little white highlight, clean white die-cut rim, softly chubby silhouette and visual density exactly. No new art direction. Same outline weight and rim-to-object ratio as the references. Center complete subject in square 1024x1024 canvas, 80% fill, equal whitespace, nothing cropped. Pure flat WHITE background for the existing cleanup pipeline. No text, numerals, labels, realistic texture, shadows, glow, extra decorative blobs, specks or grids. No dog or human faces. The SAME rounded thermometer with very high red fluid, a small orange sun and two sweat drops: extremely sensitive to heat. Temperature set: fixed thermometer subject/size/angle across levels.
+```
+
+### scale-pace-1.png
+
+```text
+Create ONE standalone PawTrip UI sticker icon as part of the exact EXISTING family shown in the attached reference images. Treat those images as the style reference sheet: match their thick rounded dark cocoa outline, creamy whites, gently shaded flat fills, muted warm palette, little white highlight, clean white die-cut rim, softly chubby silhouette and visual density exactly. No new art direction. Same outline weight and rim-to-object ratio as the references. Center complete subject in square 1024x1024 canvas, 80% fill, equal whitespace, nothing cropped. Pure flat WHITE background for the existing cleanup pipeline. No text, numerals, labels, realistic texture, shadows, glow, extra decorative blobs, specks or grids. No dog or human faces. One chunky cream itinerary card with rounded corners and a gold top clip. Only ONE large green circular stop with lots of empty cream space: extremely relaxed itinerary. Pace set: identical card shape, size and angle, no writing or digits; use only the stop dots to communicate density.
+```
+
+### scale-pace-2.png
+
+```text
+Create ONE standalone PawTrip UI sticker icon as part of the exact EXISTING family shown in the attached reference images. Treat those images as the style reference sheet: match their thick rounded dark cocoa outline, creamy whites, gently shaded flat fills, muted warm palette, little white highlight, clean white die-cut rim, softly chubby silhouette and visual density exactly. No new art direction. Same outline weight and rim-to-object ratio as the references. Center complete subject in square 1024x1024 canvas, 80% fill, equal whitespace, nothing cropped. Pure flat WHITE background for the existing cleanup pipeline. No text, numerals, labels, realistic texture, shadows, glow, extra decorative blobs, specks or grids. No dog or human faces. One chunky cream itinerary card with rounded corners and a gold top clip. TWO large green circular stops connected by one short brown path: leisurely itinerary. Pace set: identical card shape, size and angle, no writing or digits; use only the stop dots to communicate density.
+```
+
+### scale-pace-3.png
+
+```text
+Create ONE standalone PawTrip UI sticker icon as part of the exact EXISTING family shown in the attached reference images. Treat those images as the style reference sheet: match their thick rounded dark cocoa outline, creamy whites, gently shaded flat fills, muted warm palette, little white highlight, clean white die-cut rim, softly chubby silhouette and visual density exactly. No new art direction. Same outline weight and rim-to-object ratio as the references. Center complete subject in square 1024x1024 canvas, 80% fill, equal whitespace, nothing cropped. Pure flat WHITE background for the existing cleanup pipeline. No text, numerals, labels, realistic texture, shadows, glow, extra decorative blobs, specks or grids. No dog or human faces. One chunky cream itinerary card with rounded corners and a gold top clip. THREE large green circular stops connected by a short brown path: balanced itinerary. Pace set: identical card shape, size and angle, no writing or digits; use only the stop dots to communicate density.
+```
+
+### scale-pace-4.png
+
+```text
+Create ONE standalone PawTrip UI sticker icon as part of the exact EXISTING family shown in the attached reference images. Treat those images as the style reference sheet: match their thick rounded dark cocoa outline, creamy whites, gently shaded flat fills, muted warm palette, little white highlight, clean white die-cut rim, softly chubby silhouette and visual density exactly. No new art direction. Same outline weight and rim-to-object ratio as the references. Center complete subject in square 1024x1024 canvas, 80% fill, equal whitespace, nothing cropped. Pure flat WHITE background for the existing cleanup pipeline. No text, numerals, labels, realistic texture, shadows, glow, extra decorative blobs, specks or grids. No dog or human faces. One chunky cream itinerary card with rounded corners and a gold top clip. FOUR large green circular stops connected by a brown winding path: full itinerary. Pace set: identical card shape, size and angle, no writing or digits; use only the stop dots to communicate density.
+```
+
+### scale-pace-5.png
+
+```text
+Create ONE standalone PawTrip UI sticker icon as part of the exact EXISTING family shown in the attached reference images. Treat those images as the style reference sheet: match their thick rounded dark cocoa outline, creamy whites, gently shaded flat fills, muted warm palette, little white highlight, clean white die-cut rim, softly chubby silhouette and visual density exactly. No new art direction. Same outline weight and rim-to-object ratio as the references. Center complete subject in square 1024x1024 canvas, 80% fill, equal whitespace, nothing cropped. Pure flat WHITE background for the existing cleanup pipeline. No text, numerals, labels, realistic texture, shadows, glow, extra decorative blobs, specks or grids. No dog or human faces. One chunky cream itinerary card with rounded corners and a gold top clip. FIVE large green circular stops connected by a brown winding path, one small golden lightning badge: packed itinerary. Pace set: identical card shape, size and angle, no writing or digits; use only the stop dots to communicate density.
+```
+
+### scale-spending-1.png
+
+```text
+Create ONE standalone PawTrip UI sticker icon as part of the exact EXISTING family shown in the attached reference images. Treat those images as the style reference sheet: match their thick rounded dark cocoa outline, creamy whites, gently shaded flat fills, muted warm palette, little white highlight, clean white die-cut rim, softly chubby silhouette and visual density exactly. No new art direction. Same outline weight and rim-to-object ratio as the references. Center complete subject in square 1024x1024 canvas, 80% fill, equal whitespace, nothing cropped. Pure flat WHITE background for the existing cleanup pipeline. No text, numerals, labels, realistic texture, shadows, glow, extra decorative blobs, specks or grids. No dog or human faces. One chunky muted brown travel wallet with a cream inner lining, simple gold snap and ONE small gold coin beside it: very frugal travel. Spending set: same wallet subject, size, angle and position at all five levels; vary coin count and small badge only, no currency letters or text.
+```
+
+### scale-spending-2.png
+
+Final refinement (reference image: the approved generated scale-spending-1):
+
+```text
+Edit this exact icon for level 2 of the same scale. Preserve wallet, its shape, angle, brown/cream colors, outline thickness, gold snap, white highlights, white sticker rim, and canvas placement exactly. Change only the single gold coin to TWO stacked gold coins in exactly the same position. No paw print or new mark on wallet, no text, no extra objects, no shadow. Flat pure white background. One complete square standalone icon.
+```
+
+
+```text
+Create ONE standalone PawTrip UI sticker icon as part of the exact EXISTING family shown in the attached reference images. Treat those images as the style reference sheet: match their thick rounded dark cocoa outline, creamy whites, gently shaded flat fills, muted warm palette, little white highlight, clean white die-cut rim, softly chubby silhouette and visual density exactly. No new art direction. Same outline weight and rim-to-object ratio as the references. Center complete subject in square 1024x1024 canvas, 80% fill, equal whitespace, nothing cropped. Pure flat WHITE background for the existing cleanup pipeline. No text, numerals, labels, realistic texture, shadows, glow, extra decorative blobs, specks or grids. No dog or human faces. One chunky muted brown travel wallet with a cream inner lining, simple gold snap and TWO small stacked gold coins beside it: economical travel. Spending set: same wallet subject, size, angle and position at all five levels; vary coin count and small badge only, no currency letters or text.
+```
+
+### scale-spending-3.png
+
+```text
+Create ONE standalone PawTrip UI sticker icon as part of the exact EXISTING family shown in the attached reference images. Treat those images as the style reference sheet: match their thick rounded dark cocoa outline, creamy whites, gently shaded flat fills, muted warm palette, little white highlight, clean white die-cut rim, softly chubby silhouette and visual density exactly. No new art direction. Same outline weight and rim-to-object ratio as the references. Center complete subject in square 1024x1024 canvas, 80% fill, equal whitespace, nothing cropped. Pure flat WHITE background for the existing cleanup pipeline. No text, numerals, labels, realistic texture, shadows, glow, extra decorative blobs, specks or grids. No dog or human faces. One chunky muted brown travel wallet with a cream inner lining, simple gold snap and THREE stacked gold coins beside it: comfortable travel. Spending set: same wallet subject, size, angle and position at all five levels; vary coin count and small badge only, no currency letters or text.
+```
+
+### scale-spending-4.png
+
+```text
+Create ONE standalone PawTrip UI sticker icon as part of the exact EXISTING family shown in the attached reference images. Treat those images as the style reference sheet: match their thick rounded dark cocoa outline, creamy whites, gently shaded flat fills, muted warm palette, little white highlight, clean white die-cut rim, softly chubby silhouette and visual density exactly. No new art direction. Same outline weight and rim-to-object ratio as the references. Center complete subject in square 1024x1024 canvas, 80% fill, equal whitespace, nothing cropped. Pure flat WHITE background for the existing cleanup pipeline. No text, numerals, labels, realistic texture, shadows, glow, extra decorative blobs, specks or grids. No dog or human faces. One chunky muted brown travel wallet with a cream inner lining, simple gold snap and FOUR stacked gold coins beside it, small cream sparkle: premium travel. Spending set: same wallet subject, size, angle and position at all five levels; vary coin count and small badge only, no currency letters or text.
+```
+
+### scale-spending-5.png
+
+```text
+Create ONE standalone PawTrip UI sticker icon as part of the exact EXISTING family shown in the attached reference images. Treat those images as the style reference sheet: match their thick rounded dark cocoa outline, creamy whites, gently shaded flat fills, muted warm palette, little white highlight, clean white die-cut rim, softly chubby silhouette and visual density exactly. No new art direction. Same outline weight and rim-to-object ratio as the references. Center complete subject in square 1024x1024 canvas, 80% fill, equal whitespace, nothing cropped. Pure flat WHITE background for the existing cleanup pipeline. No text, numerals, labels, realistic texture, shadows, glow, extra decorative blobs, specks or grids. No dog or human faces. One chunky muted brown travel wallet with a cream inner lining, simple gold snap and FIVE stacked gold coins beside it and one small golden crown: luxury travel. Spending set: same wallet subject, size, angle and position at all five levels; vary coin count and small badge only, no currency letters or text.
+```
+
+### ui-save.png
+
+```text
+Create ONE standalone PawTrip UI sticker icon as part of the exact EXISTING family shown in the attached reference images. Treat those images as the style reference sheet: match their thick rounded dark cocoa outline, creamy whites, gently shaded flat fills, muted warm palette, little white highlight, clean white die-cut rim, softly chubby silhouette and visual density exactly. No new art direction. Same outline weight and rim-to-object ratio as the references. Center complete subject in square 1024x1024 canvas, 80% fill, equal whitespace, nothing cropped. Pure flat WHITE background for the existing cleanup pipeline. No text, numerals, labels, realistic texture, shadows, glow, extra decorative blobs, specks or grids. No dog or human faces. One chunky dark-green check mark inside a soft pale-green round badge, gold rim detail. Save/confirm control, unmistakable check mark, clean simple readable 24px.
+```
+
+### ui-discard.png
+
+```text
+Create ONE standalone PawTrip UI sticker icon as part of the exact EXISTING family shown in the attached reference images. Treat those images as the style reference sheet: match their thick rounded dark cocoa outline, creamy whites, gently shaded flat fills, muted warm palette, little white highlight, clean white die-cut rim, softly chubby silhouette and visual density exactly. No new art direction. Same outline weight and rim-to-object ratio as the references. Center complete subject in square 1024x1024 canvas, 80% fill, equal whitespace, nothing cropped. Pure flat WHITE background for the existing cleanup pipeline. No text, numerals, labels, realistic texture, shadows, glow, extra decorative blobs, specks or grids. No dog or human faces. One chunky dark-brown diagonal X inside a soft cream round badge, muted dusty-rose rim detail. Discard/cancel control, unmistakable X, clean simple readable 24px.
+```
+
+
+## Batch 11 — lakes and desserts (2026-11-15)
+
+Generated with the built-in imagegen tool, one image per call. Transparent originals were composited onto white for the existing clean-icons-white pipeline; inspected and cleaned to rebuild crisp sticker borders. Sources archived at `/Users/ivan/workplace/icons/batch-11-interests/`; masters and UI assets at `pawtrip/assets/icons/{masters/,}int-{lakes,dessert}.png`.
+
+### int-lakes.png
+
+```text
+Use case: stylized-concept. Asset type: PawTrip UI sticker icon, one complete icon only in one square 1024x1024 PNG. Cute chubby rounded die-cut sticker. Thick even dark brown #4A3628 outline, rounded corners/caps, flat fills at most 2 tones, tiny upper-left glossy white stripe and dot, thick crisp white sticker border. Warm gold #FFC72C, cream #FFF4D6, white with subject accent. No drop shadow, glow, texture, realistic shading, text or letters. Centered, fills 80%, equal margins, no crop, no grid. Genuine transparent background. A calm sky-blue #3D7590 oval lake with two chunky ripple lines and a small green reed clump on one bank. Readable at 24px. No mountains, no boat, no beach palm.
+```
+
+### int-dessert.png
+
+```text
+Use case: stylized-concept. Asset type: PawTrip UI sticker icon, one complete icon only in one square 1024x1024 PNG. Cute chubby rounded die-cut sticker. Thick even dark brown #4A3628 outline, rounded corners/caps, flat fills at most 2 tones, tiny upper-left glossy white stripe and dot, thick crisp white sticker border. Warm gold #FFC72C, cream #FFF4D6, white with subject accent. No drop shadow, glow, texture, realistic shading, text or letters. Centered, fills 80%, equal margins, no crop, no grid. Genuine transparent background. One chubby slice of strawberry shortcake on a tiny cream plate, pale pink cream layers, red strawberry on top. Readable at 24px. No cup, coffee, lettering.
+```
+
+
 Each block is **self-contained**: it carries the style, the one-icon-per-file rule and the file names, so you just paste it and send.
 Use a new chat for the first batch and **attach the approved icons** (`pawtrip/assets/icons/masters/*.png`, all 8 `logo`/`nav`/`tab` icons + the
 7 `cat-*` ones) so the style stays identical; stay in the **same chat** for the next batches. Put the finished ZIP in `/Users/ivan/workplace/icons/`.
@@ -220,3 +393,404 @@ Icons (create exactly these files):
 3) file "empty-day.png" — a dog sleeping curled up next to a small calendar page (empty day) — accent blue and gold
 4) file "empty-offline.png" — a confused dog with a small broken signal antenna (could not load) — accent gray-blue and gold
 ```
+
+## Batch 8b — redo kosher (the first one came out cut in half)
+
+```
+You are designing icons for a dog-friendly group trip planner app called PawTrip. Every icon must match the app's EXISTING icon
+style exactly (use the approved icons I attach as the reference; the style in words:)
+STYLE: cute die-cut sticker icon. One chubby, rounded, friendly object, centered. A thick, even, dark-brown (#4A3628) outline with
+rounded corners and rounded line caps (the same line thickness on every icon). Flat color fills with at most 2 tones plus a small
+glossy white highlight (a short curved stripe and a tiny dot) on the upper-left of the main shape. A thick, clean, crisp white
+sticker border around the whole silhouette (the same thickness on every icon). Warm palette: gold #FFC72C and amber, dark brown
+#4A3628, cream #FFF4D6, white; plus the accent color given per icon. Slightly chubby proportions, light from the top-left. NO drop
+shadow, NO glow, NO gradients other than the subtle tone shift, NO textures, NO realistic shading, NO text or letters, NO thin
+hairline details (chunky shapes only, readable at 24 px).
+FILES (very important): create EACH icon below as its OWN SEPARATE image file, never a sheet or a grid. One icon per image. Each
+image is square 1024x1024 with a perfectly flat pure white (#FFFFFF) background (no checkerboard, no noise, no shadow, no gradient
+on the background), the icon centered and filling about 80% of the image with equal empty margin on every side, nothing cut off, no
+stray specks. Use exactly the file names given. Deliver ALL files together as ONE downloadable ZIP containing only those PNGs.
+CONSISTENCY: match the existing icons' outline thickness, white border thickness, highlight style, level of detail and visual size
+exactly, so all icons look like one family. People and avatars are gender-neutral. Do not ask me questions; just generate.
+
+Icons (create exactly these files):
+1) file "diet-kosher.png" — a simple six-pointed star (two overlapping triangles) made of chunky lines, with a small cream hexagon in the middle (kosher) — accent blue #3D7590 — the WHOLE star must be fully inside the image, centered, nothing cut off on any side
+```
+
+## Batch 10 — scale icons (45 icons). SEND ONE PROMPT PER QUESTION (9 prompts x 5 icons)
+
+The first attempt (all 45 in one request) came back as broken tiles: every file was a small piece cut out of a larger sheet. So send the 9 prompts below one at a time,
+each in the same chat, and wait for the ZIP of 5 before sending the next. Put the ZIPs in `/Users/ivan/workplace/icons/` (or the Desktop) and tell me.
+If a file again shows only a piece of an icon, answer: "Each file must be ONE complete icon on its own 1024x1024 canvas; do not crop from a sheet. Regenerate."
+
+### Batch 10a — walking: how far can you walk?
+
+```
+You are designing icons for a dog-friendly group trip planner app called PawTrip. Every icon must match the app's EXISTING icon
+style exactly (use the approved icons I attach as the reference; the style in words:)
+STYLE: cute die-cut sticker icon. One chubby, rounded, friendly object, centered. A thick, even, dark-brown (#4A3628) outline with
+rounded corners and rounded line caps (the same line thickness on every icon). Flat color fills with at most 2 tones plus a small
+glossy white highlight (a short curved stripe and a tiny dot) on the upper-left of the main shape. A thick, clean, crisp white
+sticker border around the whole silhouette (the same thickness on every icon). Warm palette: gold #FFC72C and amber, dark brown
+#4A3628, cream #FFF4D6, white; plus the accent color given per icon. Slightly chubby proportions, light from the top-left. NO drop
+shadow, NO glow, NO gradients other than the subtle tone shift, NO textures, NO realistic shading, NO text or letters, NO thin
+hairline details (chunky shapes only, readable at 24 px).
+FILES (very important): create EACH icon below as its OWN SEPARATE image file, never a sheet or a grid. One icon per image. Each
+image is square 1024x1024 with a perfectly flat pure white (#FFFFFF) background (no checkerboard, no noise, no shadow, no gradient
+on the background), the icon centered and filling about 80% of the image with equal empty margin on every side, nothing cut off, no
+stray specks. Use exactly the file names given. Deliver ALL files together as ONE downloadable ZIP containing only those PNGs.
+CONSISTENCY: match the existing icons' outline thickness, white border thickness, highlight style, level of detail and visual size
+exactly, so all icons look like one family. People and avatars are gender-neutral. Do not ask me questions; just generate.
+
+GROUPS: the 5 icons of one question are ONE SET (same subject, same size, same angle, only the state changes from level 1 to level 5), and
+the dog sets use the SAME friendly dog face and fur colors in every icon (cream face, golden-orange ears and patch). Person sets show no people
+faces. Keep each set instantly readable at 28 px and easy to tell apart from its neighbours in the set.
+
+SET RULE: the 5 icons are ONE SET: same subject, same size, same angle; only the state changes from level 1 to level 5. The dog sets use the SAME friendly dog face and fur colors in every icon (cream face, golden-orange ears and patch). Each icon is ONE complete picture that fits fully inside its own square image: nothing cropped, no part of another icon, no sheet, no grid.
+
+Icons (create exactly these 5 files):
+1) file "scale-walk-1.png" — a small round stool with a soft cushion (sitting, no walking) — level 1 of 5 — accent green #3E8E57
+2) file "scale-walk-2.png" — a casual flat shoe — level 2 of 5 — accent green #3E8E57
+3) file "scale-walk-3.png" — a sporty sneaker — level 3 of 5 — accent green #3E8E57
+4) file "scale-walk-4.png" — a chunky hiking boot with laces — level 4 of 5 — accent green #3E8E57
+5) file "scale-walk-5.png" — a big hiking boot standing on a mountain peak with a tiny flag — level 5 of 5 — accent green #3E8E57
+```
+
+### Batch 10b — quiet or lively?
+
+```
+You are designing icons for a dog-friendly group trip planner app called PawTrip. Every icon must match the app's EXISTING icon
+style exactly (use the approved icons I attach as the reference; the style in words:)
+STYLE: cute die-cut sticker icon. One chubby, rounded, friendly object, centered. A thick, even, dark-brown (#4A3628) outline with
+rounded corners and rounded line caps (the same line thickness on every icon). Flat color fills with at most 2 tones plus a small
+glossy white highlight (a short curved stripe and a tiny dot) on the upper-left of the main shape. A thick, clean, crisp white
+sticker border around the whole silhouette (the same thickness on every icon). Warm palette: gold #FFC72C and amber, dark brown
+#4A3628, cream #FFF4D6, white; plus the accent color given per icon. Slightly chubby proportions, light from the top-left. NO drop
+shadow, NO glow, NO gradients other than the subtle tone shift, NO textures, NO realistic shading, NO text or letters, NO thin
+hairline details (chunky shapes only, readable at 24 px).
+FILES (very important): create EACH icon below as its OWN SEPARATE image file, never a sheet or a grid. One icon per image. Each
+image is square 1024x1024 with a perfectly flat pure white (#FFFFFF) background (no checkerboard, no noise, no shadow, no gradient
+on the background), the icon centered and filling about 80% of the image with equal empty margin on every side, nothing cut off, no
+stray specks. Use exactly the file names given. Deliver ALL files together as ONE downloadable ZIP containing only those PNGs.
+CONSISTENCY: match the existing icons' outline thickness, white border thickness, highlight style, level of detail and visual size
+exactly, so all icons look like one family. People and avatars are gender-neutral. Do not ask me questions; just generate.
+
+GROUPS: the 5 icons of one question are ONE SET (same subject, same size, same angle, only the state changes from level 1 to level 5), and
+the dog sets use the SAME friendly dog face and fur colors in every icon (cream face, golden-orange ears and patch). Person sets show no people
+faces. Keep each set instantly readable at 28 px and easy to tell apart from its neighbours in the set.
+
+SET RULE: the 5 icons are ONE SET: same subject, same size, same angle; only the state changes from level 1 to level 5. The dog sets use the SAME friendly dog face and fur colors in every icon (cream face, golden-orange ears and patch). Each icon is ONE complete picture that fits fully inside its own square image: nothing cropped, no part of another icon, no sheet, no grid.
+
+Icons (create exactly these 5 files):
+6) file "scale-noise-1.png" — a small quiet pine forest of three chunky trees — level 1 of 5 — accent purple #7B5EA7
+7) file "scale-noise-2.png" — a steaming tea cup — level 2 of 5 — accent purple #7B5EA7
+8) file "scale-noise-3.png" — a small cafe table with two drinks — level 3 of 5 — accent purple #7B5EA7
+9) file "scale-noise-4.png" — a bunch of party balloons with confetti — level 4 of 5 — accent purple #7B5EA7
+10) file "scale-noise-5.png" — a megaphone with music notes — level 5 of 5 — accent purple #7B5EA7
+```
+
+### Batch 10c — early bird or night owl?
+
+```
+You are designing icons for a dog-friendly group trip planner app called PawTrip. Every icon must match the app's EXISTING icon
+style exactly (use the approved icons I attach as the reference; the style in words:)
+STYLE: cute die-cut sticker icon. One chubby, rounded, friendly object, centered. A thick, even, dark-brown (#4A3628) outline with
+rounded corners and rounded line caps (the same line thickness on every icon). Flat color fills with at most 2 tones plus a small
+glossy white highlight (a short curved stripe and a tiny dot) on the upper-left of the main shape. A thick, clean, crisp white
+sticker border around the whole silhouette (the same thickness on every icon). Warm palette: gold #FFC72C and amber, dark brown
+#4A3628, cream #FFF4D6, white; plus the accent color given per icon. Slightly chubby proportions, light from the top-left. NO drop
+shadow, NO glow, NO gradients other than the subtle tone shift, NO textures, NO realistic shading, NO text or letters, NO thin
+hairline details (chunky shapes only, readable at 24 px).
+FILES (very important): create EACH icon below as its OWN SEPARATE image file, never a sheet or a grid. One icon per image. Each
+image is square 1024x1024 with a perfectly flat pure white (#FFFFFF) background (no checkerboard, no noise, no shadow, no gradient
+on the background), the icon centered and filling about 80% of the image with equal empty margin on every side, nothing cut off, no
+stray specks. Use exactly the file names given. Deliver ALL files together as ONE downloadable ZIP containing only those PNGs.
+CONSISTENCY: match the existing icons' outline thickness, white border thickness, highlight style, level of detail and visual size
+exactly, so all icons look like one family. People and avatars are gender-neutral. Do not ask me questions; just generate.
+
+GROUPS: the 5 icons of one question are ONE SET (same subject, same size, same angle, only the state changes from level 1 to level 5), and
+the dog sets use the SAME friendly dog face and fur colors in every icon (cream face, golden-orange ears and patch). Person sets show no people
+faces. Keep each set instantly readable at 28 px and easy to tell apart from its neighbours in the set.
+
+SET RULE: the 5 icons are ONE SET: same subject, same size, same angle; only the state changes from level 1 to level 5. The dog sets use the SAME friendly dog face and fur colors in every icon (cream face, golden-orange ears and patch). Each icon is ONE complete picture that fits fully inside its own square image: nothing cropped, no part of another icon, no sheet, no grid.
+
+Icons (create exactly these 5 files):
+11) file "scale-morning-1.png" — a big sun just rising over a horizon line (sunrise, clearly bigger and simpler than a weather icon) — level 1 of 5 — accent amber #E0A100
+12) file "scale-morning-2.png" — a morning coffee cup with a small sun behind it — level 2 of 5 — accent amber #E0A100
+13) file "scale-morning-3.png" — a bright sun high in the middle of a blue sky — level 3 of 5 — accent amber #E0A100
+14) file "scale-morning-4.png" — an orange evening sky with the sun setting behind a hill and a small cloud — level 4 of 5 — accent amber #E0A100
+15) file "scale-morning-5.png" — a crescent moon with three stars — level 5 of 5 — accent amber #E0A100
+```
+
+### Batch 10d — dog energy
+
+```
+You are designing icons for a dog-friendly group trip planner app called PawTrip. Every icon must match the app's EXISTING icon
+style exactly (use the approved icons I attach as the reference; the style in words:)
+STYLE: cute die-cut sticker icon. One chubby, rounded, friendly object, centered. A thick, even, dark-brown (#4A3628) outline with
+rounded corners and rounded line caps (the same line thickness on every icon). Flat color fills with at most 2 tones plus a small
+glossy white highlight (a short curved stripe and a tiny dot) on the upper-left of the main shape. A thick, clean, crisp white
+sticker border around the whole silhouette (the same thickness on every icon). Warm palette: gold #FFC72C and amber, dark brown
+#4A3628, cream #FFF4D6, white; plus the accent color given per icon. Slightly chubby proportions, light from the top-left. NO drop
+shadow, NO glow, NO gradients other than the subtle tone shift, NO textures, NO realistic shading, NO text or letters, NO thin
+hairline details (chunky shapes only, readable at 24 px).
+FILES (very important): create EACH icon below as its OWN SEPARATE image file, never a sheet or a grid. One icon per image. Each
+image is square 1024x1024 with a perfectly flat pure white (#FFFFFF) background (no checkerboard, no noise, no shadow, no gradient
+on the background), the icon centered and filling about 80% of the image with equal empty margin on every side, nothing cut off, no
+stray specks. Use exactly the file names given. Deliver ALL files together as ONE downloadable ZIP containing only those PNGs.
+CONSISTENCY: match the existing icons' outline thickness, white border thickness, highlight style, level of detail and visual size
+exactly, so all icons look like one family. People and avatars are gender-neutral. Do not ask me questions; just generate.
+
+GROUPS: the 5 icons of one question are ONE SET (same subject, same size, same angle, only the state changes from level 1 to level 5), and
+the dog sets use the SAME friendly dog face and fur colors in every icon (cream face, golden-orange ears and patch). Person sets show no people
+faces. Keep each set instantly readable at 28 px and easy to tell apart from its neighbours in the set.
+
+SET RULE: the 5 icons are ONE SET: same subject, same size, same angle; only the state changes from level 1 to level 5. The dog sets use the SAME friendly dog face and fur colors in every icon (cream face, golden-orange ears and patch). Each icon is ONE complete picture that fits fully inside its own square image: nothing cropped, no part of another icon, no sheet, no grid.
+
+Icons (create exactly these 5 files):
+16) file "scale-energy-1.png" — an empty red battery with a sleeping dog face on it, closed eyes — level 1 of 5 — accent gold #FFC72C
+17) file "scale-energy-2.png" — a low battery (one bar) with a dog face yawning — level 2 of 5 — accent gold #FFC72C
+18) file "scale-energy-3.png" — a half-full battery (two bars) with a calm dog face — level 3 of 5 — accent gold #FFC72C
+19) file "scale-energy-4.png" — a nearly full battery (four bars) with a happy dog face and perked ears — level 4 of 5 — accent gold #FFC72C
+20) file "scale-energy-5.png" — a full battery with a lightning bolt and an excited dog face, bouncing — level 5 of 5 — accent gold #FFC72C
+```
+
+### Batch 10e — dog: afraid of cold or heat
+
+```
+You are designing icons for a dog-friendly group trip planner app called PawTrip. Every icon must match the app's EXISTING icon
+style exactly (use the approved icons I attach as the reference; the style in words:)
+STYLE: cute die-cut sticker icon. One chubby, rounded, friendly object, centered. A thick, even, dark-brown (#4A3628) outline with
+rounded corners and rounded line caps (the same line thickness on every icon). Flat color fills with at most 2 tones plus a small
+glossy white highlight (a short curved stripe and a tiny dot) on the upper-left of the main shape. A thick, clean, crisp white
+sticker border around the whole silhouette (the same thickness on every icon). Warm palette: gold #FFC72C and amber, dark brown
+#4A3628, cream #FFF4D6, white; plus the accent color given per icon. Slightly chubby proportions, light from the top-left. NO drop
+shadow, NO glow, NO gradients other than the subtle tone shift, NO textures, NO realistic shading, NO text or letters, NO thin
+hairline details (chunky shapes only, readable at 24 px).
+FILES (very important): create EACH icon below as its OWN SEPARATE image file, never a sheet or a grid. One icon per image. Each
+image is square 1024x1024 with a perfectly flat pure white (#FFFFFF) background (no checkerboard, no noise, no shadow, no gradient
+on the background), the icon centered and filling about 80% of the image with equal empty margin on every side, nothing cut off, no
+stray specks. Use exactly the file names given. Deliver ALL files together as ONE downloadable ZIP containing only those PNGs.
+CONSISTENCY: match the existing icons' outline thickness, white border thickness, highlight style, level of detail and visual size
+exactly, so all icons look like one family. People and avatars are gender-neutral. Do not ask me questions; just generate.
+
+GROUPS: the 5 icons of one question are ONE SET (same subject, same size, same angle, only the state changes from level 1 to level 5), and
+the dog sets use the SAME friendly dog face and fur colors in every icon (cream face, golden-orange ears and patch). Person sets show no people
+faces. Keep each set instantly readable at 28 px and easy to tell apart from its neighbours in the set.
+
+SET RULE: the 5 icons are ONE SET: same subject, same size, same angle; only the state changes from level 1 to level 5. The dog sets use the SAME friendly dog face and fur colors in every icon (cream face, golden-orange ears and patch). Each icon is ONE complete picture that fits fully inside its own square image: nothing cropped, no part of another icon, no sheet, no grid.
+
+Icons (create exactly these 5 files):
+21) file "scale-temp-1.png" — a dog frozen like an ice pop with icicles on its head, shivering — level 1 of 5 — accent sky blue #3D7590
+22) file "scale-temp-2.png" — a dog wearing a scarf, slightly shivering — level 2 of 5 — accent sky blue #3D7590
+23) file "scale-temp-3.png" — a comfy dog sitting next to a small thermometer in the middle — level 3 of 5 — accent sky blue #3D7590
+24) file "scale-temp-4.png" — a panting dog with a sweat drop — level 4 of 5 — accent sky blue #3D7590
+25) file "scale-temp-5.png" — a dog melting into a puddle under a big hot sun — level 5 of 5 — accent sky blue #3D7590
+```
+
+### Batch 10f — dog with other dogs
+
+```
+You are designing icons for a dog-friendly group trip planner app called PawTrip. Every icon must match the app's EXISTING icon
+style exactly (use the approved icons I attach as the reference; the style in words:)
+STYLE: cute die-cut sticker icon. One chubby, rounded, friendly object, centered. A thick, even, dark-brown (#4A3628) outline with
+rounded corners and rounded line caps (the same line thickness on every icon). Flat color fills with at most 2 tones plus a small
+glossy white highlight (a short curved stripe and a tiny dot) on the upper-left of the main shape. A thick, clean, crisp white
+sticker border around the whole silhouette (the same thickness on every icon). Warm palette: gold #FFC72C and amber, dark brown
+#4A3628, cream #FFF4D6, white; plus the accent color given per icon. Slightly chubby proportions, light from the top-left. NO drop
+shadow, NO glow, NO gradients other than the subtle tone shift, NO textures, NO realistic shading, NO text or letters, NO thin
+hairline details (chunky shapes only, readable at 24 px).
+FILES (very important): create EACH icon below as its OWN SEPARATE image file, never a sheet or a grid. One icon per image. Each
+image is square 1024x1024 with a perfectly flat pure white (#FFFFFF) background (no checkerboard, no noise, no shadow, no gradient
+on the background), the icon centered and filling about 80% of the image with equal empty margin on every side, nothing cut off, no
+stray specks. Use exactly the file names given. Deliver ALL files together as ONE downloadable ZIP containing only those PNGs.
+CONSISTENCY: match the existing icons' outline thickness, white border thickness, highlight style, level of detail and visual size
+exactly, so all icons look like one family. People and avatars are gender-neutral. Do not ask me questions; just generate.
+
+GROUPS: the 5 icons of one question are ONE SET (same subject, same size, same angle, only the state changes from level 1 to level 5), and
+the dog sets use the SAME friendly dog face and fur colors in every icon (cream face, golden-orange ears and patch). Person sets show no people
+faces. Keep each set instantly readable at 28 px and easy to tell apart from its neighbours in the set.
+
+SET RULE: the 5 icons are ONE SET: same subject, same size, same angle; only the state changes from level 1 to level 5. The dog sets use the SAME friendly dog face and fur colors in every icon (cream face, golden-orange ears and patch). Each icon is ONE complete picture that fits fully inside its own square image: nothing cropped, no part of another icon, no sheet, no grid.
+
+Icons (create exactly these 5 files):
+26) file "scale-withdogs-1.png" — a dog hiding behind a bush, trembling — level 1 of 5 — accent orange #D9702E
+27) file "scale-withdogs-2.png" — a shy dog peeking out from the side while a small dog stands far away — level 2 of 5 — accent orange #D9702E
+28) file "scale-withdogs-3.png" — a dog with a thinking bubble (dots) above its head — level 3 of 5 — accent orange #D9702E
+29) file "scale-withdogs-4.png" — two dogs sniffing each other happily with a small heart — level 4 of 5 — accent orange #D9702E
+30) file "scale-withdogs-5.png" — three dogs together at a party with confetti — level 5 of 5 — accent orange #D9702E
+```
+
+### Batch 10g — dog with people
+
+```
+You are designing icons for a dog-friendly group trip planner app called PawTrip. Every icon must match the app's EXISTING icon
+style exactly (use the approved icons I attach as the reference; the style in words:)
+STYLE: cute die-cut sticker icon. One chubby, rounded, friendly object, centered. A thick, even, dark-brown (#4A3628) outline with
+rounded corners and rounded line caps (the same line thickness on every icon). Flat color fills with at most 2 tones plus a small
+glossy white highlight (a short curved stripe and a tiny dot) on the upper-left of the main shape. A thick, clean, crisp white
+sticker border around the whole silhouette (the same thickness on every icon). Warm palette: gold #FFC72C and amber, dark brown
+#4A3628, cream #FFF4D6, white; plus the accent color given per icon. Slightly chubby proportions, light from the top-left. NO drop
+shadow, NO glow, NO gradients other than the subtle tone shift, NO textures, NO realistic shading, NO text or letters, NO thin
+hairline details (chunky shapes only, readable at 24 px).
+FILES (very important): create EACH icon below as its OWN SEPARATE image file, never a sheet or a grid. One icon per image. Each
+image is square 1024x1024 with a perfectly flat pure white (#FFFFFF) background (no checkerboard, no noise, no shadow, no gradient
+on the background), the icon centered and filling about 80% of the image with equal empty margin on every side, nothing cut off, no
+stray specks. Use exactly the file names given. Deliver ALL files together as ONE downloadable ZIP containing only those PNGs.
+CONSISTENCY: match the existing icons' outline thickness, white border thickness, highlight style, level of detail and visual size
+exactly, so all icons look like one family. People and avatars are gender-neutral. Do not ask me questions; just generate.
+
+GROUPS: the 5 icons of one question are ONE SET (same subject, same size, same angle, only the state changes from level 1 to level 5), and
+the dog sets use the SAME friendly dog face and fur colors in every icon (cream face, golden-orange ears and patch). Person sets show no people
+faces. Keep each set instantly readable at 28 px and easy to tell apart from its neighbours in the set.
+
+SET RULE: the 5 icons are ONE SET: same subject, same size, same angle; only the state changes from level 1 to level 5. The dog sets use the SAME friendly dog face and fur colors in every icon (cream face, golden-orange ears and patch). Each icon is ONE complete picture that fits fully inside its own square image: nothing cropped, no part of another icon, no sheet, no grid.
+
+Icons (create exactly these 5 files):
+31) file "scale-withpeople-1.png" — a dog hiding behind a person's legs (only legs of a person) — level 1 of 5 — accent pink #E07A9A
+32) file "scale-withpeople-2.png" — a dog peeking from behind a person's leg, shy — level 2 of 5 — accent pink #E07A9A
+33) file "scale-withpeople-3.png" — a dog politely nodding next to a small waving hand — level 3 of 5 — accent pink #E07A9A
+34) file "scale-withpeople-4.png" — a dog looking up with a hand petting its head — level 4 of 5 — accent pink #E07A9A
+35) file "scale-withpeople-5.png" — a dog jumping up to hug a person with hearts (person shown only as arms) — level 5 of 5 — accent pink #E07A9A
+```
+
+### Batch 10h — dog alone in the hotel
+
+```
+You are designing icons for a dog-friendly group trip planner app called PawTrip. Every icon must match the app's EXISTING icon
+style exactly (use the approved icons I attach as the reference; the style in words:)
+STYLE: cute die-cut sticker icon. One chubby, rounded, friendly object, centered. A thick, even, dark-brown (#4A3628) outline with
+rounded corners and rounded line caps (the same line thickness on every icon). Flat color fills with at most 2 tones plus a small
+glossy white highlight (a short curved stripe and a tiny dot) on the upper-left of the main shape. A thick, clean, crisp white
+sticker border around the whole silhouette (the same thickness on every icon). Warm palette: gold #FFC72C and amber, dark brown
+#4A3628, cream #FFF4D6, white; plus the accent color given per icon. Slightly chubby proportions, light from the top-left. NO drop
+shadow, NO glow, NO gradients other than the subtle tone shift, NO textures, NO realistic shading, NO text or letters, NO thin
+hairline details (chunky shapes only, readable at 24 px).
+FILES (very important): create EACH icon below as its OWN SEPARATE image file, never a sheet or a grid. One icon per image. Each
+image is square 1024x1024 with a perfectly flat pure white (#FFFFFF) background (no checkerboard, no noise, no shadow, no gradient
+on the background), the icon centered and filling about 80% of the image with equal empty margin on every side, nothing cut off, no
+stray specks. Use exactly the file names given. Deliver ALL files together as ONE downloadable ZIP containing only those PNGs.
+CONSISTENCY: match the existing icons' outline thickness, white border thickness, highlight style, level of detail and visual size
+exactly, so all icons look like one family. People and avatars are gender-neutral. Do not ask me questions; just generate.
+
+GROUPS: the 5 icons of one question are ONE SET (same subject, same size, same angle, only the state changes from level 1 to level 5), and
+the dog sets use the SAME friendly dog face and fur colors in every icon (cream face, golden-orange ears and patch). Person sets show no people
+faces. Keep each set instantly readable at 28 px and easy to tell apart from its neighbours in the set.
+
+SET RULE: the 5 icons are ONE SET: same subject, same size, same angle; only the state changes from level 1 to level 5. The dog sets use the SAME friendly dog face and fur colors in every icon (cream face, golden-orange ears and patch). Each icon is ONE complete picture that fits fully inside its own square image: nothing cropped, no part of another icon, no sheet, no grid.
+
+Icons (create exactly these 5 files):
+36) file "scale-alone-1.png" — a dog howling at a closed door with music notes — level 1 of 5 — accent gray-blue #3D7590
+37) file "scale-alone-2.png" — a dog sitting by a door with a small tear — level 2 of 5 — accent gray-blue #3D7590
+38) file "scale-alone-3.png" — a dog lying beside a bed with a small clock — level 3 of 5 — accent gray-blue #3D7590
+39) file "scale-alone-4.png" — a dog sleeping quietly on a hotel bed with zzz — level 4 of 5 — accent gray-blue #3D7590
+40) file "scale-alone-5.png" — a dog with a golden halo sitting calmly like an angel — level 5 of 5 — accent gray-blue #3D7590
+```
+
+### Batch 10i — dog in the car
+
+```
+You are designing icons for a dog-friendly group trip planner app called PawTrip. Every icon must match the app's EXISTING icon
+style exactly (use the approved icons I attach as the reference; the style in words:)
+STYLE: cute die-cut sticker icon. One chubby, rounded, friendly object, centered. A thick, even, dark-brown (#4A3628) outline with
+rounded corners and rounded line caps (the same line thickness on every icon). Flat color fills with at most 2 tones plus a small
+glossy white highlight (a short curved stripe and a tiny dot) on the upper-left of the main shape. A thick, clean, crisp white
+sticker border around the whole silhouette (the same thickness on every icon). Warm palette: gold #FFC72C and amber, dark brown
+#4A3628, cream #FFF4D6, white; plus the accent color given per icon. Slightly chubby proportions, light from the top-left. NO drop
+shadow, NO glow, NO gradients other than the subtle tone shift, NO textures, NO realistic shading, NO text or letters, NO thin
+hairline details (chunky shapes only, readable at 24 px).
+FILES (very important): create EACH icon below as its OWN SEPARATE image file, never a sheet or a grid. One icon per image. Each
+image is square 1024x1024 with a perfectly flat pure white (#FFFFFF) background (no checkerboard, no noise, no shadow, no gradient
+on the background), the icon centered and filling about 80% of the image with equal empty margin on every side, nothing cut off, no
+stray specks. Use exactly the file names given. Deliver ALL files together as ONE downloadable ZIP containing only those PNGs.
+CONSISTENCY: match the existing icons' outline thickness, white border thickness, highlight style, level of detail and visual size
+exactly, so all icons look like one family. People and avatars are gender-neutral. Do not ask me questions; just generate.
+
+GROUPS: the 5 icons of one question are ONE SET (same subject, same size, same angle, only the state changes from level 1 to level 5), and
+the dog sets use the SAME friendly dog face and fur colors in every icon (cream face, golden-orange ears and patch). Person sets show no people
+faces. Keep each set instantly readable at 28 px and easy to tell apart from its neighbours in the set.
+
+SET RULE: the 5 icons are ONE SET: same subject, same size, same angle; only the state changes from level 1 to level 5. The dog sets use the SAME friendly dog face and fur colors in every icon (cream face, golden-orange ears and patch). Each icon is ONE complete picture that fits fully inside its own square image: nothing cropped, no part of another icon, no sheet, no grid.
+
+Icons (create exactly these 5 files):
+41) file "scale-car-1.png" — a green-faced carsick dog with swirly eyes — level 1 of 5 — accent green #3E8E57
+42) file "scale-car-2.png" — a dog on a car seat with a seat belt, gritting its teeth — level 2 of 5 — accent green #3E8E57
+43) file "scale-car-3.png" — a dog sitting calmly in a car — level 3 of 5 — accent green #3E8E57
+44) file "scale-car-4.png" — a happy dog looking out of a car window — level 4 of 5 — accent green #3E8E57
+45) file "scale-car-5.png" — a dog wearing sunglasses in the front passenger seat — level 5 of 5 — accent green #3E8E57
+```
+
+## Batch 16 — dog interests (2026-11-16)
+Built-in image_gen generated two separate transparent PNGs using approved scale-recall-1 and trait-runner as style references (not a sheet). dog-int-swimming: cream/gold dog paddling in blue waves, no boat. dog-int-fetch: same dog chasing a visible golden tennis ball. Both include paw-shaped collar charms, thick cocoa outlines, white sticker rims, glossy upper-left highlights; no text/shadows. UI files 512px, masters 1024px, archived in /Users/ivan/workplace/icons/batch-16-dog-interests. Remaining eleven dog activity icons reuse distinct approved paw-family assets.
+Prompt: Create one new PawTrip icon, one complete square picture; supplied images are STYLE REFERENCES only. Match chubby cream dog, golden orange ears/head patch, cocoa #4A3628 thick uniform rounded outline, cream #FFF4D6, gold #FFC72C, tiny glossy white highlight, thick crisp white sticker rim. Flat colors, no realistic shading, shadow or text. Integrated golden paw collar charm. Centered 80% silhouette, equal margin, transparent PNG. Subject A: happy dog swimming with front paws paddling in small blue waves, head/upper body above water, no boat/life ring. Subject B: happy dog chasing a prominent round golden tennis ball beside raised front paws, playful running pose, no leash.
+
+## Batch 17 — empty discovery (2026-11-16)
+Built-in image_gen, one transparent PNG; reference scale-recall-1 and trait-runner. Prompt: cute cream and golden-eared dog gazing at a small gold question mark, paw collar charm, thick cocoa outline and white sticker rim, flat warm colors and highlights, centered with no words or shadow. UI empty-discover.png 512px; master 1024px; used for empty interests and dietary profile.
+
+## Batch 18 — notification bell (2026-11-17)
+Needed for the nav notification entry (`nav-notifications`; currently a placeholder using `ui-invite.png`). One icon, file `nav-notifications.png`.
+Prompt (self-contained): Create ONE icon for a dog travel app, a single complete square 1024x1024 picture on a flat pure white (#FFFFFF) background, icon centered filling about 80% with equal margin, nothing cut off. Style: cute glossy sticker, thick uniform rounded dark-cocoa (#4A3628) outline, thick crisp white sticker border, flat warm colors (golden yellow #FFC72C bell body, cream #FFF4D6 details) with one tiny glossy white highlight at the upper left, chubby proportions, no drop shadow, no glow, no text, no thin hairlines, readable at 28 px. Subject: a chubby golden notification bell with a small cream paw print on its front and a small round clapper below. Deliver as one PNG file named "nav-notifications.png".
+After delivery: clean with `scripts/clean-icons-white.py` (master 1024 + UI 512), point `nav-notifications` in `Icon.tsx` to it.
+
+## Batch 19 — family (2026-11-17)
+Needed for the family tab (bottom tab bar on the friends page, empty family state). One icon, file `nav-family.png`; currently a placeholder (`nav-profile.png`, registered as `nav-family` in `Icon.tsx`).
+Prompt (self-contained): Create ONE icon for a dog travel app, a single complete square 1024x1024 picture on a flat pure white (#FFFFFF) background, icon centered filling about 80% with equal margin, nothing cut off. Style: cute glossy sticker, thick uniform rounded dark-cocoa (#4A3628) outline, thick crisp white sticker border, flat warm colors (golden yellow #FFC72C bodies, cream #FFF4D6 details), one tiny glossy white highlight at the upper left of each head, chubby proportions, no drop shadow, no glow, no text, no thin hairlines, readable at 28 px. Subject: a family of three faceless gender-neutral golden figures standing close together (two bigger ones and one small child in the middle, round heads, no faces) with a small chubby cream dog with golden ears sitting in front of them, and a small cream paw print on the chest of one figure. Deliver as one PNG file named "nav-family.png".
+After delivery: clean with `scripts/clean-icons-white.py` (master 1024 + UI 512 into `assets/icons`), point `'nav-family'` in `src/components/ui/Icon.tsx` to the new file.
+
+## Batch 20 — family admin badge (2026-11-17)
+Shown next to the admin in the family member list (`nav-admin`, 28 px); currently the placeholder `ui-crown.png`. One icon, file `nav-admin.png`.
+Prompt (self-contained): Create ONE icon for a dog travel app, a single complete square 1024x1024 picture on a flat pure white (#FFFFFF) background, icon centered filling about 80% with equal margin, nothing cut off. Style: cute glossy sticker, thick uniform rounded dark-cocoa (#4A3628) outline, thick crisp white sticker border, flat warm colors (golden yellow #FFC72C, cream #FFF4D6), one tiny glossy white highlight at the upper left, chubby proportions, no drop shadow, no glow, no text, no thin hairlines, readable at 24 px. Subject: a chubby golden shield-shaped badge with a small cream paw print in the middle and a tiny golden star above the paw, meaning "family admin"; it must look clearly different from a crown, a trophy and the other paw icons. Deliver as one PNG file named "nav-admin.png".
+After delivery: clean with `scripts/clean-icons-white.py` (master 1024 + UI 512 into `assets/icons`), point `'nav-admin'` in `src/components/ui/Icon.tsx` to the new file.
+
+## Batch 21 — friend relationship icons (2026-11-17)
+One icon per relationship label in the friend page 关系 tab (`rel-<key>.png`, shown on each relation chip and in the request notifications, 28 px). Generate each as ONE separate image. Common prompt prefix for every one: "Create ONE icon for a dog travel app, a single complete square 1024x1024 picture on a flat pure white (#FFFFFF) background, icon centered filling about 80% with equal margin, nothing cut off. Style: cute glossy sticker, thick uniform rounded dark-cocoa (#4A3628) outline, thick crisp white sticker border, flat warm colors (golden yellow #FFC72C, cream #FFF4D6, soft blue #BFE3F5, blush #FFC9D4), one tiny glossy white highlight at the upper left, chubby proportions, no drop shadow, no glow, no text, no thin hairlines, readable at 28 px. Subject: " + the line below + ". Deliver as one PNG file named \"<file>\"."
+- `rel-brother.png` (兄弟): two chubby cartoon boys side by side, one arm over the other's shoulder.
+- `rel-sister.png` (姐妹): two chubby cartoon girls side by side with matching hair bows, holding hands.
+- `rel-bestie.png` (闺蜜): two chubby cartoon girls cheek to cheek taking a selfie, tiny heart above.
+- `rel-pal.png` (死党): two chubby cartoon friends bumping fists, tiny sparkle between the fists.
+- `rel-lover.png` (情侣): two chubby cartoon people facing each other with one big heart between them.
+- `rel-spouse.png` (夫妻): two matching golden rings linked together with a tiny heart above.
+- `rel-family.png` (家人): a chubby cartoon house with a heart on the door and two small figures in the window.
+- `rel-classmate.png` (同学): a chubby cartoon backpack with a pencil and a book peeking out.
+- `rel-colleague.png` (同事): a chubby cartoon briefcase with a small id badge hanging on the handle.
+- `rel-neighbor.png` (邻居): two chubby cartoon houses side by side with a tiny fence and a wave between them.
+After delivery: clean each with `scripts/clean-icons-white.py` (master 1024 + UI 512 into `assets/icons`), register `rel-<key>` in `src/components/ui/Icon.tsx`, and show it on the relation Chips in `FriendSheet.tsx` and in `NotificationBell.tsx`.
+# 2026-11-19 — independent stay, level 5 (v2)
+
+`scale-alone-5`: a quiet dog bed and folded paw-print blanket, without a character, halo, angel or wings. Generated against `docs/icon-redesign/style-study-draft.png` in the approved flat pastel style. Transparent 1024px master and 512px UI asset replace the previous halo icon. Other levels have not yet been redesigned.
+
+# 2026-11-19 — travel categories (v2)
+
+`cat-outdoors`, `cat-food`, `cat-coffee`, `cat-sights`, `cat-shopping`, `cat-fun`, `cat-drinks`, `cat-stay`, `cat-transit`: generated individually from the approved style study, transparent background, paw integrated into the subject. Normalized to a common optical box, with 1024px masters and 512px UI files.
+
+# 2026-11-19 — weather (v2)
+
+`wx-sun`, `wx-partly`, `wx-cloud`, `wx-fog`, `wx-rain`, `wx-snow`, `wx-storm`, `wx-sunrise`, `wx-sunset`: generated individually against the approved study, paw integrated into the weather shape, normalized transparent masters and UI PNGs.
+
+# 2026-11-19 — integrated-paw actions, batch 1
+
+`ui-camera`, `ui-pencil`, `ui-trash`, `ui-copy`, `ui-share`, `ui-key`, `ui-note`: generated individually from the mono-line study with the paw integrated into the main object. Transparent masters and 512px UI PNGs; render tinted to the active theme. The generated line drawings occupied only a small part of the originals, so they were scaled to the common icon canvas; source detail is lower resolution than the 1024px output.
+
+# 2026-11-19 — cuisine interests (v2)
+
+`int-chinese`, `int-japanese`, `int-korean`, `int-thai`, `int-vietnamese`, `int-indian`, `int-italian`, `int-pizza`, `int-american`, `int-mexican`, `int-mediterranean`: individual transparent illustrations with integrated paw patterns, normalized to consistent 1024px masters and 512px UI assets.
+
+# 2026-11-19 — human scales and dietary needs (v2)
+
+Thirty `scale-{morning,noise,walk,temperature,pace,spending}-{1..5}` images and seven `diet-*` images use integrated paw details. Five levels retain ordered meanings. Dietary symbols are shown alongside their existing labels. Transparent 1024px masters and 512px UI assets.
+
+# 2026-11-19 — outdoor and activity interests (v2)
+
+Fifteen `int-*` assets for outdoors, sights, activities, dessert and breweries were regenerated with integrated paws; transparent 1024px masters and 512px UI files.
+
+# 2026-11-19 — controls and empty states (local work in progress)
+
+`ui-archive`, `ui-clock`, `ui-chat`, `ui-zoom`, `ui-warning`, `ui-crown`, `nav-settings`, `nav-notifications`, `tab-plan`, `tab-ideas`, `tab-members`: monochrome integrated-paw line artwork with theme tint. `nav-admin` is a distinct shield. `empty-interest` and `empty-diet` use a paw-cutout notebook and paw plate; wired into person and dog trait blocks. Transparent 1024px masters and 512px UI assets.
+
+Also prepared `nav-trips`, six `dog-*` assets and `trait-recall` / `trait-runner`, using integrated paws.
+
+Dog scales: `scale-{energy,temp,withdogs,withpeople,alone,car,recall}-{1..5}`. Energy uses an integrated paw battery; `temp` reuses the human temperature set; independent-stay uses doors/beds with no dog, halo or angel. Recall uses leash, fence and return-whistle concepts. `nav-home`, `nav-family`, `nav-profile`, `pin-{stop,stay,idea}`, `ui-{save,discard,invite,dog-warning}` are included.
+
+# 2026-11-19 — circle navigation
+
+`nav-circle`: coloured connected-people circle with a central paw, generated against `nav-home` and `nav-trips`, with transparent 1024px master and 512px UI asset. Used in desktop and mobile navigation.

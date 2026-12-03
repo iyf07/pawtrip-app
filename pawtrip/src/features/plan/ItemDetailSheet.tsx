@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/Button';
 import { Chip, Segmented } from '@/components/ui/Chip';
 import { Field } from '@/components/ui/Field';
 import { Sheet } from '@/components/ui/Sheet';
-import { Meta, Text } from '@/components/ui/Text';
+import { Meta, Text, fontStyle } from '@/components/ui/Text';
 import { useToast } from '@/components/ui/Toast';
 import { CAT_COLORS, type CatKey } from '@/constants/theme';
 import { useLayout } from '@/hooks/use-layout';
@@ -38,8 +38,11 @@ import {
   type Mood,
   type Rsvp,
 } from './model';
+import { Icon, type IconName } from '@/components/ui/Icon';
+
 import { CatIcon } from './CatIcon';
 import { WhenFields, type When } from './TimeFields';
+import { InfoTip } from '@/components/ui/InfoTip';
 
 /** Item detail: fields save when you leave them; RSVP, dog arrangements, comments; the leader confirms. */
 export function ItemDetailSheet() {
@@ -151,7 +154,7 @@ function Detail({ item }: { item: ItemView }) {
         // an idea became a plan item: show it on the plan, on its day
         if (item.day != null) setDay(item.day);
         openItem(null);
-        router.navigate({ pathname: '/trip/[id]/plan', params: { id: trip.id } });
+        router.navigate({ pathname: '/trips/[id]/plan', params: { id: trip.id } });
       }
     } catch {
       toast(t('common.saveFailed'));
@@ -180,11 +183,11 @@ function Detail({ item }: { item: ItemView }) {
     }
   }
 
-  const row = (icon: string, label: string, body: React.ReactNode) => (
+  const row = (icon: IconName, label: string, body: React.ReactNode) => (
     <View style={{ flexDirection: 'row', gap: 12, paddingVertical: 14, borderBottomWidth: 1.5, borderStyle: 'dashed', borderColor: th.line }}>
-      <Text size={20} style={{ width: 28, textAlign: 'center' }}>
-        {icon}
-      </Text>
+      <View style={{ width: 28, alignItems: 'center' }}>
+        <Icon name={icon} size={26} />
+      </View>
       <View style={{ flex: 1 }}>
         <Text weight={800}>{label}</Text>
         <View style={{ marginTop: 8 }}>{body}</View>
@@ -192,8 +195,9 @@ function Detail({ item }: { item: ItemView }) {
     </View>
   );
 
-  const alert = (bg: string, msg: string, action?: { label: string; onPress: () => void }) => (
+  const alert = (bg: string, msg: string, icon: 'ui-warning' | 'ui-dog-warning', action?: { label: string; onPress: () => void }) => (
     <View key={msg} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 14, backgroundColor: bg, marginTop: 8 }}>
+      <Icon name={icon} size={24} />
       <Text size={14} weight={700} style={{ flex: 1 }}>
         {msg}
       </Text>
@@ -213,7 +217,7 @@ function Detail({ item }: { item: ItemView }) {
           if (!v) setTitle(item.title);
           else if (v !== item.title) save({ title: v });
         }}
-        style={{ fontSize: 22, fontFamily: 'Nunito_800ExtraBold' }}
+        style={{ fontSize: 22, ...fontStyle(800) }}
       />
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
@@ -239,17 +243,18 @@ function Detail({ item }: { item: ItemView }) {
         <Meta style={{ flex: 1 }}>{t(item.confirmed ? 'item.isPlanned' : 'item.isIdea')}</Meta>
       </View>
 
-      {conflicts.map((o) => alert(th.dangerBg, `⚠️ ${t('item.overlap', { name: o.title, min: overlapMin(item, o) })}`))}
+      {conflicts.map((o) => alert(th.dangerBg, t('item.overlap', { name: o.title, min: overlapMin(item, o) }), 'ui-warning'))}
       {alone.map((a) =>
         alert(
           th.warnBg,
-          `🐕⚠️ ${t('item.aloneWarn', { dog: a.dog.name, dur: hrsLabel(a.mins, t), max: t(`scale.alone.${a.dog.alone ?? 3}` as Key) })}`,
+          t('item.aloneWarn', { dog: a.dog.name, dur: hrsLabel(a.mins, t), max: t(`scale.alone.${a.dog.alone ?? 3}` as Key) }),
+          'ui-dog-warning',
           { label: t('item.assign'), onPress: () => dogModeM.mutate({ itemId: item.id, dogId: a.dog.id, mode: 'sitter' }) },
         ),
       )}
 
       {row(
-        '⏰',
+        'ui-clock',
         t('add.time'),
         timeSet ? (
           <View style={{ gap: 10 }}>
@@ -279,7 +284,7 @@ function Detail({ item }: { item: ItemView }) {
       )}
 
       {row(
-        '📍',
+        'pin-stop',
         t('add.addr'),
         <View>
           <AddressField
@@ -304,7 +309,7 @@ function Detail({ item }: { item: ItemView }) {
       )}
 
       {row(
-        '👥',
+        'tab-members',
         t('item.members'),
         <View style={{ gap: 10 }}>
           {members.map((m) => {
@@ -336,7 +341,7 @@ function Detail({ item }: { item: ItemView }) {
 
       {dogs.length > 0
         ? row(
-            '🐕',
+            'nav-dogs',
             t('group.dogs'),
             <View style={{ gap: 10 }}>
               {dogs.map((d) => (
@@ -355,17 +360,17 @@ function Detail({ item }: { item: ItemView }) {
 
       {item.confirmed && went.length > 0 && ended
         ? row(
-            '😄',
+            'mood-yay',
             t('fb.title'),
             <View style={{ gap: 10 }}>
-              <Meta>{t('fb.why')}</Meta>
+              <View style={{ alignItems: 'flex-end' }}><InfoTip tip={t('fb.why')} /></View>
               {went.map((d) => (
                 <View key={d.id} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
                   <Text weight={800}>{d.name}</Text>
                   <Segmented<Mood | ''>
                     value={item.mood[d.id] ?? ''}
                     onChange={(v) => moodM.mutate({ itemId: item.id, dogId: d.id, mood: v === '' || v === item.mood[d.id] ? null : v })}
-                    options={MOODS.map(([v, e]) => ({ value: v, label: `${e} ${t(`mood.${v}` as Key)}` }))}
+                    options={MOODS.map(([v]) => ({ value: v, label: t(`mood.${v}` as Key) }))}
                   />
                 </View>
               ))}
@@ -374,7 +379,7 @@ function Detail({ item }: { item: ItemView }) {
         : null}
 
       {row(
-        '💬',
+        'ui-chat',
         t('item.comments'),
         <View>
           {item.comments.map((c) => {
@@ -401,7 +406,7 @@ function Detail({ item }: { item: ItemView }) {
       )}
 
       {row(
-        '📝',
+        'ui-note',
         t('item.notes'),
         <Field
           value={notes}
@@ -421,7 +426,6 @@ function Detail({ item }: { item: ItemView }) {
             <View>
               {!ready.ok ? (
                 <View style={{ marginBottom: 10 }}>
-                  <Meta weight={700}>{t('item.notReady')}</Meta>
                   {ready.time ? <Meta>• {t('chk.time')}</Meta> : null}
                   {ready.addr ? <Meta>• {t('chk.addr')}</Meta> : null}
                   {ready.peoplePending ? <Meta>• {t('chk.people', { n: ready.peoplePending })}</Meta> : null}
@@ -431,7 +435,7 @@ function Detail({ item }: { item: ItemView }) {
               <Button label={t('item.confirm')} block disabled={!ready.ok} loading={patch.isPending} onPress={() => confirmIt(true)} />
             </View>
           ) : (
-            <Meta>{t('item.leaderDecides', { name: leaderName })}</Meta>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Icon name="ui-crown" size={26} /><Text weight={800}>{leaderName}</Text><InfoTip align="left" tip={t('item.leaderDecides', { name: leaderName })} /></View>
           )
         ) : isLeader ? (
           <Button label={t('item.toIdea')} variant="ghost" block onPress={() => confirmIt(false)} />

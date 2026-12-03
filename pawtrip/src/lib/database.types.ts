@@ -23,7 +23,39 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "comments": {
+            "buddies": {
+                  Row: {
+                    "accepted_at": string | null,"addressee_id": string,"created_at": string,"relation": string | null,"relation_proposed": string | null,"relation_proposed_by": string | null,"requester_id": string,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accepted_at"?: string | null,"addressee_id": string,"created_at"?: string,"relation"?: string | null,"relation_proposed"?: string | null,"relation_proposed_by"?: string | null,"requester_id": string,"status"?: string
+                  }
+                  Update: {
+                    "accepted_at"?: string | null,"addressee_id"?: string,"created_at"?: string,"relation"?: string | null,"relation_proposed"?: string | null,"relation_proposed_by"?: string | null,"requester_id"?: string,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "buddies_addressee_id_fkey"
+      columns: ["addressee_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "buddies_relation_proposed_by_fkey"
+      columns: ["relation_proposed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "buddies_requester_id_fkey"
+      columns: ["requester_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"comments": {
                   Row: {
                     "created_at": string,"id": string,"item_id": string,"text": string,"trip_id": string,"user_id": string
                   }
@@ -51,19 +83,71 @@ isOneToOne: false
                   ]
                 },"dogs": {
                   Row: {
-                    "alone": number | null,"car": number | null,"created_at": string,"energy": number | null,"id": string,"name": string,"owner_id": string,"photo_url": string | null,"recall": string | null,"temp": number | null,"updated_at": string,"weight_lb": number | null,"weight_unit": string,"with_dogs": number | null,"with_people": number | null
+                    "alone": number | null,"car": number | null,"created_at": string,"energy": number | null,"id": string,"interests": (string)[],"name": string,"owner_id": string,"photo_url": string | null,"recall": string | null,"recall_level": number | null,"temp": number | null,"updated_at": string,"weight_lb": number | null,"weight_unit": string,"with_dogs": number | null,"with_people": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "alone"?: number | null,"car"?: number | null,"created_at"?: string,"energy"?: number | null,"id"?: string,"name": string,"owner_id"?: string,"photo_url"?: string | null,"recall"?: string | null,"temp"?: number | null,"updated_at"?: string,"weight_lb"?: number | null,"weight_unit"?: string,"with_dogs"?: number | null,"with_people"?: number | null
+                    "alone"?: number | null,"car"?: number | null,"created_at"?: string,"energy"?: number | null,"id"?: string,"interests"?: (string)[],"name": string,"owner_id"?: string,"photo_url"?: string | null,"recall"?: string | null,"recall_level"?: number | null,"temp"?: number | null,"updated_at"?: string,"weight_lb"?: number | null,"weight_unit"?: string,"with_dogs"?: number | null,"with_people"?: number | null
                   }
                   Update: {
-                    "alone"?: number | null,"car"?: number | null,"created_at"?: string,"energy"?: number | null,"id"?: string,"name"?: string,"owner_id"?: string,"photo_url"?: string | null,"recall"?: string | null,"temp"?: number | null,"updated_at"?: string,"weight_lb"?: number | null,"weight_unit"?: string,"with_dogs"?: number | null,"with_people"?: number | null
+                    "alone"?: number | null,"car"?: number | null,"created_at"?: string,"energy"?: number | null,"id"?: string,"interests"?: (string)[],"name"?: string,"owner_id"?: string,"photo_url"?: string | null,"recall"?: string | null,"recall_level"?: number | null,"temp"?: number | null,"updated_at"?: string,"weight_lb"?: number | null,"weight_unit"?: string,"with_dogs"?: number | null,"with_people"?: number | null
                   }
                   Relationships: [
                     {
       foreignKeyName: "dogs_profile_fk"
       columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"families": {
+                  Row: {
+                    "created_at": string,"created_by": string,"id": string,"invite_code": string | null,"invite_expires": string | null,"name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by": string,"id"?: string,"invite_code"?: string | null,"invite_expires"?: string | null,"name": string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string,"id"?: string,"invite_code"?: string | null,"invite_expires"?: string | null,"name"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "families_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"family_members": {
+                  Row: {
+                    "created_at": string,"family_id": string,"invited_by": string | null,"role": string,"status": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"family_id": string,"invited_by"?: string | null,"role"?: string,"status"?: string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"family_id"?: string,"invited_by"?: string | null,"role"?: string,"status"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "family_members_family_id_fkey"
+      columns: ["family_id"]
+isOneToOne: false
+      referencedRelation: "families"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "family_members_invited_by_fkey"
+      columns: ["invited_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "family_members_user_id_fkey"
+      columns: ["user_id"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
@@ -129,16 +213,42 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"profiles": {
+                },"notifications": {
                   Row: {
-                    "avatar_url": string | null,"created_at": string,"diet": (string)[],"display_name": string,"handle": string,"id": string,"interests": (string)[],"morning": number | null,"noise": number | null,"onboarded_at": string | null,"updated_at": string,"walking": number | null
+                    "actor_avatar": string | null,"actor_id": string | null,"actor_name": string,"created_at": string,"id": string,"kind": string,"read_at": string | null,"relation": string | null,"subject": string | null,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar_url"?: string | null,"created_at"?: string,"diet"?: (string)[],"display_name"?: string,"handle": string,"id": string,"interests"?: (string)[],"morning"?: number | null,"noise"?: number | null,"onboarded_at"?: string | null,"updated_at"?: string,"walking"?: number | null
+                    "actor_avatar"?: string | null,"actor_id"?: string | null,"actor_name"?: string,"created_at"?: string,"id"?: string,"kind": string,"read_at"?: string | null,"relation"?: string | null,"subject"?: string | null,"user_id": string
                   }
                   Update: {
-                    "avatar_url"?: string | null,"created_at"?: string,"diet"?: (string)[],"display_name"?: string,"handle"?: string,"id"?: string,"interests"?: (string)[],"morning"?: number | null,"noise"?: number | null,"onboarded_at"?: string | null,"updated_at"?: string,"walking"?: number | null
+                    "actor_avatar"?: string | null,"actor_id"?: string | null,"actor_name"?: string,"created_at"?: string,"id"?: string,"kind"?: string,"read_at"?: string | null,"relation"?: string | null,"subject"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notifications_actor_id_fkey"
+      columns: ["actor_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notifications_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"profiles": {
+                  Row: {
+                    "avatar_url": string | null,"created_at": string,"diet": (string)[],"display_name": string,"handle": string,"id": string,"interests": (string)[],"morning": number | null,"noise": number | null,"onboarded_at": string | null,"pace": number | null,"spending": number | null,"temperature": number | null,"updated_at": string,"walking": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "avatar_url"?: string | null,"created_at"?: string,"diet"?: (string)[],"display_name"?: string,"handle": string,"id": string,"interests"?: (string)[],"morning"?: number | null,"noise"?: number | null,"onboarded_at"?: string | null,"pace"?: number | null,"spending"?: number | null,"temperature"?: number | null,"updated_at"?: string,"walking"?: number | null
+                  }
+                  Update: {
+                    "avatar_url"?: string | null,"created_at"?: string,"diet"?: (string)[],"display_name"?: string,"handle"?: string,"id"?: string,"interests"?: (string)[],"morning"?: number | null,"noise"?: number | null,"onboarded_at"?: string | null,"pace"?: number | null,"spending"?: number | null,"temperature"?: number | null,"updated_at"?: string,"walking"?: number | null
                   }
                   Relationships: [
                     
@@ -261,35 +371,114 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "handle_available":
+            "add_buddies_to_trip":
+{ Args: { "p_buddies": (string)[],"p_dogs"?: boolean,"p_trip": string }; Returns: number
+                           },
+"create_family":
+{ Args: { "p_name": string }; Returns: string
+                           },
+"disband_family":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"dismiss_notification":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"find_buddy":
+{ Args: { "p_handle": string }; Returns: {
+              "avatar_url": string,"display_name": string,"handle": string,"id": string,"relation": string
+            }[]
+                           },
+"find_friend_profile":
+{ Args: { "p_handle": string }; Returns: {
+              "avatar_url": string,"display_name": string,"dogs": Json,"handle": string,"id": string,"interests": (string)[],"relation": string
+            }[]
+                           },
+"handle_available":
 { Args: { "p_handle": string }; Returns: boolean
+                           },
+"invite_to_family":
+{ Args: { "p_user": string }; Returns: undefined
+                           },
+"is_accepted_buddy":
+{ Args: { "uid": string }; Returns: boolean
+                           },
+"is_buddy_of":
+{ Args: { "uid": string }; Returns: boolean
+                           },
+"is_family_mate":
+{ Args: { "uid": string }; Returns: boolean
+                           },
+"is_family_visible":
+{ Args: { "fid": string }; Returns: boolean
                            },
 "is_trip_leader":
 { Args: { "tid": string }; Returns: boolean
                            },
-"move_trip":
-{ Args: { "p_trip": string; "p_start": string; "p_end": string }; Returns: number
-                           },
 "is_trip_member":
 { Args: { "tid": string }; Returns: boolean
+                           },
+"join_family":
+{ Args: { "p_code": string }; Returns: string
                            },
 "join_trip":
 { Args: { "p_code": string }; Returns: string
                            },
+"leave_family":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
 "make_handle":
 { Args: { "base": string }; Returns: string
+                           },
+"move_trip":
+{ Args: { "p_end": string,"p_start": string,"p_trip": string }; Returns: number
+                           },
+"my_family_id":
+{ Args: Record<PropertyKey, never>; Returns: string
                            },
 "new_invite_code":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"notify":
+{ Args: { "p_kind": string,"p_relation"?: string,"p_subject"?: string,"p_user": string }; Returns: undefined
+                           },
+"peek_family":
+{ Args: { "p_code": string }; Returns: Json
+                           },
 "peek_trip":
 { Args: { "p_code": string }; Returns: Json
+                           },
+"remove_family_member":
+{ Args: { "p_user": string }; Returns: undefined
+                           },
+"rename_family":
+{ Args: { "p_name": string }; Returns: undefined
+                           },
+"request_buddy":
+{ Args: { "p_handle": string }; Returns: undefined
+                           },
+"respond_buddy":
+{ Args: { "p_accept": boolean,"p_from": string }; Returns: undefined
+                           },
+"respond_buddy_relation":
+{ Args: { "p_accept": boolean,"p_other": string }; Returns: undefined
+                           },
+"respond_family_invite":
+{ Args: { "p_accept": boolean,"p_family": string }; Returns: undefined
+                           },
+"rotate_family_code":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "rotate_invite_code":
 { Args: { "p_trip": string }; Returns: string
                            },
+"set_buddy_relation":
+{ Args: { "p_other": string,"p_relation": string }; Returns: undefined
+                           },
 "shares_trip_with":
 { Args: { "uid": string }; Returns: boolean
+                           },
+"withdraw_buddy_relation":
+{ Args: { "p_other": string }; Returns: undefined
                            }
           }
           Enums: {

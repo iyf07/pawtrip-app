@@ -1,134 +1,190 @@
 import { router } from 'expo-router';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { useMemo, useState } from 'react';
+import { View } from 'react-native';
 
+import { useMyProfile, useSettings } from '@/api/profile';
+import { useCreateItem, useItems } from '@/api/items';
+import { useRecommendations } from '@/api/recommend';
 import { useTrips, type TripListItem } from '@/api/trips';
+import { AvatarStack, DogAvatar } from '@/components/ui/Avatar';
 import { Icon } from '@/components/ui/Icon';
-import { useInShell } from '@/components/shell/ShellContext';
-import { CalendarScreen } from '@/features/calendar/CalendarScreen';
-import { AvatarStack } from '@/components/ui/Avatar';
-import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
-import { DogIllo } from '@/components/ui/DogIllo';
 import { Header, Screen } from '@/components/ui/Screen';
-import { Meta, Text } from '@/components/ui/Text';
-import { COLUMN } from '@/constants/theme';
-import { useColumns } from '@/hooks/use-layout';
+import { Text } from '@/components/ui/Text';
+import { useToast } from '@/components/ui/Toast';
+import { AddButton, BENTO_GAP, BentoAction, BentoCard, Tile, TileHeader, bentoUnits } from '@/features/circle/Bento';
+import { NotificationTile } from '@/features/circle/NotificationTile';
+import { CatIcon } from '@/features/plan/CatIcon';
+import { catEmoji, dayItems, typeOfCat } from '@/features/plan/model';
+import type { CatKey } from '@/constants/theme';
+import { WeatherIcon } from '@/features/plan/WeatherIcon';
+import { useTimeFmt } from '@/hooks/use-prefs';
+import { useLayout } from '@/hooks/use-layout';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
-import { datesLabel } from '@/lib/dates';
+import { buildDays, datesLabel, daysBetween, todayIso } from '@/lib/dates';
 import { cityState } from '@/lib/place';
+import { tempOut, useWeather } from '@/lib/weather';
 
-/** The root: the month calendar on desktop; the trip list on phones (the calendar is one tap away in the top bar). */
-export default function Root() {
-  return useInShell() ? <CalendarScreen /> : <Trips />;
+/** The trip that matters now: the one under way, else the nearest one that has not started. */
+function pickTrip(list: TripListItem[], today: string) {
+  return list.find((x) => x.start_date <= today && x.end_date >= today) ?? list.filter((x) => x.start_date > today).sort((a, b) => a.start_date.localeCompare(b.start_date))[0] ?? null;
 }
 
-function Trips() {
-  const { t } = useT();
+/**
+ * The app's home, a bento box about today: the trip that matters now (with a countdown), its weather, today's timeline,
+ * notifications, and a place kept for recommendations. Cards without data yet keep their place.
+ */
+export default function Home() {
+  const { t, locale, lang } = useT();
+  const toast = useToast();
   const th = useTheme();
+  const { wide } = useLayout();
+  const me = useMyProfile();
   const trips = useTrips();
-  const grid = useColumns(COLUMN.wide);
+  const settings = useSettings();
+  const { fmtMin } = useTimeFmt();
+  const [width, setWidth] = useState(0);
+  const today = todayIso();
+  const trip = useMemo(() => pickTrip(trips.data ?? [], today), [trips.data, today]);
+  const days = useMemo(() => (trip ? buildDays(trip.start_date, trip.end_date) : []), [trip]);
+  const dayIdx = trip ? Math.min(Math.max(daysBetween(trip.start_date, today), 0), days.length - 1) : 0;
+  const underway = !!trip && trip.start_date <= today;
+  const weather = useWeather({ id: trip?.id ?? '', lat: trip?.lat ?? null, lon: trip?.lon ?? null, tz: trip?.tz ?? 'UTC' }, days);
+  const items = useItems(trip?.id, days).items;
+  const rows = useMemo(() => dayItems(items, dayIdx).sort((a, b) => (a.start ?? 0) - (b.start ?? 0)), [items, dayIdx]);
+  const wx = weather.data?.[days[dayIdx] ?? ''];
+  const unit = settings.data?.temp_unit === 'C' ? 'C' : 'F';
 
-  const header = (
-    <Header
-      title={t('trips.title')}
-      right={
-        <Pressable
-          onPress={() => router.push('/new-trip')}
-          accessibilityLabel={t('trips.new')}
-          style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: th.gold, borderWidth: 3, borderColor: th.sticker, alignItems: 'center', justifyContent: 'center', boxShadow: `0 3px 8px -2px ${th.shadow}` }}>
-          <Text plain size={24} weight={800} color="onGold" style={{ lineHeight: 28 }}>
-            +
-          </Text>
-        </Pressable>
-      }
-    />
-  );
+  const { col, row: phoneRow } = bentoUnits(width);
+  const half = Math.max(0, (width - BENTO_GAP) / 2);
+  const row = wide ? Math.round(((width - 3 * BENTO_GAP) / 4) * 0.9) : phoneRow;
+  const sideW = wide ? half : col * 2 + BENTO_GAP;
+  const small = Math.max(0, (sideW - BENTO_GAP) / 2);
+  const pad = { flex: 1, padding: 18, gap: 6 } as const;
+  const people = (trip?.trip_members ?? []).map((m) => ({ id: m.user_id, name: m.profiles?.display_name, url: m.profiles?.avatar_url }));
 
-  const joinButton = (
-    <Card dashed onPress={() => router.push('/join')} style={{ alignItems: 'center' }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <Icon name="ui-key" size={28} />
-        <Text weight={800} color="muted">
-          {t('trips.join').replace(/^\S*🔑\s*/u, '')}
-        </Text>
-      </View>
-    </Card>
-  );
-
-  return (
-    <Screen nav top={header} size="wide">
-      {trips.isPending ? (
-        <View style={{ alignItems: 'center', paddingTop: 60 }}>
-          <ActivityIndicator color={th.muted} />
-          <Meta style={{ marginTop: 10 }}>{t('trips.loading')}</Meta>
+  // a slim strip, not a poster: the countdown, the name, who is coming
+  const heroH = Math.round(row * 1.1);
+  const heroTile = trip ? (
+    <Tile index={0} width={width} height={heroH} tone="lavender" onPress={() => router.push({ pathname: '/trips/[id]/plan', params: { id: trip.id } })} accessibilityLabel={trip.name}>
+      <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 18, padding: 18 }}>
+        <View style={{ alignItems: 'center', minWidth: 64 }}>
+          <Text weight={800} size={52} style={{ color: th.onTint, lineHeight: 56 }}>{underway ? dayIdx + 1 : daysBetween(today, trip.start_date)}</Text>
+          <Text weight={800} size={11} style={{ color: th.onTint, letterSpacing: 1.3, textTransform: 'uppercase' }}>{underway ? t('home.dayOf', { n: days.length }) : t('home.daysTo')}</Text>
         </View>
-      ) : trips.isError ? (
-        <Card style={{ alignItems: 'center', marginTop: 24 }}>
-          <Text size={36}>📡</Text>
-          <Text weight={800} size={18}>
-            {t('common.loadFailed')}
-          </Text>
-          <Button label={t('common.retry')} onPress={() => trips.refetch()} style={{ marginTop: 12 }} />
-        </Card>
-      ) : trips.data.length === 0 ? (
-        <View style={{ alignItems: 'center', paddingTop: 40 }}>
-          <DogIllo size={132} tilt={2} />
-          <Text weight={800} size={20} style={{ marginTop: 20 }}>
-            {t('trips.empty.title')}
-          </Text>
-          <Text color="muted" style={{ marginTop: 4, marginBottom: 18, textAlign: 'center' }}>
-            {t('trips.empty.body')}
-          </Text>
-          <Button label={t('trips.new')} onPress={() => router.push('/new-trip')} style={{ alignSelf: 'center' }} />
-          <View style={{ alignSelf: 'stretch', marginTop: 24 }}>{joinButton}</View>
-        </View>
-      ) : (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: grid.gap, marginTop: 4 }}>
-          {trips.data.map((trip) => (
-            <View key={trip.id} style={{ width: grid.cardWidth }}>
-              <TripCard trip={trip} />
+        <View style={{ flex: 1, minWidth: 0, gap: 8 }}>
+          <Text weight={800} size={11} numberOfLines={1} style={{ color: th.onTint, opacity: 0.8, letterSpacing: 1.3, textTransform: 'uppercase' }}>{[datesLabel(trip.start_date, trip.end_date, locale), cityState(trip.place)].filter(Boolean).join(' · ')}</Text>
+          <Text weight={800} size={22} numberOfLines={2} style={{ color: th.onTint, lineHeight: 26 }}>{trip.name}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <AvatarStack people={people} max={5} size={28} />
+            <View style={{ flexDirection: 'row', gap: 4 }}>
+              {trip.trip_dogs.slice(0, 4).map((d) => <DogAvatar key={d.dog_id} url={d.dogs?.photo_url ?? null} size={26} />)}
             </View>
-          ))}
-          <View style={{ width: grid.cardWidth, justifyContent: 'center' }}>{joinButton}</View>
+          </View>
         </View>
-      )}
-    </Screen>
+      </View>
+    </Tile>
+  ) : (
+    <Tile index={0} width={width} height={heroH} dashed onPress={() => router.push('/trips/new')} accessibilityLabel={t('trips.new')}>
+      <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12 }}><Icon name="nav-trips" size={48} /><Text weight={800} size={18} color="link">{t('trips.new')}</Text></View>
+    </Tile>
   );
-}
 
-function TripCard({ trip }: { trip: TripListItem }) {
-  const { t, locale } = useT();
-  const th = useTheme();
-  const tone =
-    trip.status === 'completed'
-      ? { bg: th.okBg, fg: th.ok }
-      : trip.status === 'active'
-        ? { bg: th.blueBg, fg: th.text }
-        : { bg: th.goldBg, fg: th.link };
-  const people = trip.trip_members.map((m) => ({ id: m.user_id, name: m.profiles?.display_name, url: m.profiles?.avatar_url }));
-  return (
-    <Card onPress={() => router.push({ pathname: '/trip/[id]/plan', params: { id: trip.id } })}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
-        <Text weight={800} size={18} style={{ flex: 1 }}>
-          {trip.name}
-        </Text>
-        <View style={{ backgroundColor: tone.bg, paddingHorizontal: 10, paddingVertical: 3, borderRadius: 12 }}>
-          <Text weight={800} size={11} style={{ color: tone.fg }}>
-            {t(`status.${trip.status}` as 'status.planning')}
-          </Text>
+  const weatherTile = (
+    <Tile index={1} width={small} height={row} tone="tint">
+      <View style={pad}>
+        <TileHeader ink={th.onTint} title={t('home.weather')} />
+        {wx ? (
+          <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <WeatherIcon icon={wx.icon} size={44} />
+            <View>
+              <Text weight={800} size={30} style={{ color: th.onTint, lineHeight: 34 }}>{tempOut(wx.hi, unit)}°</Text>
+              <Text weight={700} size={13} style={{ color: th.onTint, opacity: 0.7 }}>{tempOut(wx.lo, unit)}°</Text>
+            </View>
+          </View>
+        ) : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><WeatherIcon icon="partly" size={48} /></View>}
+      </View>
+    </Tile>
+  );
+
+  const timelineCard = (
+    <BentoCard index={2} title={t('home.today')}>
+      {rows.length === 0 ? <View style={{ alignItems: 'center', paddingVertical: 14 }}><Icon name="empty-day" size={72} /></View> : rows.slice(0, 5).map((it, i) => (
+        <View key={it.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 6, borderTopWidth: i ? 1.5 : 0, borderStyle: 'dashed', borderColor: th.line }}>
+          <Text weight={800} size={13} color="muted" style={{ width: 62 }}>{it.start != null ? fmtMin(it.start) : ''}</Text>
+          <CatIcon cat={it.cat} size={24} />
+          <Text weight={700} size={15} numberOfLines={1} style={{ flex: 1 }}>{it.title}</Text>
+        </View>
+      ))}
+    </BentoCard>
+  );
+
+  // Gemini's ideas for the day (cached per trip day on the server); the dashed skeleton shows until they arrive or when the model is unavailable
+  const rec = useRecommendations(trip?.id, days[dayIdx], lang === 'en' ? 'en' : 'zh');
+  const create = useCreateItem(trip?.id);
+  const [added, setAdded] = useState<string[]>([]);
+  const ideas = rec.data?.items ?? [];
+  async function addIdea(s: { title: string; cat: string }) {
+    if (!trip || added.includes(s.title)) return;
+    setAdded((a) => [...a, s.title]);
+    try {
+      await create.mutateAsync({ trip_id: trip.id, type: typeOfCat(s.cat as CatKey), cat: s.cat, title: s.title.slice(0, 120), emoji: catEmoji(s.cat) });
+      toast(t('toast.ideaSaved'));
+    } catch {
+      setAdded((a) => a.filter((x) => x !== s.title));
+      toast(t('common.saveFailed'));
+    }
+  }
+  const recommendTile = ideas.length > 0 ? (
+    <BentoCard index={4} title={t('home.recommend')} tone="lime" right={<AddButton label={t('home.recommendRefresh')} glyph="↻" onPress={() => rec.refresh.mutate()} />}>
+      {ideas.map((s, i) => (
+        <View key={s.title} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, borderTopWidth: i ? 1.5 : 0, borderStyle: 'dashed', borderColor: th.line, opacity: rec.refresh.isPending ? 0.5 : 1 }}>
+          <CatIcon cat={s.cat as CatKey} size={28} />
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text weight={800} size={15} numberOfLines={1} style={{ color: th.onTint }}>{s.title}</Text>
+            <Text size={13} numberOfLines={2} color="muted">{s.why}</Text>
+          </View>
+          {added.includes(s.title) ? <Text weight={800} size={16} color="muted">✓</Text> : <AddButton label={t('add.newIdea')} onPress={() => addIdea(s)} />}
+        </View>
+      ))}
+    </BentoCard>
+  ) : (
+    <Tile index={4} width={wide ? sideW : width} height={Math.round(row * 0.8)} dashed accessibilityLabel={t('home.recommend')}>
+      <View style={{ flex: 1, padding: 18, gap: 10 }}>
+        <TileHeader title={t('home.recommend')} />
+        <View style={{ flex: 1, justifyContent: 'center', gap: 8 }}>
+          <View style={{ height: 10, width: '70%', borderRadius: 5, backgroundColor: th.line }} />
+          <View style={{ height: 10, width: '45%', borderRadius: 5, backgroundColor: th.line }} />
         </View>
       </View>
-      <Meta style={{ marginTop: 8 }}>
-        {datesLabel(trip.start_date, trip.end_date, locale)}
-        {cityState(trip.place) ? ` · ${cityState(trip.place)}` : ''}
-      </Meta>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 12 }}>
-        <AvatarStack people={people} />
-        <Meta weight={700}>
-          {t('people', { n: people.length })} · {t('dogs', { n: trip.trip_dogs.length })}
-        </Meta>
+    </Tile>
+  );
+
+  return (
+    <Screen nav size={wide ? 'wide' : 'narrow'} top={<Header title={t('home.title', { name: me.data?.display_name ?? '' })} />}>
+      <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ marginTop: 8, gap: BENTO_GAP }}>
+        {width > 0 ? (
+          <>
+            {heroTile}
+            {wide ? (
+              <View style={{ flexDirection: 'row', gap: BENTO_GAP, alignItems: 'flex-start' }}>
+                <View style={{ flex: 1, minWidth: 0 }}>{timelineCard}</View>
+                <View style={{ gap: BENTO_GAP, width: sideW }}>
+                  <View style={{ flexDirection: 'row', gap: BENTO_GAP }}>{weatherTile}<NotificationTile index={3} width={small} height={row} /></View>
+                  {recommendTile}
+                </View>
+              </View>
+            ) : (
+              <>
+                <View style={{ flexDirection: 'row', gap: BENTO_GAP }}>{weatherTile}<NotificationTile index={3} width={small} height={row} /></View>
+                {timelineCard}
+                {recommendTile}
+              </>
+            )}
+            {!trip ? <View style={{ flexDirection: 'row' }}><BentoAction index={5} icon={<Icon name="ui-key" size={56} />} label={t('trips.join')} onPress={() => router.push('/join')} /></View> : null}
+          </>
+        ) : null}
       </View>
-    </Card>
+    </Screen>
   );
 }

@@ -1,387 +1,96 @@
 import * as Clipboard from "expo-clipboard";
-import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 
-import { useMyDogs } from "@/api/dogs";
-import { useMyFeedback } from "@/api/feedback";
-import { useMyProfile, useUpdateProfile } from "@/api/profile";
+import { useMyProfile } from "@/api/profile";
 import type { Profile as ProfileRow } from "@/api/types";
 import { useAuth } from "@/auth/AuthProvider";
 import { Icon } from "@/components/ui/Icon";
-import { AvatarEditor } from "@/components/AvatarEditor";
-import { DogEditSheet } from "@/features/dog/DogEditSheet";
-import { ProfileEditSheet } from "@/features/profile/ProfileEditSheet";
-import { InterestPicker } from "@/components/InterestPicker";
-import { ScaleInput } from "@/components/ScaleInput";
-import { DogAvatar } from "@/components/ui/Avatar";
-import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
-import { Chip } from "@/components/ui/Chip";
-import { SaveBar } from "@/components/ui/SaveBar";
-import {
-  BackButton,
-  Header,
-  Screen,
-  SectionTitle,
-} from "@/components/ui/Screen";
+import { PersonTraits } from "@/components/PersonTraits";
+import { DietBlock, InterestsBlock, ScaleBlock } from "@/components/TraitBlocks";
+import { ExpandGroup } from "@/components/ExpandCard";
+import { Avatar } from "@/components/ui/Avatar";
+import { PageSkeleton } from "@/components/ui/Skeleton";
+import { BackButton, Header, Screen } from "@/components/ui/Screen";
 import { Meta, Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
-import { DIETS, PERSON_SCALES, type PersonScale } from "@/constants/options";
+import { PERSON_SCALES, personScales } from "@/constants/options";
 import { useLayout } from "@/hooks/use-layout";
 import { useTheme } from "@/hooks/use-theme";
 import { useT, type Key } from "@/i18n";
 import { goBack } from "@/lib/nav";
-import { deletePhotoByUrl } from "@/lib/photos";
+import { ConfirmSheet } from '@/components/ui/Sheet';
+import { BENTO_GAP, BentoAction, BentoCard, BentoColumns, PersonHeader } from '@/features/circle/Bento';
+import { ProfileEditSheet } from '@/features/profile/ProfileEditSheet';
+import { ShareSheet } from '@/components/ShareSheet';
 
 export default function ProfileRoute() {
   const me = useMyProfile();
-  // Mount the form once the profile is loaded so its fields start from the saved values.
-  if (!me.data) return <Screen scroll={false}>{null}</Screen>;
-  return <ProfileForm key={me.data.id} profile={me.data} />;
+  const { wide } = useLayout();
+  if (!me.data) return <Screen nav size={wide ? "wide" : "narrow"}><PageSkeleton cards={4} /></Screen>;
+  return <ProfileView key={me.data.id} profile={me.data} />;
 }
 
-function ProfileForm({ profile }: { profile: ProfileRow }) {
+/** My page: read-only bento cards; everything is edited in one sheet ("编辑资料"), like the family page. */
+function ProfileView({ profile }: { profile: ProfileRow }) {
   const { t } = useT();
   const th = useTheme();
   const toast = useToast();
-  const { userId, email, signOut } = useAuth();
-  const dogs = useMyDogs();
-  const feedback = useMyFeedback();
-  const update = useUpdateProfile();
+  const { email, signOut } = useAuth();
   const { wide } = useLayout();
-  const [editDog, setEditDog] = useState<string | null>(null);
+  const [askSignOut, setAskSignOut] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [sharingId, setSharingId] = useState(false);
+  const scales = personScales(profile);
 
-  const [editProfile, setEditProfile] = useState(false);
-  const [interests, setInterests] = useState<string[]>(profile.interests);
-  const [diet, setDiet] = useState<string[]>(profile.diet);
-  const [scales, setScales] = useState<Record<PersonScale, number | null>>({
-    walking: profile.walking ?? 3,
-    noise: profile.noise ?? 3,
-    morning: profile.morning ?? 3,
-  });
-
-  const toggle = (list: string[], v: string) =>
-    list.includes(v) ? list.filter((x) => x !== v) : [...list, v];
-  const same = (a: string[], b: string[]) =>
-    a.slice().sort().join() === b.slice().sort().join();
-  const dirty =
-    !same(interests, profile.interests) ||
-    !same(diet, profile.diet) ||
-    PERSON_SCALES.some((f) => scales[f] !== (profile[f] ?? 3));
-
-  function discard() {
-    setInterests(profile.interests);
-    setDiet(profile.diet);
-    setScales({
-      walking: profile.walking ?? 3,
-      noise: profile.noise ?? 3,
-      morning: profile.morning ?? 3,
-    });
-  }
-
-  async function save() {
+  async function copyPublicId() {
     try {
-      await update.mutateAsync({
-        interests,
-        diet,
-        ...scales,
-      });
-      toast(t("toast.saved"));
-    } catch (e) {
-      const code = (e as { code?: string })?.code;
-      toast(code === "23505" ? t("pf.handle.taken") : t("common.saveFailed")); // someone took it a moment ago
-    }
+      if (!await Clipboard.setStringAsync(profile.handle)) throw new Error("copy_failed");
+      toast(t("group.copied"));
+    } catch { toast(t("common.saveFailed")); }
   }
-
-  async function changeAvatar(url: string | null) {
-    const old = profile.avatar_url;
-    try {
-      await update.mutateAsync({ avatar_url: url });
-      await deletePhotoByUrl(old);
-    } catch {
-      toast(t("common.saveFailed"));
-    }
-  }
-
-  const identityBlock = (
-    <View
-      style={{
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 16,
-        marginTop: 4,
-      }}
-    >
-      <AvatarEditor
-        name={profile.display_name}
-        url={profile.avatar_url}
-        size={wide ? 128 : 84}
-        onChange={changeAvatar}
-      />
-      <View style={{ flex: 1 }}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-          <Text weight={800} size={wide ? 30 : 22} numberOfLines={1} style={{ flexShrink: 1 }}>
-            {profile.display_name}
-          </Text>
-          <Pressable
-            onPress={() => setEditProfile(true)}
-            accessibilityRole="button"
-            accessibilityLabel={t("pf.editName")}
-            hitSlop={8}
-            style={{
-              width: 30,
-              height: 30,
-              borderRadius: 15,
-              backgroundColor: th.card,
-              borderWidth: 2,
-              borderColor: th.line,
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <Icon name="ui-pencil" size={20} />
-          </Pressable>
-        </View>
-        <Text weight={700} size={wide ? 17 : 15} color="muted" numberOfLines={1}>
-          ID: {profile.handle}
-        </Text>
-      </View>
-    </View>
-  );
-
-  const dogsBlock = (
-    <>
-      <SectionTitle>{t("profile.myDogs")}</SectionTitle>
-      <View style={{ gap: 10 }}>
-        {(dogs.data ?? []).map((d) => (
-          <Card
-            key={d.id}
-            onPress={() => setEditDog(d.id)}
-            style={{ flexDirection: "row", alignItems: "center", gap: 12 }}
-          >
-            <DogAvatar url={d.photo_url} />
-            <Text weight={800} style={{ flex: 1 }}>
-              {d.name}
-            </Text>
-            <Text plain size={22} color="muted" weight={800}>
-              ›
-            </Text>
-          </Card>
-        ))}
-        <Card
-          dashed
-          onPress={() =>
-            router.push({ pathname: "/dog/[id]", params: { id: "new" } })
-          }
-          style={{ alignItems: "center" }}
-        >
-          <Text weight={800} color="link">
-            {t("profile.addDog")}
-          </Text>
-        </Card>
-      </View>
-    </>
-  );
-
-  const styleBlock = (
-    <>
-      <SectionTitle>{t("profile.travelStyle")}</SectionTitle>
-      {PERSON_SCALES.map((f) => (
-        <ScaleInput
-          key={f}
-          field={f}
-          value={scales[f]}
-          onChange={(v) => setScales((s) => ({ ...s, [f]: v }))}
-        />
-      ))}
-
-      <Text weight={800} size={13} style={{ marginTop: 20 }}>
-        {t("profile.interests")}
-      </Text>
-      <View style={{ marginTop: 8 }}>
-        <InterestPicker
-          value={interests}
-          onToggle={(i) => setInterests((c) => toggle(c, i))}
-        />
-      </View>
-
-      <Text weight={800} size={13} style={{ marginTop: 18 }}>
-        {t("profile.diet")}
-      </Text>
-      <View
-        style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 }}
-      >
-        {DIETS.map((d) => (
-          <Chip
-            key={d}
-            label={t(`diet.${d}` as Key)}
-            on={diet.includes(d)}
-            onPress={() => setDiet((c) => toggle(c, d))}
-          />
-        ))}
-      </View>
-    </>
-  );
-
-  const accountBlock = (
-    <>
-      <SectionTitle>{t("pf.account")}</SectionTitle>
-      <Card>
-        <Meta>{t("set.accountId")}</Meta>
-        <Text selectable weight={700} size={14} style={{ marginTop: 4 }}>
-          {userId}
-        </Text>
-        <View style={{ marginTop: 8 }}>
-          <Button
-            label={t("set.copyId")}
-            small
-            variant="ghost"
-            onPress={async () => {
-              await Clipboard.setStringAsync(userId ?? "");
-              toast(t("group.copied"));
-            }}
-          />
-        </View>
-      </Card>
-
-      <Text weight={800} size={13} style={{ marginTop: 20, marginBottom: 8 }}>
-        {t("set.methods")}
-      </Text>
-      <Card>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-          <Text size={20}>✉️</Text>
-          <View style={{ flex: 1 }}>
-            <Text weight={800}>{t("set.methodEmail")}</Text>
-            <Meta numberOfLines={1}>{email}</Meta>
-          </View>
-        </View>
-      </Card>
-    </>
-  );
-
-  const feedbackBlock = (
-    <>
-      {(feedback.data ?? []).length > 0 ? (
-        <>
-          <SectionTitle>{t("fdbk.mine")}</SectionTitle>
-          <View style={{ gap: 10 }}>
-            {(feedback.data ?? []).map((f) => {
-              const tone =
-                f.status === "fixed"
-                  ? { bg: th.okBg, fg: th.ok }
-                  : f.status === "wontfix"
-                    ? { bg: th.line, fg: th.muted }
-                    : f.status === "triaged"
-                      ? { bg: th.blueBg, fg: th.text }
-                      : { bg: th.goldBg, fg: th.link };
-              return (
-                <Card key={f.id}>
-                  <View
-                    style={{
-                      flexDirection: "row",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      gap: 8,
-                    }}
-                  >
-                    <Text size={16}>
-                      {f.kind === "bug"
-                        ? "🐞"
-                        : f.kind === "idea"
-                          ? "💡"
-                          : "💬"}
-                    </Text>
-                    <View
-                      style={{
-                        backgroundColor: tone.bg,
-                        paddingHorizontal: 10,
-                        paddingVertical: 3,
-                        borderRadius: 12,
-                      }}
-                    >
-                      <Text weight={800} size={11} style={{ color: tone.fg }}>
-                        {t(`fdbk.st.${f.status}` as Key)}
-                      </Text>
-                    </View>
-                  </View>
-                  <Text numberOfLines={3} style={{ marginTop: 6 }}>
-                    {f.message}
-                  </Text>
-                  {f.resolution ? (
-                    <Meta style={{ marginTop: 6 }} weight={700}>
-                      ↳ {f.resolution}
-                    </Meta>
-                  ) : null}
-                </Card>
-              );
-            })}
-          </View>
-        </>
-      ) : null}
-    </>
-  );
-
-  const signOutBlock = (
-    <>
-      <Button
-        label={t("profile.signout")}
-        variant="danger"
-        block
-        onPress={() => signOut()}
-        style={{ marginTop: 28 }}
-      />
-    </>
-  );
 
   return (
-    <Screen
-      nav
-      size={wide ? "wide" : "narrow"}
-      top={
-        <Header
-          title={t("profile.title")}
-          left={<BackButton label={t("nav.back")} onPress={goBack} />}
-        />
-      }
-      bottom={
-        dirty ? (
-          <SaveBar
-            saving={update.isPending}
-            onSave={save}
-            onDiscard={discard}
+    <Screen nav size={wide ? "wide" : "narrow"} top={<Header title={t("profile.title")} left={<BackButton label={t("nav.back")} onPress={goBack} />} />}>
+      <View style={{ gap: BENTO_GAP, marginTop: 8 }}>
+        <PersonHeader index={0} color={th.softButter} avatar={<Avatar id={profile.id} name={profile.display_name} url={profile.avatar_url} size={84} />} title={profile.display_name} subtitle={`@${profile.handle}`}>
+          <PersonTraits size={12} profile={profile} />
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 2, marginTop: 2, marginLeft: -6 }}>
+            <Pressable accessibilityRole="button" accessibilityLabel={t('pf.copyPublicId')} onPress={copyPublicId} style={{ width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }}><Icon name="ui-copy" size={24} /></Pressable>
+            <Pressable accessibilityRole="button" accessibilityLabel={t('pf.sharePublicId')} onPress={() => setSharingId(true)} style={{ width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }}><Icon name="ui-share" size={24} /></Pressable>
+          </View>
+        </PersonHeader>
+        <ExpandGroup>
+          <BentoCard index={1} tone="aqua" title={t("profile.travelStyle")}>
+            <ScaleBlock id="scales" fields={PERSON_SCALES} values={scales} describe={(f, v) => t(`scale.${f}.${v}.description` as Key)} />
+          </BentoCard>
+          <BentoColumns
+            left={<BentoCard index={2} tone="aqua" title={t("profile.interests")}>
+              <InterestsBlock id="interests" value={profile.interests} empty={t("friend.emptyInterests")} />
+            </BentoCard>}
+            right={<BentoCard index={3} tone="aqua" title={t("profile.diet")}>
+              <DietBlock id="diet" value={profile.diet} empty={t("friend.emptyDiet")} />
+            </BentoCard>}
           />
-        ) : null
-      }
-    >
-      {wide ? (
-        // desktop: who you are, dogs and account on the left; travel style, interests and feedback on the right
-        <View
-          style={{ flexDirection: "row", gap: 40, alignItems: "flex-start" }}
-        >
-          <View style={{ flex: 1 }}>
-            {identityBlock}
-            {dogsBlock}
-            {accountBlock}
-            {signOutBlock}
+        </ExpandGroup>
+        <BentoCard index={4} title={t("pf.account")}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+            <Icon name="ui-note" size={24} />
+            <View style={{ flex: 1 }}>
+              <Text weight={800}>{t("set.methodEmail")}</Text>
+              <Meta numberOfLines={1}>{email}</Meta>
+            </View>
           </View>
-          <View style={{ flex: 1 }}>
-            {styleBlock}
-            {feedbackBlock}
-          </View>
+        </BentoCard>
+        <View style={{ flexDirection: "row", gap: BENTO_GAP }}>
+          <BentoAction index={5} icon={<Icon name="ui-pencil" size={56} />} label={t("pf.edit")} onPress={() => setEditing(true)} />
+          <BentoAction index={6} danger label={t("profile.signout")} onPress={() => setAskSignOut(true)} />
         </View>
-      ) : (
-        <>
-          {identityBlock}
-          {dogsBlock}
-          {styleBlock}
-          {accountBlock}
-          {feedbackBlock}
-          {signOutBlock}
-        </>
-      )}
-      <DogEditSheet dogId={editDog} onClose={() => setEditDog(null)} />
-      <ProfileEditSheet profile={editProfile ? profile : null} onClose={() => setEditProfile(false)} />
+      </View>
+      <ProfileEditSheet visible={editing} onClose={() => setEditing(false)} profile={profile} />
+      <ShareSheet visible={sharingId} onClose={() => setSharingId(false)} message={t("pf.shareIdMessage", { name: profile.display_name, id: profile.handle })} />
+      <ConfirmSheet visible={askSignOut} title={t('profile.signout')} body={t('profile.signoutBody')} confirmLabel={t('profile.signout')} danger
+        onConfirm={() => { setAskSignOut(false); signOut().catch(() => toast(t('auth.signOutFailed'))); }} onClose={() => setAskSignOut(false)} />
     </Screen>
   );
 }

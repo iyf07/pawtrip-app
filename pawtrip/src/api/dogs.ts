@@ -5,18 +5,28 @@ import { supabase } from '@/lib/supabase';
 
 import type { Dog, DogInsert } from './types';
 
-export const DOG_SCALES = ['energy', 'temp', 'with_dogs', 'with_people', 'alone', 'car'] as const;
-export type DogScale = (typeof DOG_SCALES)[number];
+type DogFields = Omit<DogInsert, 'owner_id' | 'id'>;
+type DogSaveInput = (DogFields & { id?: undefined }) | (Partial<DogFields> & { id: string });
 
+export { DOG_SCALES, type DogScale } from '@/constants/options';
+
+/** My dogs, then the dogs of my family (accepted members share theirs). */
 export function useMyDogs() {
   const { userId } = useAuth();
   return useQuery({
     queryKey: ['dogs', userId],
     enabled: !!userId,
     queryFn: async (): Promise<Dog[]> => {
-      const { data, error } = await supabase.from('dogs').select('*').eq('owner_id', userId!).order('created_at');
+      const { data: mine, error: e0 } = await supabase.from('family_members').select('family_id').eq('user_id', userId!).eq('status', 'accepted').maybeSingle();
+      if (e0) throw e0;
+      const { data: mates, error: e1 } = mine
+        ? await supabase.from('family_members').select('user_id').eq('family_id', mine.family_id).eq('status', 'accepted').neq('user_id', userId!)
+        : { data: [], error: null };
+      if (e1) throw e1;
+      const owners = [userId!, ...(mates ?? []).map((m) => m.user_id)];
+      const { data, error } = await supabase.from('dogs').select('*').in('owner_id', owners).order('created_at');
       if (error) throw error;
-      return data;
+      return [...data.filter((d) => d.owner_id === userId), ...data.filter((d) => d.owner_id !== userId)];
     },
   });
 }
@@ -36,15 +46,16 @@ export function useDog(id: string | undefined) {
 export function useSaveDog() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, ...body }: Omit<DogInsert, 'owner_id'> & { id?: string }): Promise<Dog> => {
+    mutationFn: async ({ id, ...body }: DogSaveInput): Promise<Dog> => {
       const q = id
         ? supabase.from('dogs').update(body).eq('id', id)
-        : supabase.from('dogs').insert(body);
+        : supabase.from('dogs').insert(body as DogFields);
       const { data, error } = await q.select('*').single();
       if (error) throw error;
       return data;
     },
     onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['buddies'] });
       qc.invalidateQueries({ queryKey: ['dogs'] });
       qc.invalidateQueries({ queryKey: ['dog'] });
       qc.invalidateQueries({ queryKey: ['trip'] });
@@ -61,6 +72,7 @@ export function useDeleteDog() {
       if (error) throw error;
     },
     onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['buddies'] });
       qc.invalidateQueries({ queryKey: ['dogs'] });
       qc.invalidateQueries({ queryKey: ['trip'] });
       qc.invalidateQueries({ queryKey: ['trips'] });

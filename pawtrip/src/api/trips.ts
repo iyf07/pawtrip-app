@@ -1,12 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 
+import { addBuddiesToTrip } from '@/api/buddies';
+import { fetchItemRows } from '@/api/items';
 import { useAuth } from '@/auth/AuthProvider';
 import { supabase } from '@/lib/supabase';
 
 import type { Dog, Trip } from './types';
+import type { PersonScale } from '@/constants/options';
 
-type PersonLite = { display_name: string; avatar_url: string | null; handle?: string };
+type PersonLite = Partial<Record<PersonScale, number | null>> & { display_name: string; avatar_url: string | null; handle?: string };
 
 export type TripListItem = Trip & {
   trip_members: { user_id: string; profiles: PersonLite | null }[];
@@ -40,7 +43,7 @@ export function useTrips() {
 async function fetchTrip(id: string): Promise<TripDetail> {
   const { data, error } = await supabase
     .from('trips')
-    .select('*, trip_members(user_id, joined_at, profiles(display_name, avatar_url, handle)), trip_dogs(dog_id, added_by, dogs(*, profiles(display_name, avatar_url)))')
+    .select('*, trip_members(user_id, joined_at, profiles(display_name, avatar_url, handle, morning, noise, walking, temperature, pace, spending)), trip_dogs(dog_id, added_by, dogs(*, profiles(display_name, avatar_url)))')
     .eq('id', id)
     .single();
   if (error) throw error;
@@ -59,7 +62,10 @@ export function usePrefetchTrips(ids: string[]) {
   const qc = useQueryClient();
   const key = ids.join(',');
   useEffect(() => {
-    key.split(',').filter(Boolean).forEach((id) => qc.prefetchQuery({ queryKey: ['trip', id], queryFn: () => fetchTrip(id) }));
+    key.split(',').filter(Boolean).forEach((id) => {
+      qc.prefetchQuery({ queryKey: ['trip', id], queryFn: () => fetchTrip(id) });
+      qc.prefetchQuery({ queryKey: ['items', id], queryFn: () => fetchItemRows(id) });
+    });
   }, [key, qc]);
 }
 
@@ -101,18 +107,21 @@ export type NewTrip = {
   end_date: string;
   interests: string[];
   dogIds: string[];
+  buddyIds?: string[];
+  buddyDogs?: boolean;
 };
 
 export function useCreateTrip() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ dogIds, ...trip }: NewTrip): Promise<string> => {
+    mutationFn: async ({ dogIds, buddyIds = [], buddyDogs = true, ...trip }: NewTrip): Promise<string> => {
       const { data, error } = await supabase.from('trips').insert(trip).select('id').single();
       if (error) throw error;
       if (dogIds.length) {
         const { error: e2 } = await supabase.from('trip_dogs').insert(dogIds.map((dog_id) => ({ trip_id: data.id, dog_id })));
         if (e2) throw e2;
       }
+      await addBuddiesToTrip(data.id, buddyIds, buddyDogs);
       return data.id;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ['trips'] }),

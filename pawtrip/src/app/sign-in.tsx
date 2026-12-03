@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 
 import { useAuth } from '@/auth/AuthProvider';
 import { Button } from '@/components/ui/Button';
@@ -9,13 +9,13 @@ import { Field } from '@/components/ui/Field';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { useT, type Lang } from '@/i18n';
+import { parseLoginIdentifier } from '@/lib/login-identifier';
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const COOLDOWN = 60;
 
 export default function SignIn() {
   const { t, lang, setLang } = useT();
-  const { sendCode, verifyCode } = useAuth();
+  const { sendCode, verifyCode, signInWithGoogle } = useAuth();
   const [stage, setStage] = useState<'email' | 'code'>('email');
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
@@ -30,7 +30,7 @@ export default function SignIn() {
   }, [wait]);
 
   async function send() {
-    if (!EMAIL_RE.test(email.trim())) return setError(t('auth.errEmail'));
+    if (!parseLoginIdentifier(email)) return setError(t('auth.errIdentifier'));
     setBusy(true);
     setError(null);
     try {
@@ -75,9 +75,6 @@ export default function SignIn() {
         <Text weight={800} size={38}>
           PawTrip
         </Text>
-        <Text color="muted" style={{ marginTop: 6, textAlign: 'center' }}>
-          {t('signin.tagline')}
-        </Text>
         <View style={{ marginTop: 28 }}>
           <DogIllo size={150} />
         </View>
@@ -87,28 +84,27 @@ export default function SignIn() {
         {stage === 'email' ? (
           <>
             <Field
-              label={t('auth.emailLabel')}
+              label={t('auth.identifierLabel')}
               value={email}
               onChangeText={setEmail}
-              placeholder="you@example.com"
+              placeholder="ID / you@example.com"
               autoCapitalize="none"
-              autoComplete="email"
-              keyboardType="email-address"
-              textContentType="emailAddress"
+              autoComplete="username"
+              keyboardType="default"
+              textContentType="username"
               returnKeyType="go"
               onSubmitEditing={send}
               error={error}
             />
             <Button label={t('auth.sendCode')} block loading={busy} onPress={send} style={{ marginTop: 16 }} />
+            {Platform.OS === 'web' ? <Button label={t('auth.google')} variant="ghost" block onPress={() => signInWithGoogle().catch(() => setError(t('auth.errSend')))} style={{ marginTop: 10 }} /> : null}
           </>
         ) : (
           <>
             <Text weight={800} size={20}>
               {t('auth.sentTitle')}
             </Text>
-            <Text color="muted" style={{ marginTop: 6 }}>
-              {t('auth.sentBody', { email: email.trim() })}
-            </Text>
+            {parseLoginIdentifier(email)?.kind === 'handle' ? null : <Text color="muted" style={{ marginTop: 6 }}>{email.trim()}</Text>}
             <Field
               label={t('auth.codeLabel')}
               value={code}
@@ -124,7 +120,7 @@ export default function SignIn() {
             />
             <Button label={t('auth.verify')} block loading={busy} onPress={verify} style={{ marginTop: 16 }} />
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 }}>
-              <Button label={t('auth.changeEmail')} variant="text" onPress={() => { setStage('email'); setCode(''); setError(null); }} />
+              <Button label={t('auth.changeIdentifier')} variant="text" onPress={() => { setStage('email'); setCode(''); setError(null); }} />
               <Button label={wait > 0 ? t('auth.resendIn', { n: wait }) : t('auth.resend')} variant="text" disabled={wait > 0} onPress={send} />
             </View>
           </>

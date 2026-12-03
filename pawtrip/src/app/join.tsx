@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { Icon } from '@/components/ui/Icon';
 import { useMyDogs } from '@/api/dogs';
 import { peekTrip, useJoinTrip, type TripPreview } from '@/api/trips';
 import { Wizard, type WizardStep } from '@/components/Wizard';
@@ -14,6 +15,7 @@ import { useT } from '@/i18n';
 import { datesLabel } from '@/lib/dates';
 import { cityState } from '@/lib/place';
 import { goBack } from '@/lib/nav';
+import { Button } from '@/components/ui/Button';
 
 /** Join a trip, one question at a time: invite code, is this the trip, which dogs. Also opened from an invite link (/join?code=...). */
 export default function Join() {
@@ -60,7 +62,6 @@ export default function Join() {
     {
       key: 'code',
       title: t('jn.code.q'),
-      hint: t('jn.code.hint'),
       canContinue: clean.length > 0,
       onNext: find,
       content: ({ next }) => (
@@ -108,18 +109,18 @@ export default function Join() {
     {
       key: 'dogs',
       title: t('jn.dogs.q'),
-      hint: preview?.already_member ? undefined : t('jn.dogs.hint'),
       optional: true,
       content: preview?.already_member ? (
         <Meta>{t('join.already')}</Meta>
       ) : dogs.length === 0 ? (
-        <Meta>{t('jn.noDogs')}</Meta>
+        <Button label={t('profile.addDog')} icon="nav-dogs" variant="ghost" onPress={() => router.push('/dogs/new')} />
       ) : (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {dogs.map((d) => (
             <Chip
               key={d.id}
-              label={`🐕 ${d.name}`}
+              label={d.name}
+              icon={<Icon name="nav-dogs" size={22} />}
               on={chosen.includes(d.id)}
               onPress={() => setDogIds(chosen.includes(d.id) ? chosen.filter((x) => x !== d.id) : [...chosen, d.id])}
             />
@@ -134,7 +135,7 @@ export default function Join() {
     try {
       const id = await join.mutateAsync({ code: clean, dogIds: preview.already_member ? [] : chosen });
       toast(t('toast.joined', { name: preview.name }));
-      router.replace({ pathname: '/trip/[id]/plan', params: { id } });
+      router.replace({ pathname: '/trips/[id]/plan', params: { id } });
     } catch {
       toast(t('join.errNet'));
     }

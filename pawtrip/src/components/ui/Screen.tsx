@@ -1,15 +1,34 @@
-import type { ReactNode } from 'react';
-import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import { Pressable, ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { NavBar } from '@/components/NavBar';
-import { useInShell } from '@/components/shell/ShellContext';
+import { useInShell, useNavProvided } from '@/components/shell/ShellContext';
 import { COLUMN, type ColumnSize } from '@/constants/theme';
 import { useLayout } from '@/hooks/use-layout';
 import { useTheme } from '@/hooks/use-theme';
 
+import { NoRevealContext } from './Reveal';
 import { RefreshScroll } from './RefreshScroll';
+import { ScrollTopButton, scrollToTopSmooth } from './ScrollTopButton';
 import { Text } from './Text';
+
+const APP_START = Date.now();
+
+/**
+ * A page that slides in (a tab switch, a push) brings its cards with it: for the first moments after it mounts they appear
+ * at once, because cards fading in one by one while the page is still moving read as flicker. Cards that arrive later (data
+ * loading) and the very first screen after launch still do the staggered entrance.
+ */
+function Settling({ children }: { children: ReactNode }) {
+  const [settling, setSettling] = useState(() => Date.now() - APP_START > 2500);
+  useEffect(() => {
+    if (!settling) return;
+    const id = setTimeout(() => setSettling(false), 450);
+    return () => clearTimeout(id);
+  }, [settling]);
+  return <NoRevealContext.Provider value={settling}>{children}</NoRevealContext.Provider>;
+}
 
 type ScreenProps = {
   children: ReactNode;
@@ -35,22 +54,37 @@ export function Screen({ children, top, bottom, scroll = true, bottomPad = 40, n
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const inShell = useInShell();
-  const nav2 = nav && !inShell; // the desktop shell already has the rail
+  const navProvided = useNavProvided();
+  const nav2 = nav && !inShell && !navProvided; // the desktop shell has the rail, phones have the app-level nav bar
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const [past, setPast] = useState(false); // scrolled past one screen
+  const y = useRef(0);
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
       {nav2 ? <NavBar /> : null}
-      <View style={{ flex: 1, width: '100%', maxWidth: COLUMN[size], alignSelf: 'center', paddingTop: noTopInset || nav2 ? 0 : insets.top }}>
+      <View style={{ flex: 1, width: '100%', maxWidth: COLUMN[size], alignSelf: 'center', paddingTop: noTopInset || nav2 || navProvided ? 0 : insets.top }}>
         {top}
         {scroll ? (
+          <View style={{ flex: 1 }}>
           <RefreshScroll
+            ref={scrollRef}
+            scrollEventThrottle={32}
+            onScroll={(e) => {
+              const { contentOffset, layoutMeasurement } = e.nativeEvent;
+              y.current = contentOffset.y;
+              const next = contentOffset.y > layoutMeasurement.height;
+              setPast((cur) => (cur === next ? cur : next));
+            }}
             style={{ flex: 1 }}
             contentContainerStyle={[{ paddingHorizontal: 16, paddingBottom: bottomPad + insets.bottom }, contentStyle]}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}>
-            {children}
+            <Settling>{children}</Settling>
           </RefreshScroll>
+          <ScrollTopButton visible={past} bottom={16} onPress={() => scrollToTopSmooth((to) => scrollRef.current?.scrollTo({ y: to, animated: false }), y.current)} />
+          </View>
         ) : (
-          <View style={[{ flex: 1, paddingHorizontal: 16 }, contentStyle]}>{children}</View>
+          <View style={[{ flex: 1, paddingHorizontal: 16 }, contentStyle]}><Settling>{children}</Settling></View>
         )}
         {bottom}
       </View>
@@ -60,15 +94,20 @@ export function Screen({ children, top, bottom, scroll = true, bottomPad = 40, n
 
 type HeaderProps = {
   title?: string;
+  titleSize?: number;
+  sideWidth?: number;
+  onTitlePress?: () => void;
+  titleAccessibilityLabel?: string;
   subtitle?: string;
   /** replaces the subtitle text (e.g. a row of avatars) */
   subtitleNode?: ReactNode;
   left?: ReactNode;
+  showLeftInShell?: boolean;
   right?: ReactNode;
 };
 
 /** 3-column header: left action, centred title, right action. */
-export function Header({ title, subtitle, subtitleNode, left, right }: HeaderProps) {
+export function Header({ title, titleSize, sideWidth = 64, onTitlePress, titleAccessibilityLabel, subtitle, subtitleNode, left, showLeftInShell = false, right }: HeaderProps) {
   const t = useTheme();
   const inShell = useInShell(); // no back links beside the rail
   const { wide } = useLayout();
@@ -83,12 +122,12 @@ export function Header({ title, subtitle, subtitleNode, left, right }: HeaderPro
         paddingBottom: 4,
         backgroundColor: t.bg,
       }}>
-      <View style={{ minWidth: 64, alignItems: 'flex-start' }}>{inShell ? null : left}</View>
+      <View style={{ minWidth: sideWidth, alignItems: 'flex-start' }}>{inShell && !showLeftInShell ? null : left}</View>
       <View style={{ flex: 1, alignItems: 'center' }}>
         {title ? (
-          <Text weight={800} size={wide ? 26 : 18} numberOfLines={1}>
-            {title}
-          </Text>
+          onTitlePress ? <Pressable onPress={onTitlePress} accessibilityRole="button" accessibilityLabel={titleAccessibilityLabel ?? title} style={{ maxWidth: '100%' }}>
+            <Text weight={800} size={titleSize ?? (wide ? 32 : 26)} numberOfLines={1}>{title}</Text>
+          </Pressable> : <Text weight={800} size={titleSize ?? (wide ? 32 : 26)} numberOfLines={1}>{title}</Text>
         ) : null}
         {subtitleNode ??
           (subtitle ? (
@@ -97,7 +136,7 @@ export function Header({ title, subtitle, subtitleNode, left, right }: HeaderPro
             </Text>
           ) : null)}
       </View>
-      <View style={{ minWidth: 64, alignItems: 'flex-end' }}>{right}</View>
+      <View style={{ minWidth: sideWidth, alignItems: 'flex-end' }}>{right}</View>
     </View>
   );
 }
@@ -115,12 +154,18 @@ export function SectionTitle({ children }: { children: string }) {
   );
 }
 
-/** Back / cancel link for the left of a Header: compact, with its text flush to the page's left edge. */
+/** Back button for the left of a Header: the same round control as the other icon buttons (the label is for screen readers). */
 export function BackButton({ label, onPress }: { label: string; onPress: () => void }) {
+  const t = useTheme();
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" hitSlop={{ top: 8, bottom: 8, right: 8 }} style={{ minHeight: 40, justifyContent: 'center' }}>
-      <Text weight={800} color="link" numberOfLines={1}>
-        {label}
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      hitSlop={8}
+      style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: t.card, borderWidth: 2, borderColor: t.line, alignItems: 'center', justifyContent: 'center' }}>
+      <Text plain weight={800} size={24} color="muted" style={{ lineHeight: 28, marginTop: -2 }}>
+        ‹
       </Text>
     </Pressable>
   );

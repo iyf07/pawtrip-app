@@ -1,10 +1,10 @@
 import { Tabs, useLocalSearchParams } from 'expo-router';
-import { useState, type ComponentProps } from 'react';
-import { View } from 'react-native';
+import { useEffect, useState, type ComponentProps } from 'react';
+import { Animated, Easing, View } from 'react-native';
 
 import { useTrip, useTripRealtime } from '@/api/trips';
 import { BottomTabBar } from '@/components/BottomTabBar';
-import { TripFaces } from '@/components/TripFaces';
+import { TripFaces, foldMs } from '@/components/TripFaces';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Icon, type IconName } from '@/components/ui/Icon';
@@ -50,8 +50,14 @@ export default function TripLayout() {
   const [showInfo, setShowInfo] = useState(false);
   const [headerW, setHeaderW] = useState(0);
   const [facesOpen, setFacesOpen] = useState(false); // the opened face group replaces the title
+  const [titleFade] = useState(() => new Animated.Value(1));
   useTripRealtime(id);
   const q = useTrip(id);
+  const faceCount = (q.data?.trip_members.length ?? 0) + (q.data?.trip_dogs.length ?? 0);
+  useEffect(() => {
+    // out at once when the faces open; back in only after the last face has folded into the stack
+    Animated.timing(titleFade, { toValue: facesOpen ? 0 : 1, duration: facesOpen ? 160 : 260, delay: facesOpen ? 0 : foldMs(faceCount), easing: Easing.out(Easing.quad), useNativeDriver: false }).start();
+  }, [facesOpen, faceCount, titleFade]);
 
   // the long label would squeeze the trip name on a phone
   const back = <BackButton label={t(medium ? 'nav.backTrips' : 'nav.backTripsShort')} onPress={goBack} />;
@@ -92,7 +98,8 @@ export default function TripLayout() {
             bottomPad={facesOpen ? 26 : 4}
             left={back}
             sideWidth={wide ? 144 : 68}
-            title={facesOpen ? undefined : trip.name}
+            title={trip.name}
+            titleFade={titleFade}
             onTitlePress={() => setShowInfo(true)}
             titleAccessibilityLabel={t('trip.openInfo', { name: trip.name })}
             right={<TripFaces trip={trip} expandable open={facesOpen} onOpenChange={setFacesOpen} sideWidth={wide ? 144 : 68} headerWidth={headerW || undefined} />}

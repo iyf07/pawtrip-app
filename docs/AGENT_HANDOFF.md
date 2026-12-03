@@ -979,3 +979,6 @@ On a return (family / friends / dog back button) the full-window shape started s
 
 ### 2026-12-03 (Claude, local, later 8) — opened faces: centred, names visible
 `Header` got `bottomPad` (default 4); the trip layout sets 26 while the face group is open so the names (absolutely positioned under the faces) have room instead of being hidden. The opened row is now centred in the header (`TripFaces` `headerWidth` from an `onLayout` wrapper; `room` = header width − 2 × side slot − 16, cells shrink to fit). Not seen in a browser (signed-in).
+
+### 2026-12-03 (Claude, local, later 9) — title fade, slower spread
+`Header` has `titleFade` (an `Animated.Value` opacity for the title). The trip layout fades the title out (160 ms) when the face group opens and fades it back in (260 ms) only after the last face has folded into the stack (`foldMs(count)` exported from `TripFaces`), instead of reappearing at once. Spreading out is slower: `OPEN_MS` 400 (was 280); folding back stays 280 ms with 40 ms between faces. Not seen in a browser (signed-in).

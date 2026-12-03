@@ -55,7 +55,10 @@ export function TripFaces({ trip, size, max, expandable, open, onOpenChange, sid
 }
 
 const STEP_MS = 40; // between one face and the next
-const MOVE_MS = 280;
+const OPEN_MS = 400; // spreading out is a little slower
+const MOVE_MS = 280; // folding back
+/** How long until the last face is back in the stack (the title fades in after that). */
+export const foldMs = (count: number) => Math.max(0, count - 1) * STEP_MS + MOVE_MS;
 const dur = (v: Animated.Value, to: number, ms: number, delay: number, easing = Easing.out(Easing.cubic)) =>
   Animated.timing(v, { toValue: to, duration: ms, delay, easing, useNativeDriver: false }).start();
 
@@ -65,8 +68,8 @@ function FaceCell({ f, i, count, open, size, cell, foldedLeft, openLeft, face }:
   const [n] = useState(() => new Animated.Value(0)); // the name
   useEffect(() => {
     if (open) {
-      dur(p, 1, MOVE_MS, (count - 1 - i) * STEP_MS); // spreads out to the left, the one next to the stack first
-      dur(n, 1, 260, MOVE_MS * 0.6 + (count - 1 - i) * STEP_MS, Easing.out(Easing.back(2)));
+      dur(p, 1, OPEN_MS, (count - 1 - i) * STEP_MS); // spreads out to the left, the one next to the stack first
+      dur(n, 1, 260, OPEN_MS * 0.6 + (count - 1 - i) * STEP_MS, Easing.out(Easing.back(2)));
     } else {
       dur(n, 0, 120, 0, Easing.in(Easing.quad));
       dur(p, 0, MOVE_MS, i * STEP_MS, Easing.inOut(Easing.cubic)); // folds back from the left, one after the other

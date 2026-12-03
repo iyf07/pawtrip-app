@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
-import { Pressable, ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Animated, Pressable, ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { NavBar } from '@/components/NavBar';
@@ -93,6 +93,8 @@ export function Screen({ children, top, bottom, scroll = true, bottomPad = 40, n
 }
 
 type HeaderProps = {
+  /** opacity of the title (the trip's opened face group fades it out and back in) */
+  titleFade?: Animated.Value;
   /** space under the row (the opened trip faces show their names there) */
   bottomPad?: number;
   title?: string;
@@ -109,7 +111,7 @@ type HeaderProps = {
 };
 
 /** 3-column header: left action, centred title, right action. */
-export function Header({ bottomPad = 4, title, titleSize, sideWidth = 64, onTitlePress, titleAccessibilityLabel, subtitle, subtitleNode, left, showLeftInShell = false, right }: HeaderProps) {
+export function Header({ titleFade, bottomPad = 4, title, titleSize, sideWidth = 64, onTitlePress, titleAccessibilityLabel, subtitle, subtitleNode, left, showLeftInShell = false, right }: HeaderProps) {
   const t = useTheme();
   const inShell = useInShell(); // no back links beside the rail
   const { wide } = useLayout();
@@ -125,7 +127,7 @@ export function Header({ bottomPad = 4, title, titleSize, sideWidth = 64, onTitl
         backgroundColor: t.bg,
       }}>
       <View style={{ minWidth: sideWidth, alignItems: 'flex-start' }}>{inShell && !showLeftInShell ? null : left}</View>
-      <View style={{ flex: 1, alignItems: 'center' }}>
+      <Animated.View pointerEvents={titleFade ? undefined : 'auto'} style={{ flex: 1, alignItems: 'center', opacity: titleFade ?? 1 }}>
         {title ? (
           onTitlePress ? <Pressable onPress={onTitlePress} accessibilityRole="button" accessibilityLabel={titleAccessibilityLabel ?? title} style={{ maxWidth: '100%' }}>
             <Text weight={800} size={titleSize ?? (wide ? 32 : 26)} numberOfLines={1}>{title}</Text>
@@ -137,7 +139,7 @@ export function Header({ bottomPad = 4, title, titleSize, sideWidth = 64, onTitl
               {subtitle}
             </Text>
           ) : null)}
-      </View>
+      </Animated.View>
       <View style={{ minWidth: sideWidth, alignItems: 'flex-end' }}>{right}</View>
     </View>
   );

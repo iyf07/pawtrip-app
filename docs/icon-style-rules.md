@@ -88,9 +88,9 @@ Exception to "paw colour = category": for weather the *main body fill* of the ic
 | `wx-rain` | soft blue (deep `#3D7590` drops) | blue cloud, slanted raindrops |
 | `wx-snow` | pale blue-white | pale cloud, snowflakes |
 | `wx-storm` | deep blue-lavender (deep `#7B5EA7`) | dark cloud, gold lightning bolt |
-| `wx-sunrise` | fresh morning: pale yellow-gold sun rising on a soft peach-cream sky | half sun on the horizon, rays, NO arrow |
-| `wx-sunset` | evening: deep orange-peach sun sinking, warm peach-to-lavender sky | half sun on the horizon, rays, NO arrow |
-Sunrise vs sunset must be told apart by colour alone: sunrise = light yellow-gold sun and a pale sky; sunset = deeper orange/peach sun and a darker, warmer lavender-peach sky (more saturated than sunrise, still palette tones). Midday sun (`wx-sun`) = bright gold-yellow. Temperature cues in the same set: cold = blue tint, hot = peach/orange tint. All nine redo (move `wx-*` from "keep" to "redo first").
+| `wx-sunrise` | peach + gold | half sun on horizon, arrow up |
+| `wx-sunset` | peach + lavender | half sun on horizon, arrow down |
+Temperature cues in the same set: cold = blue tint, hot = peach/orange tint. All nine redo (move `wx-*` from "keep" to "redo first").
 
 ### Rule 4c — object colours stay natural and plain (user, 2026-12-03)
 Do not make the app colourful. Every object uses its own plain, natural colour in a muted/desaturated tone: wood and leather = browns, shoes = brown/tan/sand, tables and benches = wood, shopping bag = kraft paper tan, plates/cups = cream/white, leaves = muted green only where the thing is really green (plants). No purple tables, green shoes, pink bags, rainbow balloons, neon. At most ONE accent colour per icon (the paw, or one small detail). This applies to travel-preference/trait icons (`scale-*`, `trait-*`, `int-*`, `diet-*`, `cat-*`, `dog-int-*`) and everything else; only weather (4b) is coloured by meaning.

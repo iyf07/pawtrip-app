@@ -1,6 +1,16 @@
 // Copy that did not exist in the prototype (real sign-in, errors, sharing). Keep prototype copy in zh.ts / en.ts.
 
 export const zhExtra = {
+  'plan.ai.title': 'AI 排程',
+  'plan.ai.placeholder': '想怎么玩？比如：慢节奏、多去海边和咖啡馆、预算中等，周六晚上想吃海鲜（可留空）',
+  'plan.ai.go': '生成行程',
+  'plan.ai.add': '加入计划（{n}）',
+  'plan.ai.again': '重新生成',
+  'plan.ai.added': '已加入 {n} 项安排',
+  'plan.ai.err.rate': '今天生成次数用完了，明天再试。',
+  'plan.ai.err.off': 'AI 排程暂时不可用。',
+  'plan.ai.err.busy': 'AI 现在比较忙，稍后再试。',
+  'plan.ai.err.generic': '生成失败，请重试。',
   'plan.clearAll': '全部转为想法',
   'plan.clear.title': '把所有计划转为想法',
   'plan.clear.body': '{n} 项安排会回到想法页，时间和住宿日期会清除；投票和评论保留。',
@@ -594,6 +604,16 @@ export const zhExtra = {
 } as const;
 
 export const enExtra: Record<keyof typeof zhExtra, string> = {
+  'plan.ai.title': 'AI plan',
+  'plan.ai.placeholder': 'What kind of trip? e.g. slow pace, beaches and cafés, mid budget, seafood on Saturday night (optional)',
+  'plan.ai.go': 'Generate',
+  'plan.ai.add': 'Add to plan ({n})',
+  'plan.ai.again': 'Regenerate',
+  'plan.ai.added': 'Added {n} entries',
+  'plan.ai.err.rate': 'Out of generations for today. Try again tomorrow.',
+  'plan.ai.err.off': 'AI plan is unavailable right now.',
+  'plan.ai.err.busy': 'The AI is busy. Try again in a moment.',
+  'plan.ai.err.generic': 'Could not generate. Try again.',
   'plan.clearAll': 'Move all to ideas',
   'plan.clear.title': 'Move the whole plan to ideas',
   'plan.clear.body': '{n} entries go back to Ideas and lose their times and stay dates. Votes and comments stay.',

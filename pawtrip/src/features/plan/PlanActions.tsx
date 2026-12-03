@@ -8,21 +8,25 @@ import { useToast } from '@/components/ui/Toast';
 import { useTripCtx } from '@/features/trip/TripContext';
 import { useT } from '@/i18n';
 
+import { PlanAISheet } from './PlanAISheet';
 import { isLive } from './model';
 
-/** Trip-wide actions on the plan tab, for the leader: put the whole plan back into ideas. */
+/** Trip-wide actions on the plan tab, for the leader: let AI draft the plan, or put the whole plan back into ideas. */
 export function PlanActions() {
   const { t } = useT();
   const toast = useToast();
   const { trip, isLeader, items } = useTripCtx();
   const clear = useClearPlan(trip.id);
   const [ask, setAsk] = useState(false);
+  const [ai, setAi] = useState(false);
   const planned = items.filter((i) => isLive(i) && i.confirmed).length;
-  if (!isLeader || planned === 0) return null;
+  if (!isLeader) return null;
 
   return (
     <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 8, paddingTop: 8 }}>
-      <Button label={t('plan.clearAll')} small variant="ghost" onPress={() => setAsk(true)} />
+      <Button label={`✨ ${t('plan.ai.title')}`} small onPress={() => setAi(true)} />
+      {planned > 0 ? <Button label={t('plan.clearAll')} small variant="ghost" onPress={() => setAsk(true)} /> : null}
+      <PlanAISheet visible={ai} onClose={() => setAi(false)} />
       <ConfirmSheet
         visible={ask}
         title={t('plan.clear.title')}

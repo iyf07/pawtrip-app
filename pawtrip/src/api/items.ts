@@ -2,7 +2,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
 import { useAuth } from '@/auth/AuthProvider';
-import { buildItems, type DogMode, type ItemRow, type Mood, type Rsvp } from '@/features/plan/model';
+import type { DraftItem } from '@/api/plan';
+import { buildItems, catEmoji, typeOfCat, type DogMode, type ItemRow, type Mood, type Rsvp } from '@/features/plan/model';
+import type { CatKey } from '@/constants/theme';
 import { supabase } from '@/lib/supabase';
 
 const SELECT = '*, item_dogs(dog_id, mode, mood), reactions(user_id, vote, rsvp), comments(id, user_id, text, created_at)';
@@ -47,7 +49,7 @@ type ItemPatch = Partial<Omit<NewItem, 'trip_id'>> & {
   travel_min?: number | null;
 };
 
-function useItemMutation<V>(tripId: string | undefined, fn: (v: V) => Promise<unknown>) {
+function useItemMutation<V, R = unknown>(tripId: string | undefined, fn: (v: V) => Promise<R>) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: fn,
@@ -73,6 +75,28 @@ export const useSetDeleted = (tripId: string | undefined) =>
   useItemMutation(tripId, async ({ id, deleted }: { id: string; deleted: boolean }) => {
     const { error } = await supabase.from('items').update({ deleted_at: deleted ? new Date().toISOString() : null }).eq('id', id);
     if (error) throw error;
+  });
+
+/** Put the accepted planner entries into the plan (leader only: they go in confirmed). Dogs default to going along. */
+export const useApplyDraft = (tripId: string | undefined) =>
+  useItemMutation(tripId, async ({ items, days }: { items: DraftItem[]; days: string[] }) => {
+    const rows = items.map((i) => ({
+      trip_id: tripId!,
+      type: typeOfCat(i.cat as CatKey),
+      cat: i.cat,
+      title: i.title,
+      emoji: catEmoji(i.cat),
+      addr: i.where,
+      notes: i.why,
+      date: days[i.day],
+      start_min: i.start_min,
+      end_min: i.end_min,
+      confirmed: true,
+      source: 'ai-plan',
+    }));
+    const { error } = await supabase.from('items').insert(rows);
+    if (error) throw error;
+    return rows.length;
   });
 
 /** Turn every plan entry (anything scheduled or confirmed, stays included) back into an unscheduled idea. Votes and comments stay.

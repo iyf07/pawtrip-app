@@ -44,7 +44,7 @@ One outline colour for the whole set (dark cocoa `#6B4F3A`). No other outline co
 
 ## 7. Faces and people (agreed)
 - Only dog-related icons may have a face: `dog-*`, `mood-*`, `scale-*`, `empty-*`, `trait-*`, `nav-dogs`.
-- Dog face is always the same mascot (cream and white corgi, same eyes, ears, collar; see `docs/mascot-brief.md`).
+- Every dog is the SAME mascot: a Jack Russell terrier (user decision 2026-12-03; replaces the old corgi): white body, tan/brown patches on the ears and around one eye, small folded (button) ears, short snout, athletic slim body, same eyes and collar everywhere. No other breed in any icon.
 - No faces on `cat-*`, `int-*`, `diet-*`, `wx-*`, `ui-*`, `tab-*`: objects only.
 - People: simple round head, gender-neutral, no hairstyle.
 
@@ -67,7 +67,7 @@ Unused-in-code weather icons (`wx-fog` etc. may be built dynamically): keep.
 **Rule 8b — meaning (added after the user's review):** a scale icon must show the *behaviour* at a glance, with one fixed subject per set. Never use symbols that read as death or illness (halo, wings, ghost, X eyes, tombstone). Current `scale-alone-5` (angel halo) is rejected for this reason.
 
 ### Set design: `scale-alone-1..5` (独处能力) — proposal, to be refined with the user
-Fixed subject at every level: the corgi sitting/lying in front of a closed front door, same size, same position, same door. The door carries the paw (a paw-shaped door hanger / door sign), so the paw is blended in.
+Fixed subject at every level: the Jack Russell sitting/lying in front of a closed front door, same size, same position, same door. The door carries the paw (a paw-shaped door hanger / door sign), so the paw is blended in.
 1. Howling at the door, paw marks scratched on the door, small alarm lines (can't be alone).
 2. Sitting close to the door, teary eyes, ears down (only brief moments).
 3. Lying beside the door, head up, watching it, a small clock on the wall (tentative, short stay).
@@ -97,7 +97,7 @@ Style: chunky rounded dark cocoa outline (#6B4F3A), the same weight on every ico
 Paw print: exactly ONE small paw print (at most a quarter of the icon), blended into the object ({how: e.g. as the logo on the cup / cut-out in the plate}); only if impossible, a small badge at the bottom-right. Paw colour: {soft blue | peach | mint | lavender | apricot | sand}, from the palette only.
 Palette only: cream #FFF0C4, soft blue #CDE7F0, mint #E2F3E9, peach #FDE5D8, lavender #EDE6F8, butter #FFF3B8, sand #ECE3D6, gold #FFC72C, ink #6B4F3A.
 Composition: square 1024x1024, pure flat white background, icon fills 80%, centred, equal margin, nothing cropped. Front eye-level view, at most a slight tilt. One main subject plus at most one small accessory.
-Faces: {no face and no people | the PawTrip corgi mascot (cream and white, same eyes, ears and collar as the references)}.
+Faces: {no face and no people | the PawTrip Jack Russell mascot (white with tan patches on the ears and one eye, button ears, same eyes and collar as the references)}.
 No text, numbers, letters, extra decoration, specks or grids.
 Subject: {what the icon shows}. {For a set: keep subject, size, angle and position identical to the other levels; change only {details}.}
 ```
@@ -113,3 +113,6 @@ Output: one icon per image; filename `{name}.png`; keep the 1024 master in `asse
 7. Face only on dog-related icons and it is the mascot; no faces on objects.
 8. Still readable at 24 px next to its neighbours (view it small on the contact sheet).
 9. No text, numbers or specks.
+
+## 11. Mascot change: corgi → Jack Russell (user, 2026-12-03)
+All dog faces/bodies in the set become the one Jack Russell mascot. Affected: `dog-*`, `mood-*`, `scale-*`, `empty-*`, `trait-*`, `nav-dogs`, `ui-dog-warning`, `nav-family`/`nav-circle`/`nav-home` (where a dog appears), `logo-paw` unaffected. Do the character sheet first (see `docs/mascot-brief.md`), paste its "character lock" at the top of every dog-icon prompt, and redo these groups after it is approved. Existing dog photos in the app are unaffected.

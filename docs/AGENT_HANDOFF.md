@@ -960,3 +960,6 @@ Added a coloured integrated-paw circle navigation icon, periwinkle friend list, 
 
 ### 2026-12-03 (Claude, local, later 2) — face group
 `TripFaces` (trip header, `expandable`) is now a **face group**: at most 2 faces + a "+N" circle (people first, then dogs). Tap: the faces spread to the left into one row of the same size (40 ms apart, the one beside the stack first), the trip title is hidden (the layout owns `facesOpen` and drops the title), then each name pops in under its face (40 ms apart). Tap again: names fade, faces fold back from the left to the right (40 ms apart), the title returns. Supersedes the name-panel version. Trip list cards keep the plain overlapping row (not expandable). tsc/eslint silent; animation not seen in a browser (signed-in page).
+
+### 2026-12-03 (Claude, local, later 3) — dog container transform
+Tapping the big dog photo on the circle page now runs the same container transform as the family tile: a butter (`softButter`) shape grows from the hero tile over the window, the dog page mounts behind it, and the shape shrinks onto the page's photo card (`DogForm` reports the Hero rect via `setContainerTransformTarget`) and fades. `TransformKey` has `'dog'`; `circle.tsx` `openDog` (250 ms fallback to a plain push). No reverse animation on the dog page's back button yet. tsc/eslint silent; not seen in a browser (signed-in).

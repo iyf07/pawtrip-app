@@ -40,6 +40,7 @@ export default function Circle() {
   const { wide } = useLayout();
   const familyRef = useRef<ComponentRef<typeof View>>(null);
   const friendsRef = useRef<ComponentRef<typeof View>>(null);
+  const dogsRef = useRef<ComponentRef<typeof View>>(null);
   const { col, row: phoneRow } = bentoUnits(width);
   // phone: everything stacked, full width. Wide: the dogs hero on the left, family and friends stacked on the right.
   const half = Math.max(0, (width - BENTO_GAP) / 2);
@@ -59,12 +60,27 @@ export default function Circle() {
     </PressScale>
   );
 
+  // a dog's page opens like the family page: the tile's colour grows over the screen, then settles onto the page's photo card
+  const openDog = (id: string) => {
+    const go = () => router.push({ pathname: '/dogs/[id]', params: { id } });
+    if (!dogsRef.current) return go();
+    let answered = false;
+    const fallback = setTimeout(() => { if (!answered) { answered = true; go(); } }, 250);
+    dogsRef.current.measureInWindow((x, y, w, h) => {
+      if (answered) return;
+      answered = true;
+      clearTimeout(fallback);
+      if (!w || !h) return go();
+      runContainerTransform({ x, y, width: w, height: h, color: th.softButter, radius: 24 }, go, 'dog');
+    });
+  };
   const heroTile = (
+    <View ref={dogsRef} collapsable={false} style={{ width: heroW, height: heroH }}>
             <Tile index={0} width={heroW} height={heroH}>
               {list.length === 0 ? (
                 <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: th.softButter }}><Icon name="nav-dogs" size={96} /></View>
               ) : (
-                <DogAccordion dogs={list} onOpenDog={(id) => router.push({ pathname: '/dogs/[id]', params: { id } })} />
+                <DogAccordion dogs={list} onOpenDog={openDog} />
               )}
               <View pointerEvents="box-none" style={{ position: 'absolute', top: 0, left: 0, right: 0, padding: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                 <View style={{ backgroundColor: 'rgba(255,255,255,0.7)', borderRadius: 12, paddingHorizontal: 10, paddingVertical: 4 }}>
@@ -73,6 +89,7 @@ export default function Circle() {
                 {plus(() => router.push('/dogs/new'), t('profile.addDog'))}
               </View>
             </Tile>
+    </View>
   );
   const openFamily = () => {
     if (!familyRef.current) return router.push('/family');

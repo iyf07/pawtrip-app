@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { useAuth } from '@/auth/AuthProvider';
@@ -26,6 +26,7 @@ import { dogScales } from '@/constants/options';
 import { BENTO_GAP, BentoAction, BentoCard, BentoColumns, Hero } from '@/features/circle/Bento';
 import { dogColor } from '@/features/circle/dogColor';
 import { dogWeightLabel } from '@/lib/dog-weight';
+import { isTransforming, setContainerTransformTarget } from '@/lib/container-transform';
 
 const LB_PER_KG = 2.20462;
 const round1 = (x: number) => Math.round(x * 10) / 10;
@@ -38,14 +39,26 @@ export function DogForm({ dog, onClose, children }: { dog: Dog; onClose: () => v
   const { t } = useT();
   const th = useTheme();
   const [editing, setEditing] = useState(false);
+  const heroRef = useRef<ComponentRef<typeof View>>(null);
+  // arriving through a container transform: tell it where the photo card sits so the shape settles onto it
+  useEffect(() => {
+    if (!isTransforming()) return;
+    let tries = 0;
+    const id = setInterval(() => {
+      tries += 1;
+      if (heroRef.current) heroRef.current.measureInWindow((x, y, w, h) => { if (w > 0) { setContainerTransformTarget({ x, y, width: w, height: h }); clearInterval(id); } });
+      if (tries > 8) clearInterval(id);
+    }, 60);
+    return () => clearInterval(id);
+  }, []);
   const scales = dogScales(dog);
   const weight = dogWeightLabel(dog);
 
   const body = (
     <View style={{ gap: BENTO_GAP, marginTop: 8 }}>
-      <Hero index={0} minHeight={260} color={dogColor(dog.id, th)} photoUrl={dog.photo_url} avatar={<DogAvatar url={null} size={92} />} title={dog.name} subtitle={weight ?? undefined}>
+      <View ref={heroRef} collapsable={false}><Hero index={0} minHeight={260} color={dogColor(dog.id, th)} photoUrl={dog.photo_url} avatar={<DogAvatar url={null} size={92} />} title={dog.name} subtitle={weight ?? undefined}>
         <DogTraits dog={scales} />
-      </Hero>
+      </Hero></View>
       <ExpandGroup><BentoColumns
         left={
           <BentoCard index={1} tone="aqua" title={t('dog.preferences', { name: dog.name })}>

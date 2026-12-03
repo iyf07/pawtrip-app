@@ -7,6 +7,7 @@ Before you stop, **update it** (section 6 state, section 5 decisions if any, sec
 - Backend (Supabase migrations and tests) lives in `/Users/ivan/workplace/pawtrip-backend`; app in `pawtrip/`.
 - Check `npx tsc --noEmit` and `npx eslint src` (both silent) and look at the change in the browser before committing.
 - No secrets in the repo.
+- **Commit granularity (user rule, 2026-12-03): one commit + one push per big change, or per batch of several small changes** — not one per tiny edit. Verify first, then commit and push once. Push before you stop, so nothing is lost if the session ends. (This sets *how often*; the standing auto commit/push/deploy instruction in `docs/AGENT_HANDOFF.md` §3 still applies.)
 - **UI principle (user rule, firm): the interface speaks through layout, not words** — read the section below before touching any screen.
 
 ## UI principle: layout speaks, words do not (界面只靠布局说话)

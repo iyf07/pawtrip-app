@@ -176,6 +176,7 @@ Interface (details in `docs/pm/11-ui-principles.md`)
 
 Process
 - Replies in Simplified Chinese; auto commit/push/deploy after verification (until "停止自动化"); "处理反馈" = run the feedback workflow; prompts for ChatGPT are always self-contained (no attachments), one icon per file; every icon problem found → update the prompt in `docs/icon-batches.md`.
+- 2026-12-03: Commit granularity (user rule): one commit + one push per big change or per batch of small changes, not one per tiny edit; push before stopping. Refines, does not supersede, the auto commit/push/deploy instruction in §3 (that one still decides whether to ask first; this one decides how often). Also in `CLAUDE.md` / `AGENTS.md`.
 
 ## 6. State of the project (update whenever it changes)
 
@@ -929,3 +930,5 @@ Added a coloured integrated-paw circle navigation icon, periwinkle friend list, 
 2026-12-03 Removed the click/tap dog effect (`PawTap`): deleted the component and its wrapper in `app/_layout.tsx` (kept a plain `flex: 1` View), dropped animation #12 from `docs/animations.md`. Merged `main` into the cloud branch (took main's NavBar/profile; my earlier settings-button move was obsolete because settings are now in the avatar menu). Google-login report (can't switch account after sign-out) is a hypothesis only: `signInWithGoogle` lacks `prompt: 'select_account'`; not fixed or verified, needs the user's reproduction. No claim held.
 
 2026-12-03 (later) The tap-dog effect is now a per-device setting (default off) instead of being deleted. Google sign-in now passes `prompt: 'select_account'` so the account chooser always shows (user on mobile Chrome saw no chooser and could not switch accounts after sign-out); not tested against real Google OAuth, user should verify. Supabase may also need the Google provider's redirect settings unchanged; no backend change. tsc: only the pre-existing mapbox css declaration error in this env; eslint silent.
+
+2026-12-03 (cloud session) Added the commit-granularity rule to `CLAUDE.md`, `AGENTS.md` and §5. No code changes. No claim held.

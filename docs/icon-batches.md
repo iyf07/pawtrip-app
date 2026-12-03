@@ -797,3 +797,7 @@ Dog scales: `scale-{energy,temp,withdogs,withpeople,alone,car,recall}-{1..5}`. E
 # 2026-12-03 — weather, first small batch
 
 `wx-sun`, `wx-partly`, `wx-cloud`, `wx-fog`, `wx-rain`: generated one at a time against existing weather references and accepted new icons. Exactly one integrated four-toed paw, approximately 20–25% of each icon; weather-coloured bodies and cocoa outline with white sticker border. Originals: `/Users/ivan/workplace/icons/2026-12-03-weather-medium/`; project 1024px masters and 512px UI assets cleaned with `scripts/clean-icons-white.py`. Reviewed at 24px and 48px alongside the other weather icons. `wx-snow`, `wx-storm`, `wx-sunrise`, `wx-sunset` remain to redo.
+
+# 2026-12-03 — weather, second small batch
+
+`wx-snow`, `wx-storm`, `wx-sunrise`, `wx-sunset` generated sequentially against the approved weather references. One medium integrated four-toed paw per icon, matched rounded cocoa outline, white sticker border and weather-specific fills. Originals stored beside the first batch; cleaned 1024px masters and 512px UI assets. All nine compared at 24px and 48px.

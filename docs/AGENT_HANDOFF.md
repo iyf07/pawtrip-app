@@ -194,6 +194,8 @@ All icons are to be redone/checked against `docs/icon-style-rules.md` (rules 1�
 
 ## 6. State of the project (update whenever it changes)
 
+- 2026-12-03: All nine `wx-*` icons were individually regenerated with medium integrated paw prints and compared together at 24px and 48px. First five deployed as Expo `m4d5y09lwq`, app commit `ce0131b`; snow, storm, sunrise and sunset prepared in the following batch. Other icon groups remain unfinished.
+
 - 2026-12-03: First new-style weather batch `wx-{sun,partly,cloud,fog,rain}` generated individually, originals saved to `/Users/ivan/workplace/icons/2026-12-03-weather-medium/`, cleaned into 1024px masters and 512px UI PNGs; 24px/48px contact sheet checked. Remaining weather icons and other required groups still need generation. User's 20–25% paw rule applies to subsequent work.
 
 - 2026-11-19: Circle icon and family/friends transitions deployed to Expo production `nhnrocm5s2`, app commit `3579173`. Typecheck and ESLint passed; mobile family and friend round trips and desktop friend navigation were checked.
@@ -1032,3 +1034,6 @@ Wrote `docs/icon-style-rules.md` with the user on a voice call: rules 1–8, Cha
 
 ### 2026-12-03 (Codex) — medium-paw weather batch 1
 User requested individual icon generation from current rules, then updated paw size to 20–25%. Generated and visually checked `wx-sun`, `wx-partly`, `wx-cloud`, `wx-fog`, `wx-rain`, one request at a time; originals are in `/Users/ivan/workplace/icons/2026-12-03-weather-medium/`, and cleaned master/UI PNGs are in `pawtrip/assets/icons`. Compared with the weather set at 24px and 48px, checked home on phone/desktop, and tsc/eslint passed. Four other weather illustrations and the remaining groups are not yet redrawn. No backend changes.
+
+### 2026-12-03 (Codex) — medium-paw weather batch 2
+Generated `wx-snow`, `wx-storm`, `wx-sunrise`, `wx-sunset` sequentially, saved original images under `/Users/ivan/workplace/icons/2026-12-03-weather-medium/`, processed with the project cleaner, and compared all nine at 24px/48px. First five deployed to Expo `m4d5y09lwq` (`ce0131b`); the production domain returned the expected bundle. Typecheck and ESLint passed. Other icon groups remain; mascot-based groups require the character reference described in the mascot brief. No backend changes.

@@ -80,10 +80,11 @@ function NavButton({ icon, label, on, onPress }: { icon: IconName; label: string
   const th = useTheme();
   const { p, scale } = useTabGrow(on, `nav:${icon}`);
   return (
-    <Animated.View style={{ width: p.interpolate({ inputRange: [0, 1], outputRange: [32, 60] }), height: 36, transform: [{ scale }] }}>
+    <Animated.View style={{ width: p.interpolate({ inputRange: [0, 1], outputRange: [46, 66] }), height: 48, transform: [{ scale }] }}>
       <PressScale onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={4} style={{ flex: 1 }}>
         <Animated.View style={{ flex: 1, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: p.interpolate({ inputRange: [0, 1], outputRange: ['rgba(255,199,44,0)', th.gold] }) }}>
-          <Icon name={icon} size={28} />
+          <Icon name={icon} size={24} />
+          <Text plain size={10} weight={800} numberOfLines={1} style={{ marginTop: 1, color: on ? th.onGold : th.muted }}>{label}</Text>
         </Animated.View>
       </PressScale>
     </Animated.View>

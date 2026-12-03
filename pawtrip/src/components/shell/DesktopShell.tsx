@@ -94,8 +94,9 @@ function Rail({ section }: { section: Section }) {
         accessibilityRole="button"
         accessibilityLabel={label}
         accessibilityState={{ selected: on }}
-        style={{ width: 52, height: 52, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? th.gold : 'transparent' }}>
-        <Icon name={icon} size={40} />
+        style={{ width: 62, height: 62, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? th.gold : 'transparent' }}>
+        <Icon name={icon} size={34} />
+        <Text plain size={10} weight={800} numberOfLines={1} style={{ marginTop: 1, color: on ? th.onGold : th.muted }}>{label}</Text>
       </Pressable>
     );
   };

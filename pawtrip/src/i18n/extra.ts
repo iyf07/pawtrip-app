@@ -1,6 +1,9 @@
 // Copy that did not exist in the prototype (real sign-in, errors, sharing). Keep prototype copy in zh.ts / en.ts.
 
 export const zhExtra = {
+  'settings.tapDog': '点击小狗',
+  'common.on': '开',
+  'common.off': '关',
   'plan.previousDates': '查看更早日期',
   'plan.nextDates': '查看更多日期',
   'trip.openInfo': '查看{name}的时间和地点',
@@ -586,6 +589,9 @@ export const zhExtra = {
 } as const;
 
 export const enExtra: Record<keyof typeof zhExtra, string> = {
+  'settings.tapDog': 'Tap dog',
+  'common.on': 'On',
+  'common.off': 'Off',
   'plan.previousDates': 'Show earlier dates',
   'plan.nextDates': 'Show later dates',
   'trip.openInfo': 'View dates and location for {name}',

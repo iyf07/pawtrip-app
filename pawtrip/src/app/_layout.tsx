@@ -12,7 +12,7 @@ import { Stack, TransitionPresets } from 'expo-router/js-stack';
 import Head from 'expo-router/head';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState } from 'react';
-import { Platform, View } from 'react-native';
+import { Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { useBuddies } from '@/api/buddies';
@@ -27,6 +27,7 @@ import { Colors } from '@/constants/theme';
 import { ContainerTransformHost } from '@/lib/container-transform';
 import { pushInterpolator, pushSpec } from '@/lib/push-transition';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { PawTap } from '@/components/PawTap';
 import { PrefsProvider } from '@/hooks/use-prefs';
 import { I18nProvider } from '@/i18n';
 
@@ -84,9 +85,9 @@ export default function RootLayout() {
           <AuthProvider>
             <PrefsProvider>
               <ToastProvider>
-                <View style={{ flex: 1 }}>
+                <PawTap>
                   <Gate fontsLoaded={fontsLoaded} />
-                </View>
+                </PawTap>
               </ToastProvider>
             </PrefsProvider>
           </AuthProvider>

@@ -198,6 +198,8 @@ All icons are to be redone/checked against `docs/icon-style-rules.md` (rules 1�
 
 ## 6. State of the project (update whenever it changes)
 
+- 2026-12-03: First food icon batch (`int-chinese`, `int-japanese`, `int-pizza`) deployed to Expo `dbsv3l5qwo`, app commit `6cea731`. Production domain served the exported bundle, also resolving the previously observed stale-domain symptom. The rest of the food and other non-mascot groups remain.
+
 - 2026-12-03: Restored the top-centre ray on sunrise/sunset, built from app commit `e6dfdb9` and deployed to Expo `edcrm2gvi8`. Its deployment URL serves the new bundle, but `pawtrip.expo.app` still returned another bundle after two promotions; investigate production routing/cache.
 
 - 2026-12-03: Arrow-free sunrise/sunset icons deployed to Expo `v9vppcxn0w`, app commit `2f2218e`; production served the exported bundle. Originals are in `/Users/ivan/workplace/icons/2026-12-03-sunrise-sunset/`.
@@ -360,7 +362,6 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 ### 8.2 Active work (claims) — add a row when you start, delete it when you finish
 | Since | Agent | What | Files / area | Status |
 |---|---|---|---|---|
-| 2026-12-03 | Codex | Redraw first three food interest icons | int-chinese, int-japanese, int-pizza assets | In progress |
 
 
 
@@ -1071,3 +1072,6 @@ Notifications are no longer tiles (circle, home): the avatar menu in `NavBar` no
 
 ### 2026-12-03 (Claude, local, later 25) — families become squads ("小队")
 Decision (user): a person can be in several families; shown as **小队 / Squad**, no tags for now. Backend migration `20261203100000_squads.sql` (pushed, additive): dropped the one-family unique index; new functions take the family id (`create_squad`, `rename_family(fid,name)`, `invite_to_family(fid,user)`, `remove_family_member(fid,user)`, `leave_family(fid)`, `disband_family(fid)`, `rotate_family_code(fid)`, `add_squad_to_trip(trip, fid, dogs)` — not used by the app yet), `peek_family`/`join_family`/`respond_family_invite` no longer refuse people already in another squad. Dogs: squad mates SEE each other's dogs and can bring them on trips, but only the owner edits; the pre-existing families keep mutual edit (`families.legacy_edit = true`, `is_family_editor`). The old no-argument functions still exist (they use `my_family_id()` = first squad) and can be dropped later. App: `useFamily(id?)` returns the shown squad plus `squads` and `mates`; `FamilyScreen` has squad chips + a plus (create / join code); circle tile shows `小队 · name +N`; new-trip wizard has one chip per squad; copy renamed 家庭→小队 / Family→Squad. `database.types.ts` regenerated with the newer CLI format. Not seen signed-in; the multi-squad flows are untested against real data.
+
+### 2026-12-03 (Codex) — food interest icons, batch 1
+Regenerated Chinese, Japanese and pizza individually with integrated medium paw details; originals are in `/Users/ivan/workplace/icons/2026-12-03-food-1/`. Cleaned into 512/1024 PNGs and compared the food set at 24px and 48px; profile inspected, but its current test account has no selected interests. tsc and ESLint passed. Expo `dbsv3l5qwo`, app commit `6cea731`, verified on the production domain. Remaining food icons and non-mascot groups still need work; claim released.

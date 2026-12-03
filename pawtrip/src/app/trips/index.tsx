@@ -12,9 +12,7 @@ import { Header, Screen } from '@/components/ui/Screen';
 import { ConfirmSheet, Sheet } from '@/components/ui/Sheet';
 import { SwipeRow } from '@/components/ui/SwipeRow';
 import { Text } from '@/components/ui/Text';
-import { BENTO_GAP, BENTO_RADIUS, AddButton, BentoAction, BentoCard, BentoColumns, Tile, type Tone } from '@/features/circle/Bento';
-import { MonthCalendar } from '@/features/calendar/MonthCalendar';
-import { useLayout } from '@/hooks/use-layout';
+import { BENTO_GAP, BENTO_RADIUS, BentoAction, Tile, type Tone } from '@/features/circle/Bento';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
 import { datesLabel } from '@/lib/dates';
@@ -22,11 +20,10 @@ import { cityState } from '@/lib/place';
 
 const tone = (status: string): Tone => (status === 'active' ? 'butter' : status === 'completed' ? 'sand' : 'lavender');
 
-/** The trips page, a bento box: every trip a card coloured by its state, the month calendar beside or below them. */
+/** The trips page, a bento box: every trip a card coloured by its state and the new / join actions. */
 export default function Trips() {
   const { t, locale } = useT();
   const th = useTheme();
-  const { wide } = useLayout();
   const { userId } = useAuth();
   const trips = useTrips();
   const del = useDeleteTrip();
@@ -61,7 +58,7 @@ export default function Trips() {
     );
   };
 
-  // a long list does not push the actions and the calendar off the page: the first five are cards, the rest sit behind one "more" card
+  // a long list does not push the actions off the page: the first five are cards, the rest sit behind one "more" card
   const SHOWN = 5;
   const first = list[0];
   const rest = list.slice(1, SHOWN);
@@ -99,15 +96,13 @@ export default function Trips() {
   );
 
   return (
-    <Screen nav size={wide ? 'wide' : 'narrow'} top={<Header title={t('trips.title')} />}>
+    <Screen nav size="narrow" top={<Header title={t('trips.title')} />}>
       {trips.isPending ? <PageSkeleton cards={3} /> : trips.isError ? (
         <View style={{ alignItems: 'center', gap: 12, marginTop: 24 }}><Icon name="empty-offline" size={110} /><Text weight={800} size={18}>{t('common.loadFailed')}</Text><Button label={t('common.retry')} onPress={() => trips.refetch()} /></View>
       ) : (
         <View style={{ marginTop: 8, gap: BENTO_GAP }}>
-          <BentoColumns
-            left={<>{grid}{actions}</>}
-            right={<BentoCard index={9} title={t('shell.calendar')} right={<AddButton label={t('trips.new')} onPress={() => router.push('/trips/new')} />}><MonthCalendar embedded /></BentoCard>}
-          />
+          {grid}
+          {actions}
         </View>
       )}
       <Sheet visible={all} tall onClose={() => setAll(false)}>

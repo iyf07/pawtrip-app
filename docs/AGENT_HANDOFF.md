@@ -178,6 +178,9 @@ Process
 - Replies in Simplified Chinese; auto commit/push/deploy after verification (until "停止自动化"); "处理反馈" = run the feedback workflow; prompts for ChatGPT are always self-contained (no attachments), one icon per file; every icon problem found → update the prompt in `docs/icon-batches.md`.
 - 2026-12-03: Commit granularity (user rule): one commit + one push per big change or per batch of small changes, not one per tiny edit; push before stopping. Refines, does not supersede, the auto commit/push/deploy instruction in §3 (that one still decides whether to ask first; this one decides how often). Also in `CLAUDE.md` / `AGENTS.md`.
 - 2026-12-03: Auto-deploy on push (user request): `.github/workflows/deploy.yml` lints, builds web and runs `eas deploy --prod` on every push to **main** (not on feature branches). Needs repo secrets `EXPO_TOKEN`, `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_KEY`, `EXPO_PUBLIC_MAPBOX_TOKEN` (set by the user in GitHub → Settings → Secrets; never in the repo). Until those exist the workflow fails at build/deploy. It does not touch Supabase migrations (backend repo is separate). Written from a cloud session without `eas`, so it has not been run.
+- 2026-12-03: **Calendar removed** (user request): the month calendar card on the trips page, `features/calendar/`, and the old `/calendar` redirect are gone; the trips page is now a single narrow column of trip cards plus the new/join actions. The date-range picker for new trips (`RangeCalendar`) stays.
+- 2026-12-03: **"Move all to ideas"** (leader only, plan tab): one bulk update on `items` (`useClearPlan`) sets `confirmed=false` and clears date/time/stay dates for every live scheduled or confirmed item, same effect as `move_trip` has on items; votes/comments stay. Client-side bulk update, no migration; RLS/trigger keeps non-leaders out.
+- 2026-12-03: **Standing instruction (user): every change is committed, pushed and deployed automatically.** Deploy = merge into `main` (the GitHub Action `deploy.yml` deploys on push to main). Cloud sessions work on `claude/remote-control-5unb8k`, open a PR and merge it. Frontend only; Supabase function/migration changes still need a backend deploy (see the backend repo).
 
 ## 6. State of the project (update whenever it changes)
 
@@ -935,3 +938,5 @@ Added a coloured integrated-paw circle navigation icon, periwinkle friend list, 
 2026-12-03 (cloud session) Added the commit-granularity rule to `CLAUDE.md`, `AGENTS.md` and §5. No code changes. No claim held.
 
 2026-12-03 (cloud session) Added `.github/workflows/deploy.yml` (deploy on push to main). Untested; waiting for the user to add the four repo secrets. Cloud sessions cannot deploy by hand (no `eas`, no Expo login). No claim held.
+
+2026-12-03 (cloud session) Calendar removed from the trips page; plan tab got a leader-only "move all to ideas" action (`features/plan/PlanActions.tsx`). tsc: only the mapbox css declaration error of this environment; eslint silent. Not looked at in a browser. Next: AI trip planner (Gemini edge function + sheet on the plan tab). No claim held.

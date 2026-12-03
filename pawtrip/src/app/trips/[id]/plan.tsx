@@ -25,6 +25,7 @@ import { useT } from '@/i18n';
 import { parseIso, weekdayShort } from '@/lib/dates';
 import { tempOut, useWeather } from '@/lib/weather';
 import { Reveal } from '@/components/ui/Reveal';
+import { PlanActions } from '@/features/plan/PlanActions';
 
 const PX = 96; // pixels per hour: the whole day, opened scrolled to the morning
 const GUTTER = 46;
@@ -64,6 +65,7 @@ export default function Plan() {
   const timeline = (
     <View style={{ flex: 1 }}>
       <View style={{ paddingHorizontal: 16 }}>
+        <PlanActions />
         {wide ? null : (
         <View style={{ marginHorizontal: -16 }}>
         <ScrollView ref={dayScroller} horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }}

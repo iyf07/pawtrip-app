@@ -169,7 +169,6 @@ function Gate({ fontsLoaded }: { fontsLoaded: boolean }) {
         <Stack.Protected guard={!!session && !needsOnboarding}>
           <Stack.Screen name="index" {...SINGULAR} />
           <Stack.Screen name="trips/index" {...SINGULAR} />
-          <Stack.Screen name="calendar" />
           <Stack.Screen name="circle" {...SINGULAR} />
           <Stack.Screen name="friends" />
           <Stack.Screen name="family" />

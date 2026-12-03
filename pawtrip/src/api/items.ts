@@ -75,6 +75,21 @@ export const useSetDeleted = (tripId: string | undefined) =>
     if (error) throw error;
   });
 
+/** Turn every plan entry (anything scheduled or confirmed, stays included) back into an unscheduled idea. Votes and comments stay.
+ *  Same effect on an item as `move_trip` has; the trip leader only (the database refuses anyone else). Resolves to how many changed. */
+export const useClearPlan = (tripId: string | undefined) =>
+  useItemMutation(tripId, async () => {
+    const { data, error } = await supabase
+      .from('items')
+      .update({ date: null, start_min: null, end_min: null, stay_from: null, stay_to: null, confirmed: false })
+      .eq('trip_id', tripId!)
+      .is('deleted_at', null)
+      .or('confirmed.eq.true,date.not.is.null,stay_from.not.is.null')
+      .select('id');
+    if (error) throw error;
+    return data.length;
+  });
+
 export const useSetRsvp = (tripId: string | undefined) => {
   const { userId } = useAuth();
   // `as` = vote for another member (leader-only testing aid; the database enforces who may)

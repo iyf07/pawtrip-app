@@ -1,6 +1,11 @@
 // Copy that did not exist in the prototype (real sign-in, errors, sharing). Keep prototype copy in zh.ts / en.ts.
 
 export const zhExtra = {
+  'plan.clearAll': '全部转为想法',
+  'plan.clear.title': '把所有计划转为想法',
+  'plan.clear.body': '{n} 项安排会回到想法页，时间和住宿日期会清除；投票和评论保留。',
+  'plan.clear.yes': '全部转为想法',
+  'plan.clear.done': '已转为想法',
   'settings.tapDog': '点击小狗',
   'common.on': '开',
   'common.off': '关',
@@ -589,6 +594,11 @@ export const zhExtra = {
 } as const;
 
 export const enExtra: Record<keyof typeof zhExtra, string> = {
+  'plan.clearAll': 'Move all to ideas',
+  'plan.clear.title': 'Move the whole plan to ideas',
+  'plan.clear.body': '{n} entries go back to Ideas and lose their times and stay dates. Votes and comments stay.',
+  'plan.clear.yes': 'Move all to ideas',
+  'plan.clear.done': 'Moved to ideas',
   'settings.tapDog': 'Tap dog',
   'common.on': 'On',
   'common.off': 'Off',

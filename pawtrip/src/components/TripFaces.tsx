@@ -18,7 +18,7 @@ const MAX = 4;
 
 /** Everyone on the trip as ONE row of overlapping avatars (people first, then dogs); extra faces collapse into "+N".
  *  `expandable`: tap the row and a panel with every face and its name opens over the title; tap again and it folds back. */
-export function TripFaces({ trip, size, max, expandable, open, onOpenChange, sideWidth = 68 }: { trip: Source; size?: number; max?: number; expandable?: boolean; open?: boolean; onOpenChange?: (open: boolean) => void; sideWidth?: number }) {
+export function TripFaces({ trip, size, max, expandable, open, onOpenChange, sideWidth = 68, headerWidth }: { trip: Source; size?: number; max?: number; expandable?: boolean; open?: boolean; onOpenChange?: (open: boolean) => void; sideWidth?: number; headerWidth?: number }) {
   const { t } = useT();
   const th = useTheme();
   const { wide } = useLayout();
@@ -51,7 +51,7 @@ export function TripFaces({ trip, size, max, expandable, open, onOpenChange, sid
   );
   if (!expandable) return row;
 
-  return <FaceGroup faces={faces} size={SIZE} open={!!open} onToggle={() => onOpenChange?.(!open)} room={Math.min(width - 32 - sideWidth - 8, 560)} face={face} />;
+  return <FaceGroup faces={faces} size={SIZE} open={!!open} onToggle={() => onOpenChange?.(!open)} room={headerWidth ? headerWidth - 2 * sideWidth - 16 : Math.min(width - 32 - sideWidth - 8, 560)} headerWidth={headerWidth} face={face} />;
 }
 
 const STEP_MS = 40; // between one face and the next
@@ -86,7 +86,7 @@ function FaceCell({ f, i, count, open, size, cell, foldedLeft, openLeft, face }:
 }
 
 /** At most two faces and a "+N" circle; opened, the faces spread to the left in one row (replacing the title), each with its name. */
-function FaceGroup({ faces, size, open, onToggle, room, face }: { faces: Face[]; size: number; open: boolean; onToggle: () => void; room: number; face: (f: Face, s: number) => React.ReactNode }) {
+function FaceGroup({ faces, size, open, onToggle, room, headerWidth, face }: { faces: Face[]; size: number; open: boolean; onToggle: () => void; room: number; headerWidth?: number; face: (f: Face, s: number) => React.ReactNode }) {
   const th = useTheme();
   const { t } = useT();
   const [q] = useState(() => new Animated.Value(1)); // the "+N" circle
@@ -113,7 +113,7 @@ function FaceGroup({ faces, size, open, onToggle, room, face }: { faces: Face[];
       {faces.map((f, i) => (
         <FaceCell key={f.key} f={f} i={i} count={count} open={open} size={size} cell={cell} face={face}
           foldedLeft={i < shown ? slotLeft(i) : -slotLeft(shown) - 1}
-          openLeft={groupW - count * cell + i * cell + (cell - size) / 2} />
+          openLeft={(headerWidth ? groupW + 16 - headerWidth / 2 - (count * cell) / 2 : groupW - count * cell) + i * cell + (cell - size) / 2} />
       ))}
       {more > 0 ? (
         <Animated.View pointerEvents="none" style={{ position: 'absolute', top: 0, left: slotLeft(shown), width: size, height: size, borderRadius: size / 2, backgroundColor: th.line, borderWidth: 1.5, borderColor: th.sticker, alignItems: 'center', justifyContent: 'center', zIndex: 9, opacity: q }}>

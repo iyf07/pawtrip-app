@@ -976,3 +976,6 @@ On a return (family / friends / dog back button) the full-window shape started s
 ### 2026-12-03 (Claude, local, later 7) — hero text + blur back (user decisions)
 - Circle dog hero: the blurred backdrop behind the contained photo is back (user prefers it); the thumbnail strip under it is `softButter` so it joins the yellow of the transform shape.
 - Dog page `Hero` with a photo: text is ALWAYS white on a frosted dark pill (`backdropFilter` blur): the name top-left, weight + trait tags bottom-left (`DogTraits` got an `ink` prop). Supersedes the adaptive-ink use there; `lib/photo-ink.ts` is still used by the circle hero text. Hero without a photo is unchanged.
+
+### 2026-12-03 (Claude, local, later 8) — opened faces: centred, names visible
+`Header` got `bottomPad` (default 4); the trip layout sets 26 while the face group is open so the names (absolutely positioned under the faces) have room instead of being hidden. The opened row is now centred in the header (`TripFaces` `headerWidth` from an `onLayout` wrapper; `room` = header width − 2 × side slot − 16, cells shrink to fit). Not seen in a browser (signed-in).

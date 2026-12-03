@@ -93,6 +93,8 @@ export function Screen({ children, top, bottom, scroll = true, bottomPad = 40, n
 }
 
 type HeaderProps = {
+  /** space under the row (the opened trip faces show their names there) */
+  bottomPad?: number;
   title?: string;
   titleSize?: number;
   sideWidth?: number;
@@ -107,7 +109,7 @@ type HeaderProps = {
 };
 
 /** 3-column header: left action, centred title, right action. */
-export function Header({ title, titleSize, sideWidth = 64, onTitlePress, titleAccessibilityLabel, subtitle, subtitleNode, left, showLeftInShell = false, right }: HeaderProps) {
+export function Header({ bottomPad = 4, title, titleSize, sideWidth = 64, onTitlePress, titleAccessibilityLabel, subtitle, subtitleNode, left, showLeftInShell = false, right }: HeaderProps) {
   const t = useTheme();
   const inShell = useInShell(); // no back links beside the rail
   const { wide } = useLayout();
@@ -119,7 +121,7 @@ export function Header({ title, titleSize, sideWidth = 64, onTitlePress, titleAc
         minHeight: 52,
         paddingHorizontal: 16,
         paddingTop: inShell ? 22 : 4, // breathing room above the title now that there is no top navbar
-        paddingBottom: 4,
+        paddingBottom: bottomPad,
         backgroundColor: t.bg,
       }}>
       <View style={{ minWidth: sideWidth, alignItems: 'flex-start' }}>{inShell && !showLeftInShell ? null : left}</View>

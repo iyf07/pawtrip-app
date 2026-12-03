@@ -177,6 +177,7 @@ Interface (details in `docs/pm/11-ui-principles.md`)
 Process
 - Replies in Simplified Chinese; auto commit/push/deploy after verification (until "停止自动化"); "处理反馈" = run the feedback workflow; prompts for ChatGPT are always self-contained (no attachments), one icon per file; every icon problem found → update the prompt in `docs/icon-batches.md`.
 - 2026-12-03: Commit granularity (user rule): one commit + one push per big change or per batch of small changes, not one per tiny edit; push before stopping. Refines, does not supersede, the auto commit/push/deploy instruction in §3 (that one still decides whether to ask first; this one decides how often). Also in `CLAUDE.md` / `AGENTS.md`.
+- 2026-12-03: Auto-deploy on push (user request): `.github/workflows/deploy.yml` lints, builds web and runs `eas deploy --prod` on every push to **main** (not on feature branches). Needs repo secrets `EXPO_TOKEN`, `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_KEY`, `EXPO_PUBLIC_MAPBOX_TOKEN` (set by the user in GitHub → Settings → Secrets; never in the repo). Until those exist the workflow fails at build/deploy. It does not touch Supabase migrations (backend repo is separate). Written from a cloud session without `eas`, so it has not been run.
 
 ## 6. State of the project (update whenever it changes)
 
@@ -932,3 +933,5 @@ Added a coloured integrated-paw circle navigation icon, periwinkle friend list, 
 2026-12-03 (later) The tap-dog effect is now a per-device setting (default off) instead of being deleted. Google sign-in now passes `prompt: 'select_account'` so the account chooser always shows (user on mobile Chrome saw no chooser and could not switch accounts after sign-out); not tested against real Google OAuth, user should verify. Supabase may also need the Google provider's redirect settings unchanged; no backend change. tsc: only the pre-existing mapbox css declaration error in this env; eslint silent.
 
 2026-12-03 (cloud session) Added the commit-granularity rule to `CLAUDE.md`, `AGENTS.md` and §5. No code changes. No claim held.
+
+2026-12-03 (cloud session) Added `.github/workflows/deploy.yml` (deploy on push to main). Untested; waiting for the user to add the four repo secrets. Cloud sessions cannot deploy by hand (no `eas`, no Expo login). No claim held.

@@ -313,6 +313,8 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 
 ## 7. Gotchas (add yours)
 
+- **`eas deploy --prod` can leave https://pawtrip.expo.app on the previous build** (seen twice on 2026-12-03: the new Deployment URL had the new `entry-<hash>.js`, the production domain did not, and it did not catch up within minutes). After every deploy compare: `curl -s "https://pawtrip.expo.app/?x=$RANDOM" | grep -o 'entry-[a-f0-9]*'` with the hash in `pawtrip/dist/client/_expo/static/js/web/entry-*.js`; if they differ, run `eas deploy --prod --non-interactive` again and recheck. The edge also caches the HTML (`s-maxage=3600`) and ignores the query string, so users may need a hard refresh.
+
 - **Icon pipeline**: user drops a ZIP in `/Users/ivan/workplace/icons/` (newest zip = newest batch). Unzip into its own temp dir, run
   `python3 -I pawtrip/scripts/clean-icons-white.py <src> pawtrip/assets/icons/masters 1024` and again with `pawtrip/assets/icons 512`, build a contact sheet and **look at it** (ChatGPT sometimes cuts an icon or mixes two images — kosher/halal in batch 8). Then register + wire in, replace the emoji, deploy.
 - The preview dev server stops often; restart with the preview tool. New browser tabs need `resize_window`. localhost login uses Mailpit (see section 3).

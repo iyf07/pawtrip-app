@@ -1064,3 +1064,6 @@ Restored the missing central ray in both icons without reintroducing arrows. Ori
 
 ### 2026-12-03 (Claude, local, later 23) — notifications into the avatar menu, family title + edit, friends plus in header
 Notifications are no longer tiles (circle, home): the avatar menu in `NavBar` now has a Notifications row (count badge) that opens the existing list sheet, and the avatar carries a small red dot when anything is waiting (`NotificationBell` `renderTrigger`). Desktop rail has the bell above settings. `NotificationTile.tsx` deleted; the friends tile (circle) and weather tile (home) are now full width. Family page: title is `家庭 · <name>`, the leader's round pencil/check button sits at the header's right (`FamilyScreen` owns `editMode`, `FamilyPanel editMode`), the edit box is gone, the big name in the card shows only in edit mode (rename). Friends page: plus moved to the header right, the card's blank title row is gone. Not seen signed-in.
+
+### 2026-12-03 (Claude, local, later 24) — roomier phone header
+`Header` (Screen.tsx) on phone is now half a bento row tall (`((width-44)/2*0.85)/2`, about 70 px; title centred, so it gets padding above and below). Desktop unchanged (52). Not seen signed-in.

@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { useFocusEffect } from 'expo-router';
-import { Animated, Pressable, ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Animated, Pressable, ScrollView, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { isTransforming } from '@/lib/container-transform';
@@ -117,12 +117,15 @@ export function Header({ titleFade, bottomPad = 4, title, titleSize, sideWidth =
   const t = useTheme();
   const inShell = useInShell(); // no back links beside the rail
   const { wide } = useLayout();
+  const { width } = useWindowDimensions();
+  // phone: the title row is half a bento row tall (same unit as the cards: row = 0.85 of a half-width column), so the title has room above and below
+  const half = wide ? 52 : Math.max(52, Math.round(((width - 32 - 12) / 2) * 0.85 / 2));
   return (
     <View
       style={{
         flexDirection: 'row',
         alignItems: 'center',
-        minHeight: 52,
+        minHeight: half,
         paddingHorizontal: 16,
         paddingTop: inShell ? 22 : 4, // breathing room above the title now that there is no top navbar
         paddingBottom: bottomPad,

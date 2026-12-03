@@ -92,12 +92,16 @@ Exception to "paw colour = category": for weather the *main body fill* of the ic
 | `wx-sunset` | peach + lavender | half sun on horizon, arrow down |
 Temperature cues in the same set: cold = blue tint, hot = peach/orange tint. All nine redo (move `wx-*` from "keep" to "redo first").
 
+### Rule 4c — object colours stay natural and plain (user, 2026-12-03)
+Do not make the app colourful. Every object uses its own plain, natural colour in a muted/desaturated tone: wood and leather = browns, shoes = brown/tan/sand, tables and benches = wood, shopping bag = kraft paper tan, plates/cups = cream/white, leaves = muted green only where the thing is really green (plants). No purple tables, green shoes, pink bags, rainbow balloons, neon. At most ONE accent colour per icon (the paw, or one small detail). This applies to travel-preference/trait icons (`scale-*`, `trait-*`, `int-*`, `diet-*`, `cat-*`, `dog-int-*`) and everything else; only weather (4b) is coloured by meaning.
+Known offenders to redo: `scale-noise-1` (purple trees), `scale-noise-3` (purple table), `scale-noise-4` (balloons), `scale-noise-5` (purple megaphone), `scale-walk-*` green shoes, `cat-shopping` (pink bag), `cat-sights` (purple camera), `int-viewpoints` (purple binoculars), `scale-withpeople-*` pink boots, plus any other icon where a non-plant object is green/purple/pink.
+
 ## 9. ChatGPT prompt template (copy, fill the {…} parts)
 ```
 Create ONE standalone PawTrip UI icon, part of one consistent set. Attach 3 existing approved icons of the same group as the style reference and match them exactly.
 Style: chunky rounded dark cocoa outline (#6B4F3A), the same weight on every icon (about 3% of the width), round corners and round line ends. Flat fills only, soft muted warm colours, no gradients, no shadows, no glow, at most one small white highlight at the top-left. A clean white die-cut sticker border around the whole silhouette, the same thickness as the references.
 Paw print: exactly ONE small paw print (at most a quarter of the icon), blended into the object ({how: e.g. as the logo on the cup / cut-out in the plate}); only if impossible, a small badge at the bottom-right. Paw colour: {soft blue | peach | mint | lavender | apricot | sand}, from the palette only.
-Palette only: cream #FFF0C4, soft blue #CDE7F0, mint #E2F3E9, peach #FDE5D8, lavender #EDE6F8, butter #FFF3B8, sand #ECE3D6, gold #FFC72C, ink #6B4F3A.
+Palette only (objects keep their plain natural colour, rule 4c; at most one accent): cream #FFF0C4, soft blue #CDE7F0, mint #E2F3E9, peach #FDE5D8, lavender #EDE6F8, butter #FFF3B8, sand #ECE3D6, gold #FFC72C, ink #6B4F3A.
 Composition: square 1024x1024, pure flat white background, icon fills 80%, centred, equal margin, nothing cropped. Front eye-level view, at most a slight tilt. One main subject plus at most one small accessory.
 Faces: {no face and no people | the PawTrip Jack Russell mascot (long snout, long drop ears, white body, both sides of the head brown with a white blaze down the middle; plus the smaller Chihuahua only if several dogs: short snout, black bat ears, black patch round one eye)}.
 No text, numbers, letters, extra decoration, specks or grids.
@@ -115,6 +119,7 @@ Output: one icon per image; filename `{name}.png`; keep the 1024 master in `asse
 7. Face only on dog-related icons and it is the mascot; no faces on objects.
 8. Still readable at 24 px next to its neighbours (view it small on the contact sheet).
 9. No text, numbers or specks.
+10. Colours are plain and natural for the object (rule 4c): no purple/pink/green objects that are not really that colour; at most one accent.
 
 ## 11. Mascot change: corgi → Jack Russell (+ Chihuahua), user 2026-12-03
 All dog faces/bodies in the set become the Jack Russell described in rule 7 (and the Chihuahua when several dogs appear). Affected: `dog-*`, `mood-*`, `scale-*`, `empty-*`, `trait-*`, `nav-dogs`, `ui-dog-warning`, and `nav-family`/`nav-circle`/`nav-home` where a dog appears; `logo-paw` unaffected. Do the character sheet first (both dogs, side by side for size, front/side/3-4, 6 expressions; see `docs/mascot-brief.md`), paste its "character lock" at the top of every dog-icon prompt, then redo these groups. Existing dog photos in the app are unaffected.

@@ -794,3 +794,6 @@ Dog scales: `scale-{energy,temp,withdogs,withpeople,alone,car,recall}-{1..5}`. E
 # 2026-11-19 — circle navigation
 
 `nav-circle`: coloured connected-people circle with a central paw, generated against `nav-home` and `nav-trips`, with transparent 1024px master and 512px UI asset. Used in desktop and mobile navigation.
+# 2026-12-03 — weather, first small batch
+
+`wx-sun`, `wx-partly`, `wx-cloud`, `wx-fog`, `wx-rain`: generated one at a time against existing weather references and accepted new icons. Exactly one integrated four-toed paw, approximately 20–25% of each icon; weather-coloured bodies and cocoa outline with white sticker border. Originals: `/Users/ivan/workplace/icons/2026-12-03-weather-medium/`; project 1024px masters and 512px UI assets cleaned with `scripts/clean-icons-white.py`. Reviewed at 24px and 48px alongside the other weather icons. `wx-snow`, `wx-storm`, `wx-sunrise`, `wx-sunset` remain to redo.

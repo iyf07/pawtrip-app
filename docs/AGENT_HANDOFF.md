@@ -963,3 +963,6 @@ Added a coloured integrated-paw circle navigation icon, periwinkle friend list, 
 
 ### 2026-12-03 (Claude, local, later 3) — dog container transform
 Tapping the big dog photo on the circle page now runs the same container transform as the family tile: a butter (`softButter`) shape grows from the hero tile over the window, the dog page mounts behind it, and the shape shrinks onto the page's photo card (`DogForm` reports the Hero rect via `setContainerTransformTarget`) and fades. `TransformKey` has `'dog'`; `circle.tsx` `openDog` (250 ms fallback to a plain push). No reverse animation on the dog page's back button yet. tsc/eslint silent; not seen in a browser (signed-in).
+
+### 2026-12-03 (Claude, local, later 4) — dog page return transform
+The dog page's back button (and the DogForm `onClose`) uses `runContainerReturn('dog', …)`: the page's photo card grows, the previous page appears, and the shape shrinks onto the circle's dog tile. Only when the page was reached through the circle transform: `DogForm` calls `clearContainerOrigin('dog')` when it mounts without one, so opening a dog from the dogs list just goes back normally. tsc/eslint silent; not seen in a browser (signed-in).

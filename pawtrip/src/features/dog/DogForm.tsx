@@ -26,7 +26,7 @@ import { dogScales } from '@/constants/options';
 import { BENTO_GAP, BentoAction, BentoCard, BentoColumns, Hero } from '@/features/circle/Bento';
 import { dogColor } from '@/features/circle/dogColor';
 import { dogWeightLabel } from '@/lib/dog-weight';
-import { isTransforming, setContainerTransformTarget } from '@/lib/container-transform';
+import { clearContainerOrigin, isTransforming, setContainerTransformTarget } from '@/lib/container-transform';
 
 const LB_PER_KG = 2.20462;
 const round1 = (x: number) => Math.round(x * 10) / 10;
@@ -42,7 +42,7 @@ export function DogForm({ dog, onClose, children }: { dog: Dog; onClose: () => v
   const heroRef = useRef<ComponentRef<typeof View>>(null);
   // arriving through a container transform: tell it where the photo card sits so the shape settles onto it
   useEffect(() => {
-    if (!isTransforming()) return;
+    if (!isTransforming()) { clearContainerOrigin('dog'); return; } // reached another way: going back must not shrink onto the circle
     let tries = 0;
     const id = setInterval(() => {
       tries += 1;

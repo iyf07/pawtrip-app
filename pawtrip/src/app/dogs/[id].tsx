@@ -7,7 +7,10 @@ import { PageSkeleton } from '@/components/ui/Skeleton';
 import { BackButton, Header, Screen } from '@/components/ui/Screen';
 import { useT } from '@/i18n';
 import { useLayout } from '@/hooks/use-layout';
-import { goBack } from '@/lib/nav';
+import { runContainerReturn } from '@/lib/container-transform';
+import { goBack as plainBack } from '@/lib/nav';
+
+const goBack = () => runContainerReturn('dog', plainBack); // from the circle the photo card shrinks back onto the tile
 
 export default function DogEditorRoute() {
   const { t } = useT();

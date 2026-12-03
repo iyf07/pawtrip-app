@@ -48,6 +48,12 @@ export function runContainerTransform(rect: Rect, go: () => void, key?: Transfor
   listener(rect, once);
 }
 
+/** Forget where a card expanded from (the page was reached some other way, so shrinking back onto it would be wrong). */
+export function clearContainerOrigin(key: TransformKey) {
+  delete origins[key];
+  delete destinations[key];
+}
+
 /** Reverse the same expansion using the last measured destination and source cards. */
 export function runContainerReturn(key: TransformKey, go: () => void) {
   const origin = origins[key];

@@ -29,9 +29,9 @@ export function PlanBoxes({ width }: { width: number }) {
 
   const boxes: { key: string; icon: IconName; label: string; tone: Tone; onPress: () => void }[] = [
     { key: 'add', icon: 'tab-plan', label: t('add.title'), tone: 'peach', onPress: () => addItem({ origin: 'plan', day, start: 600, end: 660 }) },
-    { key: 'map', icon: 'pin-stop', label: t('tab.map'), tone: 'card', onPress: () => go('map') },
-    { key: 'ideas', icon: 'tab-ideas', label: t('tab.ideas'), tone: 'card', onPress: () => go('ideas') },
-    { key: 'group', icon: 'tab-members', label: t('tab.group'), tone: 'card', onPress: () => go('group') },
+    { key: 'map', icon: 'pin-stop', label: t('tab.map'), tone: 'mint', onPress: () => go('map') },
+    { key: 'ideas', icon: 'tab-ideas', label: t('tab.ideas'), tone: 'lime', onPress: () => go('ideas') },
+    { key: 'group', icon: 'tab-members', label: t('tab.group'), tone: 'apricot', onPress: () => go('group') },
     ...(isLeader ? [{ key: 'ai', icon: 'tab-plan' as IconName, label: t('plan.ai.title'), tone: 'peach' as Tone, onPress: () => setAi(true) }] : []),
     ...(isLeader && planned > 0 ? [{ key: 'clear', icon: 'tab-ideas' as IconName, label: t('plan.clearAll'), tone: 'peach' as Tone, onPress: () => setAsk(true) }] : []),
   ];

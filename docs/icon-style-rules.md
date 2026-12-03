@@ -55,12 +55,13 @@ Usage check done against `src` (scale-* are built dynamically as `scale-<stem>-<
 `dog-alone`, `dog-sitter`, `dog-tbd`, `empty-trips`, `mood-meh`, `trait-recall`, `trait-runner`, `ui-archive`.
 
 **Redo first (biggest style mismatch):**
+- `wx-*` (9): weather must be readable at a glance, see rule 4b.
 - `scale-*` (65): dog-face size/drawing, paw placement and level cues vary most. Redo per set so each set shares one subject.
 - `ui-*` (16 in use): lighter/simpler than the rest, outline weight differs.
 - `int-*` food types (american, chinese, dessert, indian, italian, japanese, korean, mediterranean, mexican, pizza, thai, vietnamese): paw position/colour inconsistent; paw should be blended into the dish and use the peach tint.
 
 **Keep, then fix only the individual icons that break rules 2–5 (check one by one with the QA list):**
-`cat-*` (9), `wx-*` (9), `nav-*` (9), `diet-*` (7), `pin-*` (3), `tab-*` (3), `logo-paw`, `int-*` non-food (14), `dog-int-*`, `dog-with`, `empty-*` (6 in use), `mood-ok`, `mood-yay`.
+`cat-*` (9), `nav-*` (9), `diet-*` (7), `pin-*` (3), `tab-*` (3), `logo-paw`, `int-*` non-food (14), `dog-int-*`, `dog-with`, `empty-*` (6 in use), `mood-ok`, `mood-yay`.
 Unused-in-code weather icons (`wx-fog` etc. may be built dynamically): keep.
 
 **Rule 8b — meaning (added after the user's review):** a scale icon must show the *behaviour* at a glance, with one fixed subject per set. Never use symbols that read as death or illness (halo, wings, ghost, X eyes, tombstone). Current `scale-alone-5` (angel halo) is rejected for this reason.
@@ -73,6 +74,21 @@ Fixed subject at every level: the corgi sitting/lying in front of a closed front
 4. Curled up asleep on a cushion next to the door, calm (settles alone).
 5. Relaxed on the cushion, eyes closed, smiling, door hanger "do not disturb" in paw shape (quiet and well behaved). No halo.
 (Other scale sets will be reviewed the same way: one fixed subject, clear behaviour, no death symbols.)
+
+### Rule 4b — weather icons (`wx-*`): the whole icon is coloured by the weather (user, 2026-12-03)
+Exception to "paw colour = category": for weather the *main body fill* of the icon carries the weather colour so it is readable at a glance; the paw stays small, in a slightly deeper tone of the same colour. Each weather also gets its own clear silhouette cue (not just a recoloured cloud). Palette only:
+| Icon | Body colour | Silhouette cue |
+|---|---|---|
+| `wx-sun` | butter + gold | round sun with rays, no cloud |
+| `wx-partly` | butter sun + cream cloud | sun half hidden behind a cloud |
+| `wx-cloud` | sand / cool cream-grey | plain cloud, nothing else |
+| `wx-fog` | pale sand-blue | cloud with 3 horizontal haze lines |
+| `wx-rain` | soft blue (deep `#3D7590` drops) | blue cloud, slanted raindrops |
+| `wx-snow` | pale blue-white | pale cloud, snowflakes |
+| `wx-storm` | deep blue-lavender (deep `#7B5EA7`) | dark cloud, gold lightning bolt |
+| `wx-sunrise` | peach + gold | half sun on horizon, arrow up |
+| `wx-sunset` | peach + lavender | half sun on horizon, arrow down |
+Temperature cues in the same set: cold = blue tint, hot = peach/orange tint. All nine redo (move `wx-*` from "keep" to "redo first").
 
 ## 9. ChatGPT prompt template (copy, fill the {…} parts)
 ```

@@ -23,7 +23,8 @@ import { useTheme } from '@/hooks/use-theme';
 import { useT, type Key } from '@/i18n';
 import { deletePhotoByUrl } from '@/lib/photos';
 import { dogScales } from '@/constants/options';
-import { BENTO_GAP, BentoAction, BentoCard, BentoColumns, Hero } from '@/features/circle/Bento';
+import { PressScale } from '@/components/ui/PressScale';
+import { BENTO_GAP, BentoCard, BentoColumns, Hero } from '@/features/circle/Bento';
 import { dogColor } from '@/features/circle/dogColor';
 import { dogWeightLabel } from '@/lib/dog-weight';
 import { clearContainerOrigin, isTransforming, setContainerTransformTarget } from '@/lib/container-transform';
@@ -56,7 +57,8 @@ export function DogForm({ dog, onClose, children }: { dog: Dog; onClose: () => v
 
   const body = (
     <View style={{ gap: BENTO_GAP, marginTop: 8 }}>
-      <View ref={heroRef} collapsable={false}><Hero index={0} minHeight={260} color={dogColor(dog.id, th)} photoUrl={dog.photo_url} avatar={<DogAvatar url={null} size={92} />} title={dog.name} subtitle={weight ?? undefined}>
+      <View ref={heroRef} collapsable={false}><Hero index={0} minHeight={260} color={dogColor(dog.id, th)} photoUrl={dog.photo_url} avatar={<DogAvatar url={null} size={92} />} title={dog.name} subtitle={weight ?? undefined}
+        right={<PressScale onPress={() => setEditing(true)} accessibilityRole="button" accessibilityLabel={t('dog.edit')} hitSlop={6} style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.7)', alignItems: 'center', justifyContent: 'center' }}><Icon name="ui-pencil" size={22} /></PressScale>}>
         <DogTraits dog={scales} ink={dog.photo_url ? '#FFFFFF' : undefined} />
       </Hero></View>
       <ExpandGroup><BentoColumns
@@ -71,9 +73,6 @@ export function DogForm({ dog, onClose, children }: { dog: Dog; onClose: () => v
           </BentoCard>
         }
       /></ExpandGroup>
-      <View style={{ flexDirection: 'row', gap: BENTO_GAP }}>
-        <BentoAction index={3} icon={<Icon name="ui-pencil" size={56} />} label={t('dog.edit')} onPress={() => setEditing(true)} />
-      </View>
       <Sheet visible={editing} tall onClose={() => setEditing(false)}>
         <EditForm dog={dog} onClose={() => setEditing(false)} onRemoved={onClose} />
       </Sheet>

@@ -352,6 +352,7 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 ### 8.2 Active work (claims) — add a row when you start, delete it when you finish
 | Since | Agent | What | Files / area | Status |
 |---|---|---|---|---|
+| 2026-12-03 | Codex | Remove sunrise/sunset arrows and distinguish their colours | weather icon assets, icon rules | In progress |
 
 
 
@@ -1041,3 +1042,6 @@ Generated `wx-snow`, `wx-storm`, `wx-sunrise`, `wx-sunset` sequentially, saved o
 
 ### 2026-12-03 (Codex) — weather batch deployed
 All nine weather icons completed one by one under the revised medium-paw rule and deployed to Expo `fq1soisl7q`, app commit `1d8afaf`; production domain served the exported bundle. Each original is in `/Users/ivan/workplace/icons/2026-12-03-weather-medium/`. Both checks passed, and 24px/48px contact sheet plus desktop/mobile home were inspected. User requested restrained generation volume, so further groups are pending. No backend changes; claim released.
+
+### 2026-12-03 (Claude, local, later 21) — plan boxes 1×1, dog edit button
+`PlanBoxes` now uses `bentoUnits` (same 1×1 as circle/home). Dog page: the "编辑狗狗" box is gone; a round pencil button (`ui-pencil`) sits at the top right of the hero photo (`Hero right`) and opens the same edit sheet. Not seen signed-in. (A sunrise/sunset icon-rule edit was made and then reverted: the user said that line was not meant for me.)

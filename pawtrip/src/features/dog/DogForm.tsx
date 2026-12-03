@@ -57,7 +57,7 @@ export function DogForm({ dog, onClose, children }: { dog: Dog; onClose: () => v
   const body = (
     <View style={{ gap: BENTO_GAP, marginTop: 8 }}>
       <View ref={heroRef} collapsable={false}><Hero index={0} minHeight={260} color={dogColor(dog.id, th)} photoUrl={dog.photo_url} avatar={<DogAvatar url={null} size={92} />} title={dog.name} subtitle={weight ?? undefined}>
-        <DogTraits dog={scales} />
+        <DogTraits dog={scales} ink={dog.photo_url ? '#FFFFFF' : undefined} />
       </Hero></View>
       <ExpandGroup><BentoColumns
         left={

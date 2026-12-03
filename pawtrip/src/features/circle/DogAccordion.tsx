@@ -18,10 +18,14 @@ const THUMB_WIDE = 74;
 const THUMB_GAP = 8;
 const THUMB_MS = 420;
 
-/** The whole photo, never cropped, on the tile's own colour. (A blurred copy behind it looked nicer but is a CSS filter the
- *  browser has to rebuild whenever the page comes back into view, which flashed this tile.) */
+/** The whole photo, never cropped: it sits over a blurred copy of itself that fills the rest of the tile. */
 function FullPhoto({ uri, w, h, onLoad }: { uri: string; w: number; h: number; onLoad?: () => void }) {
-  return <Image source={{ uri }} onLoad={onLoad} style={{ width: w, height: h }} contentFit="contain" cachePolicy="memory-disk" />;
+  return (
+    <View style={{ width: w, height: h }}>
+      <Image source={{ uri }} blurRadius={24} style={{ position: 'absolute', top: 0, left: 0, width: w, height: h, opacity: 0.9 }} contentFit="cover" cachePolicy="memory-disk" />
+      <Image source={{ uri }} onLoad={onLoad} style={{ width: w, height: h }} contentFit="contain" cachePolicy="memory-disk" />
+    </View>
+  );
 }
 
 /** A dog photo that appears as a rounded window opening from the centre outward once the image has loaded. */
@@ -156,7 +160,7 @@ export function DogAccordion({ dogs, onOpenDog }: { dogs: Dog[]; onOpenDog: (id:
         </Animated.View>
       </Pressable>
       {dogs.length > 1 ? (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: THUMB_GAP, padding: 10, alignItems: 'center' }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, backgroundColor: th.softButter }} contentContainerStyle={{ gap: THUMB_GAP, padding: 10, alignItems: 'center' }}>
           {dogs.map((d, i) => <Thumb key={d.id} dog={d} on={d.id === dog.id} onPress={() => go(i)} />)}
         </ScrollView>
       ) : null}

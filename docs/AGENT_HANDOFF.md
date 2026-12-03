@@ -972,3 +972,7 @@ User: coming back from the friends page to the circle (shrink animation), the do
 
 ### 2026-12-03 (Claude, local, later 6) — return transform timing (user's diagnosis)
 On a return (family / friends / dog back button) the full-window shape started shrinking 120 ms after `go()`, but the stack keeps the page being left on screen until its own transition ends (`PUSH_MS` = 350 ms), so the shrink revealed the OLD page and then the circle flashed in. `runContainerReturn` now passes `settleDelay = PUSH_MS + 80` ms to `runContainerTransform` (new 4th arg `delay`, default 120 for forward navigation), so the shape shrinks only when the page behind really is the circle. (This probably was the dog-tile "flash" too; the earlier blur removal stays.) Not seen in a browser.
+
+### 2026-12-03 (Claude, local, later 7) — hero text + blur back (user decisions)
+- Circle dog hero: the blurred backdrop behind the contained photo is back (user prefers it); the thumbnail strip under it is `softButter` so it joins the yellow of the transform shape.
+- Dog page `Hero` with a photo: text is ALWAYS white on a frosted dark pill (`backdropFilter` blur): the name top-left, weight + trait tags bottom-left (`DogTraits` got an `ink` prop). Supersedes the adaptive-ink use there; `lib/photo-ink.ts` is still used by the circle hero text. Hero without a photo is unchanged.

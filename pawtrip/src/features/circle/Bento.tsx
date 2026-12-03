@@ -1,5 +1,4 @@
 import { Image } from 'expo-image';
-import { usePhotoInk } from '@/lib/photo-ink';
 import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 
@@ -91,18 +90,34 @@ export function BentoCard({ index = 0, title, right, tone = 'card', children, st
  */
 export function Hero({ index = 0, color, photoUrl, avatar, title, subtitle, right, children, minHeight = 220 }: { index?: number; color: string; photoUrl?: string | null; avatar?: ReactNode; title: string; subtitle?: string; right?: ReactNode; children?: ReactNode; minHeight?: number }) {
   const th = useTheme();
-  const pi = usePhotoInk(photoUrl);
-  const ink = photoUrl ? pi.color : th.onTint;
-  const shadow = photoUrl ? pi.shadow : null;
+  // on a photo the text is always white on a frosted dark pill (readable on any picture): the name top left, weight and tags bottom left
+  const frost = { backgroundColor: 'rgba(30,22,16,0.32)', backdropFilter: 'blur(14px)', borderRadius: 14, paddingHorizontal: 12, paddingVertical: 6, alignSelf: 'flex-start' } as object;
+  const shadow = { textShadowColor: 'rgba(0,0,0,0.35)', textShadowRadius: 4 };
   return (
     <Reveal index={index} style={{ width: '100%' }}>
       <View style={{ borderRadius: BENTO_RADIUS, backgroundColor: color, minHeight, overflow: 'hidden', justifyContent: 'flex-end', padding: 18, boxShadow: `0 10px 24px -14px ${th.shadow}` }}>
         {photoUrl ? <Image source={{ uri: photoUrl }} transition={600} cachePolicy="memory-disk" contentFit="cover" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} /> : null}
         {right ? <View style={{ position: 'absolute', top: 14, right: 14, zIndex: 2 }}>{right}</View> : null}
         {!photoUrl && avatar ? <View style={{ position: 'absolute', top: 18, left: 18 }}>{avatar}</View> : null}
-        <Text weight={800} size={32} numberOfLines={1} style={{ color: ink, ...shadow }}>{title}</Text>
-        {subtitle ? <Text weight={800} size={12} numberOfLines={1} style={{ color: ink, opacity: 0.85, letterSpacing: 1.4, textTransform: 'uppercase', marginTop: 2, ...shadow }}>{subtitle}</Text> : null}
-        {children}
+        {photoUrl ? (
+          <>
+            <View style={[{ position: 'absolute', top: 14, left: 14, maxWidth: '70%' }, frost]}>
+              <Text weight={800} size={28} numberOfLines={1} style={{ color: '#FFFFFF', ...shadow }}>{title}</Text>
+            </View>
+            {subtitle || children ? (
+              <View style={[{ gap: 2, maxWidth: '100%' }, frost]}>
+                {subtitle ? <Text weight={800} size={12} numberOfLines={1} style={{ color: '#FFFFFF', letterSpacing: 1.4, textTransform: 'uppercase', ...shadow }}>{subtitle}</Text> : null}
+                {children}
+              </View>
+            ) : null}
+          </>
+        ) : (
+          <>
+            <Text weight={800} size={32} numberOfLines={1} style={{ color: th.onTint }}>{title}</Text>
+            {subtitle ? <Text weight={800} size={12} numberOfLines={1} style={{ color: th.onTint, opacity: 0.85, letterSpacing: 1.4, textTransform: 'uppercase', marginTop: 2 }}>{subtitle}</Text> : null}
+            {children}
+          </>
+        )}
       </View>
     </Reveal>
   );

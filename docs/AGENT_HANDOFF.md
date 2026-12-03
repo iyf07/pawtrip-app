@@ -987,3 +987,6 @@ On a return (family / friends / dog back button) the full-window shape started s
 
 ### 2026-12-03 (Claude, local, later 10) — icons reverted
 See the decision at the top of §5. Code (`Icon.tsx`, `LineIcon`) untouched; only PNG files restored. tsc/eslint not affected.
+
+### 2026-12-03 (Claude, local, later 11) — bento entrance
+`Reveal` (used by every Tile / BentoCard / Hero / BentoAction): boxes now rise 90 px from below with a small settle (back easing 1.15, 560 ms; opacity within the first 35 %), 90 ms apart in reading order (left, right, left, right …; the pages already number their boxes that way). Was 18 px / 350 ms / 100 ms. Same on desktop and phone. Not seen in a browser (signed-in).

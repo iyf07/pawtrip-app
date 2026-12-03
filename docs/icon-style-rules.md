@@ -123,3 +123,13 @@ Output: one icon per image; filename `{name}.png`; keep the 1024 master in `asse
 
 ## 11. Mascot change: corgi → Jack Russell (+ Chihuahua), user 2026-12-03
 All dog faces/bodies in the set become the Jack Russell described in rule 7 (and the Chihuahua when several dogs appear). Affected: `dog-*`, `mood-*`, `scale-*`, `empty-*`, `trait-*`, `nav-dogs`, `ui-dog-warning`, and `nav-family`/`nav-circle`/`nav-home` where a dog appears; `logo-paw` unaffected. Do the character sheet first (both dogs, side by side for size, front/side/3-4, 6 expressions; see `docs/mascot-brief.md`), paste its "character lock" at the top of every dog-icon prompt, then redo these groups. Existing dog photos in the app are unaffected.
+
+## 12. Where the generated images go (the pipeline)
+1. The user downloads ChatGPT's results as a zip into `/Users/ivan/workplace/icons/` (outside the repo). The agent unzips it into a NEW empty folder there (e.g. `/Users/ivan/workplace/icons/<date>-<batch>/`) and works from the original 1024 px images; never from resized copies.
+2. Clean (flat white background → transparent, same script as before), then save with exactly the icon's file name (`<name>.png`, e.g. `scale-alone-3.png`):
+   - **1024 px master** → `pawtrip/assets/icons/masters/<name>.png`
+   - **512 px UI file** → `pawtrip/assets/icons/<name>.png` (this is what the app loads)
+3. A replaced icon keeps its file name, so no code change is needed. A NEW icon must also be registered in `pawtrip/src/components/ui/Icon.tsx` (`SOURCES`). A CUT icon: delete both files and its `SOURCES` entry.
+4. Mascot: character sheet → `docs/mascot/character-sheet.png`; pose images → `pawtrip/assets/mascot/mascot-<name>.png` (1024 master + 512 UI), see `docs/mascot-brief.md`.
+5. Before committing: run the QA checklist (§10), look at the contact sheet of the whole set (all icons side by side at small size) to check that the style is still unified, `npx tsc --noEmit`, check the screens that use them, then one commit + push (and deploy). Record the batch in `docs/AGENT_HANDOFF.md` §9.
+6. When the user names icons that need rework, update this file first (the subject descriptions and any rule that changed), then the user pastes the prompt (§9) into ChatGPT.

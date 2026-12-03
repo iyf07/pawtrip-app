@@ -127,7 +127,7 @@ export default function Plan() {
   );
 
   // phone: the day is one box (weather + one hour of the timeline, tap to open the whole day), the rest sits below as 1×1 boxes
-  const box = useDayBox();
+  const box = useDayBox(day);
   const [today] = useState(() => todayIso());
   const [nowMin] = useState(() => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); });
   const timed = [...dayList].sort((a, b) => a.start! - b.start!);
@@ -138,14 +138,14 @@ export default function Plan() {
   const phone = (
     <View style={{ flex: 1 }}>
       <RefreshScroll ref={scroller} style={{ flex: 1 }} stickyHeaderIndices={[0]} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 32 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-        <DayHeader iso={days[day]} wx={wx} unit={unit} open={box.open} e={box.e} toggle={toggleBox} onPrev={day > 0 ? () => setDay(day - 1) : undefined} onNext={day < days.length - 1 ? () => setDay(day + 1) : undefined} />
+        <DayHeader iso={days[day]} wx={wx} unit={unit} open={box.open} e={box.e} x={box.x} width={box.width} toggle={toggleBox} onPrev={day > 0 ? () => setDay(day - 1) : undefined} onNext={day < days.length - 1 ? () => setDay(day + 1) : undefined} />
         {itemsLoading ? <PageSkeleton cards={2} /> : itemsError ? (
           <Card style={{ alignItems: 'center', marginTop: 16 }}>
             <Icon name="empty-offline" size={96} />
             <Text weight={800}>{t('common.loadFailed')}</Text>
             <Button label={t('common.retry')} small onPress={refetchItems} style={{ marginTop: 8 }} />
           </Card>
-        ) : <DayWindow e={box.e} open={box.open} toggle={toggleBox} grid={grid} px={PX} startHour={startHour} label={t('plan.unfold')} />}
+        ) : <DayWindow e={box.e} x={box.x} width={box.width} open={box.open} toggle={toggleBox} grid={grid} px={PX} startHour={startHour} label={t('plan.unfold')} />}
         <DayStrip days={days} day={day} setDay={setDay} weather={weather.data} unit={unit} />
         <PlanBoxes width={width} />
       </RefreshScroll>

@@ -1015,3 +1015,6 @@ All my earlier plan-page updates (bento row, overview tiles, "⋯" menu, trimmed
 
 ### 2026-12-03 (Claude, local, later 18) — bottom boxes coloured
 `PlanBoxes`: add / AI plan / all-to-ideas = peach (actions), map = mint, ideas = lime, members = apricot (people on the trip). None are white any more. Blue stays weather-only.
+
+### 2026-12-03 (Claude, local, later 19) — day change animation, wider selected day
+`useDayBox(day)` now also owns `x`: on every day change the header's weather/date and the timeline window slide in from the side of the new day (next day from the right, earlier from the left, 340 ms, fading with distance; `slideStyle`). The strip's `DayChip` uses `useTabGrow` like the nav bar: the selected day is wider (92 vs 54) and slightly larger, gold pill. The old content does not slide out (the new day just slides in). Not seen in a browser (signed-in).

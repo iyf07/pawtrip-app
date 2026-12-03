@@ -1,33 +1,35 @@
-import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import { useCallback, useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import { useFocusEffect } from 'expo-router';
 import { Animated, Pressable, ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { isTransforming } from '@/lib/container-transform';
 import { NavBar } from '@/components/NavBar';
 import { useInShell, useNavProvided } from '@/components/shell/ShellContext';
 import { COLUMN, type ColumnSize } from '@/constants/theme';
 import { useLayout } from '@/hooks/use-layout';
 import { useTheme } from '@/hooks/use-theme';
 
-import { NoRevealContext } from './Reveal';
+import { RevealEpochContext } from './Reveal';
 import { RefreshScroll } from './RefreshScroll';
 import { ScrollTopButton, scrollToTopSmooth } from './ScrollTopButton';
 import { Text } from './Text';
 
-const APP_START = Date.now();
 
 /**
- * A page that slides in (a tab switch, a push) brings its cards with it: for the first moments after it mounts they appear
- * at once, because cards fading in one by one while the page is still moving read as flicker. Cards that arrive later (data
- * loading) and the very first screen after launch still do the staggered entrance.
+ * Entrance on every show: the boxes of a page rise once when it mounts (see Reveal) and again each time it comes back
+ * into view, which is what a tab switch does to a page that is already mounted.
  */
 function Settling({ children }: { children: ReactNode }) {
-  const [settling, setSettling] = useState(() => Date.now() - APP_START > 2500);
-  useEffect(() => {
-    if (!settling) return;
-    const id = setTimeout(() => setSettling(false), 450);
-    return () => clearTimeout(id);
-  }, [settling]);
-  return <NoRevealContext.Provider value={settling}>{children}</NoRevealContext.Provider>;
+  const [epoch, setEpoch] = useState(0);
+  const first = useRef(true);
+  // every time the page is shown again (tab switches re-show a page that is already mounted) the boxes rise once more
+  useFocusEffect(useCallback(() => {
+    if (first.current) { first.current = false; return; }
+    if (isTransforming()) return; // coming back through a container transform: the shape does the motion
+    setEpoch((e) => e + 1);
+  }, []));
+  return <RevealEpochContext.Provider value={epoch}>{children}</RevealEpochContext.Provider>;
 }
 
 type ScreenProps = {

@@ -990,3 +990,6 @@ See the decision at the top of §5. Code (`Icon.tsx`, `LineIcon`) untouched; onl
 
 ### 2026-12-03 (Claude, local, later 11) — bento entrance
 `Reveal` (used by every Tile / BentoCard / Hero / BentoAction): boxes now rise 90 px from below with a small settle (back easing 1.15, 560 ms; opacity within the first 35 %), 90 ms apart in reading order (left, right, left, right …; the pages already number their boxes that way). Was 18 px / 350 ms / 100 ms. Same on desktop and phone. Not seen in a browser (signed-in).
+
+### 2026-12-03 (Claude, local, later 12) — entrance on tab switches
+Top-level pages are singular, so a tab switch re-shows a page that is already mounted and `Reveal` (mount-only) did not play. `Screen`'s wrapper (`Settling`, now only an epoch provider) uses `useFocusEffect`: every focus after the first bumps `RevealEpochContext`, and each `Reveal` resets and rises again. Removed the old suppression (NoReveal for 450 ms on pages mounted after 2.5 s), so a page that mounts during a tab switch also animates. No replay while a container transform runs (`isTransforming()`), so coming back from family/friends/dog via the shrinking shape does not also re-rise behind it. Risk: the rise runs while the page slides in (the old reason for the suppression was flicker): if it looks jittery, shorten the slide or lower `RISE`. Not seen in a browser (signed-in).

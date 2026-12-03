@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Animated, Easing, Platform, View } from 'react-native';
 
 import { Icon } from '@/components/ui/Icon';
+import { useTapEffect } from '@/hooks/use-tap-effect';
 
 const SIZE = 44;
 const MS = 600;
@@ -27,8 +28,9 @@ function Paw({ tap, done }: { tap: Tap; done: (id: number) => void }) {
   );
 }
 
-/** A little dog (the `nav-dogs` icon) pops up where you click or tap, anywhere in the app, and fades away (600 ms). Never blocks input. */
+/** Optional (settings → display, off by default): a little dog (the `nav-dogs` icon) pops up where you click or tap, anywhere in the app, and fades away (600 ms). Never blocks input. */
 export function PawTap({ children }: { children: ReactNode }) {
+  const enabled = useTapEffect();
   const [taps, setTaps] = useState<Tap[]>([]);
   const [done] = useState(() => (id: number) => setTaps((cur) => cur.filter((t) => t.id !== id)));
   const [seq] = useState(() => ({ n: 0 }));
@@ -39,14 +41,14 @@ export function PawTap({ children }: { children: ReactNode }) {
   });
 
   useEffect(() => {
-    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+    if (!enabled || Platform.OS !== 'web' || typeof window === 'undefined') return;
     const on = (e: PointerEvent) => add(e.clientX, e.clientY);
     window.addEventListener('pointerdown', on, true);
     return () => window.removeEventListener('pointerdown', on, true);
-  }, [add]);
+  }, [add, enabled]);
 
   return (
-    <View style={{ flex: 1 }} onTouchStartCapture={Platform.OS === 'web' ? undefined : (e) => add(e.nativeEvent.pageX, e.nativeEvent.pageY)}>
+    <View style={{ flex: 1 }} onTouchStartCapture={Platform.OS === 'web' || !enabled ? undefined : (e) => add(e.nativeEvent.pageX, e.nativeEvent.pageY)}>
       {children}
       <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}>
         {taps.map((t) => <Paw key={t.id} tap={t} done={done} />)}

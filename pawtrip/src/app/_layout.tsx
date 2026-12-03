@@ -21,13 +21,13 @@ import { useMyProfile, useSettings } from '@/api/profile';
 import { usePrefetchTrips, useTrips } from '@/api/trips';
 import { AuthProvider, useAuth } from '@/auth/AuthProvider';
 import { FeedbackButton } from '@/components/FeedbackButton';
-import { PawTap } from '@/components/PawTap';
 import { DesktopShell } from '@/components/shell/DesktopShell';
 import { ToastProvider } from '@/components/ui/Toast';
 import { Colors } from '@/constants/theme';
 import { ContainerTransformHost } from '@/lib/container-transform';
 import { pushInterpolator, pushSpec } from '@/lib/push-transition';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { PawTap } from '@/components/PawTap';
 import { PrefsProvider } from '@/hooks/use-prefs';
 import { I18nProvider } from '@/i18n';
 

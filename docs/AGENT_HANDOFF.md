@@ -176,6 +176,8 @@ Interface (details in `docs/pm/11-ui-principles.md`)
 
 Process
 - Replies in Simplified Chinese; auto commit/push/deploy after verification (until "停止自动化"); "处理反馈" = run the feedback workflow; prompts for ChatGPT are always self-contained (no attachments), one icon per file; every icon problem found → update the prompt in `docs/icon-batches.md`.
+- 2026-12-03: Commit granularity (user rule): one commit + one push per big change or per batch of small changes, not one per tiny edit; push before stopping. Refines, does not supersede, the auto commit/push/deploy instruction in §3 (that one still decides whether to ask first; this one decides how often). Also in `CLAUDE.md` / `AGENTS.md`.
+- 2026-12-03: Auto-deploy on push (user request): `.github/workflows/deploy.yml` lints, builds web and runs `eas deploy --prod` on every push to **main** (not on feature branches). Needs repo secrets `EXPO_TOKEN`, `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_KEY`, `EXPO_PUBLIC_MAPBOX_TOKEN` (set by the user in GitHub → Settings → Secrets; never in the repo). Until those exist the workflow fails at build/deploy. It does not touch Supabase migrations (backend repo is separate). Written from a cloud session without `eas`, so it has not been run.
 
 ## 6. State of the project (update whenever it changes)
 
@@ -681,7 +683,7 @@ Save/discard ✓/✗ buttons use the new `ui/RingButton.tsx` (profile, dog page,
 
 ### later 36 (Claude)
 - **Share popup**: the share buttons (trip invite, family invite code, profile ID) no longer jump to the system share dialog. New `components/ShareSheet.tsx` (bottom sheet on phone, centred dialog on desktop): shows the text to send, 复制文字, 复制链接 (when there is a link), 更多方式 (system share, only where available). Not clicked through in the browser; tsc/eslint silent.
-- **Paw tap effect**: `components/PawTap.tsx` wraps the app; every click/tap shows a paw print (`logo-paw`) that pops and fades in 600 ms. Details in `docs/animations.md` #12.
+- **Paw tap effect**: optional, OFF by default (user request, 2026-12-03). Settings → display → 点击小狗 on/off; stored per device (`hooks/use-tap-effect.ts`, AsyncStorage `pawtrip.tapEffect`), not in the account settings, so no backend change. Details in `docs/animations.md` #12.
 
 ### later 37 (Claude)
 Top `NavBar` icons now behave like the tabs: the current section's icon widens (60 px vs 32 px) and scales up, the others narrow, 0.5 s, with cross-page memory (`useTabGrow(on, 'nav:<icon>')`). Checked at 375 px. The desktop vertical rail in `DesktopShell` is unchanged.
@@ -925,3 +927,11 @@ User requested retry. Confirmed remote `main`, reran typecheck and ESLint, check
 
 ### 2026-11-19 (Codex) — circle transitions and friend list
 Added a coloured integrated-paw circle navigation icon, periwinkle friend list, and matching expand/settle transitions for family and friends in both directions. Added explicit desktop back controls on those two pages; ordinary navigation remains the fallback when measurements are unavailable. Checked the mobile family and friend entry/back paths and desktop friend entry; typecheck and lint run before release. Frontend only; no database changes. Claim released.
+
+2026-12-03 Removed the click/tap dog effect (`PawTap`): deleted the component and its wrapper in `app/_layout.tsx` (kept a plain `flex: 1` View), dropped animation #12 from `docs/animations.md`. Merged `main` into the cloud branch (took main's NavBar/profile; my earlier settings-button move was obsolete because settings are now in the avatar menu). Google-login report (can't switch account after sign-out) is a hypothesis only: `signInWithGoogle` lacks `prompt: 'select_account'`; not fixed or verified, needs the user's reproduction. No claim held.
+
+2026-12-03 (later) The tap-dog effect is now a per-device setting (default off) instead of being deleted. Google sign-in now passes `prompt: 'select_account'` so the account chooser always shows (user on mobile Chrome saw no chooser and could not switch accounts after sign-out); not tested against real Google OAuth, user should verify. Supabase may also need the Google provider's redirect settings unchanged; no backend change. tsc: only the pre-existing mapbox css declaration error in this env; eslint silent.
+
+2026-12-03 (cloud session) Added the commit-granularity rule to `CLAUDE.md`, `AGENTS.md` and §5. No code changes. No claim held.
+
+2026-12-03 (cloud session) Added `.github/workflows/deploy.yml` (deploy on push to main). Untested; waiting for the user to add the four repo secrets. Cloud sessions cannot deploy by hand (no `eas`, no Expo login). No claim held.

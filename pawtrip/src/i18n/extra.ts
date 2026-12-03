@@ -1,6 +1,7 @@
 // Copy that did not exist in the prototype (real sign-in, errors, sharing). Keep prototype copy in zh.ts / en.ts.
 
 export const zhExtra = {
+  'plan.alerts': '{n} 项需要留意',
   'plan.ai.title': 'AI 排程',
   'plan.ai.placeholder': '想怎么玩？比如：慢节奏、多去海边和咖啡馆、预算中等，周六晚上想吃海鲜（可留空）',
   'plan.ai.go': '生成行程',
@@ -611,6 +612,7 @@ export const zhExtra = {
 } as const;
 
 export const enExtra: Record<keyof typeof zhExtra, string> = {
+  'plan.alerts': '{n} to check',
   'plan.ai.title': 'AI plan',
   'plan.ai.placeholder': 'What kind of trip? e.g. slow pace, beaches and cafés, mid budget, seafood on Saturday night (optional)',
   'plan.ai.go': 'Generate',

@@ -26,6 +26,7 @@ import { parseIso, weekdayShort } from '@/lib/dates';
 import { tempOut, useWeather } from '@/lib/weather';
 import { Reveal } from '@/components/ui/Reveal';
 import { PlanActions } from '@/features/plan/PlanActions';
+import { DayBento } from '@/features/plan/DayBento';
 
 const PX = 96; // pixels per hour: the whole day, opened scrolled to the morning
 const GUTTER = 46;
@@ -118,7 +119,7 @@ export default function Plan() {
         </View>
         )}
 
-        {!itemsLoading && !itemsError ? stays.map((s) => <StayStrip key={s.id} item={s} />) : null}
+        {!itemsLoading && !itemsError ? (wide ? stays.map((s) => <StayStrip key={s.id} item={s} />) : <DayBento width={width} wx={wx} unit={unit} stays={stays} dayList={dayList} />) : null}
       </View>
       <TabBody innerRef={scroller}>
         {itemsLoading ? (

@@ -344,6 +344,7 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 ### 8.2 Active work (claims) — add a row when you start, delete it when you finish
 | Since | Agent | What | Files / area | Status |
 |---|---|---|---|---|
+| 2026-12-03 | Codex | Redo icons individually per latest style rules | weather icons, icon docs | In progress |
 
 
 

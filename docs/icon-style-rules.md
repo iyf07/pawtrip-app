@@ -7,7 +7,7 @@ Status: rules 1–7 agreed. Rules 1–8 agreed (8 = keep/cut/redo list, approved
 Rounded, even-weight outline + a few flat fills; the paw print is the small brand fill. Round corners and round line ends only.
 
 ## 2. Every icon carries one paw print
-- Exactly one paw, as small as possible (at most about a quarter of the icon).
+- Exactly one paw, MEDIUM size: its width is about 20–25% of the icon width (never below 18%, never above 30%). It must be clearly recognisable as a paw (one main pad + four toe pads, clear gaps) when the icon is viewed at 24 px. Not tiny, not dominant.
 - Blend it into the object (a cut-out, a pattern, replacing a small part: a coffee-cup logo, a plate emblem, a button).
   Only if that is impossible may it be a stuck-on badge; then bottom-right.
 
@@ -100,7 +100,7 @@ Known offenders to redo: `scale-noise-1` (purple trees), `scale-noise-3` (purple
 ```
 Create ONE standalone PawTrip UI icon, part of one consistent set. Attach 3 existing approved icons of the same group as the style reference and match them exactly.
 Style: chunky rounded dark cocoa outline (#6B4F3A), the same weight on every icon (about 3% of the width), round corners and round line ends. Flat fills only, soft muted warm colours, no gradients, no shadows, no glow, at most one small white highlight at the top-left. A clean white die-cut sticker border around the whole silhouette, the same thickness as the references.
-Paw print: exactly ONE small paw print (at most a quarter of the icon), blended into the object ({how: e.g. as the logo on the cup / cut-out in the plate}); only if impossible, a small badge at the bottom-right. Paw colour: {soft blue | peach | mint | lavender | apricot | sand}, from the palette only.
+Paw print: exactly ONE medium paw print (width about 20–25% of the icon, clearly readable as a paw with four toe pads and one main pad even at 24 px, never tiny, never dominant), blended into the object ({how: e.g. as the logo on the cup / cut-out in the plate}); only if impossible, a small badge at the bottom-right. Paw colour: {soft blue | peach | mint | lavender | apricot | sand}, from the palette only.
 Palette only (objects keep their plain natural colour, rule 4c; at most one accent): cream #FFF0C4, soft blue #CDE7F0, mint #E2F3E9, peach #FDE5D8, lavender #EDE6F8, butter #FFF3B8, sand #ECE3D6, gold #FFC72C, ink #6B4F3A.
 Composition: square 1024x1024, pure flat white background, icon fills 80%, centred, equal margin, nothing cropped. Front eye-level view, at most a slight tilt. One main subject plus at most one small accessory.
 Faces: {no face and no people | the PawTrip Jack Russell mascot (long snout, long drop ears, white body, both sides of the head brown with a white blaze down the middle; plus the smaller Chihuahua only if several dogs: short snout, black bat ears, black patch round one eye)}.
@@ -110,7 +110,7 @@ Subject: {what the icon shows}. {For a set: keep subject, size, angle and positi
 Output: one icon per image; filename `{name}.png`; keep the 1024 master in `assets/icons/masters`, the 512 version in `assets/icons`.
 
 ## 10. QA checklist (every generated icon, before it goes into the app)
-1. Exactly one paw print, small, blended in (or a bottom-right badge if blending is impossible).
+1. Exactly one paw print, medium (20–25% of the icon width), clearly a paw at 24 px, blended in (or a bottom-right badge if blending is impossible).
 2. Paw colour matches the group table in rule 4 and comes from the palette.
 3. Outline colour and weight match the references; no other outline colour.
 4. White sticker border present, same thickness; flat fills, no gradient or shadow.

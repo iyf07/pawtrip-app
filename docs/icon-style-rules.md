@@ -63,6 +63,17 @@ Usage check done against `src` (scale-* are built dynamically as `scale-<stem>-<
 `cat-*` (9), `wx-*` (9), `nav-*` (9), `diet-*` (7), `pin-*` (3), `tab-*` (3), `logo-paw`, `int-*` non-food (14), `dog-int-*`, `dog-with`, `empty-*` (6 in use), `mood-ok`, `mood-yay`.
 Unused-in-code weather icons (`wx-fog` etc. may be built dynamically): keep.
 
+**Rule 8b — meaning (added after the user's review):** a scale icon must show the *behaviour* at a glance, with one fixed subject per set. Never use symbols that read as death or illness (halo, wings, ghost, X eyes, tombstone). Current `scale-alone-5` (angel halo) is rejected for this reason.
+
+### Set design: `scale-alone-1..5` (独处能力) — proposal, to be refined with the user
+Fixed subject at every level: the corgi sitting/lying in front of a closed front door, same size, same position, same door. The door carries the paw (a paw-shaped door hanger / door sign), so the paw is blended in.
+1. Howling at the door, paw marks scratched on the door, small alarm lines (can't be alone).
+2. Sitting close to the door, teary eyes, ears down (only brief moments).
+3. Lying beside the door, head up, watching it, a small clock on the wall (tentative, short stay).
+4. Curled up asleep on a cushion next to the door, calm (settles alone).
+5. Relaxed on the cushion, eyes closed, smiling, door hanger "do not disturb" in paw shape (quiet and well behaved). No halo.
+(Other scale sets will be reviewed the same way: one fixed subject, clear behaviour, no death symbols.)
+
 ## 9. ChatGPT prompt template (copy, fill the {…} parts)
 ```
 Create ONE standalone PawTrip UI icon, part of one consistent set. Attach 3 existing approved icons of the same group as the style reference and match them exactly.

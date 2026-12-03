@@ -1,6 +1,6 @@
 # PawTrip mascot (dog) — brief for ChatGPT
 
-> **Decision 2026-12-03:** the mascot is a **Jack Russell terrier** (white body, tan patches on ears/one eye, small button ears). All dog icons switch from the old corgi look to it; see `docs/icon-style-rules.md` §11.
+> **Decision 2026-12-03:** the mascot is a **Jack Russell terrier** (long snout, long drop ears, white body, both sides of the head brown, white blaze down the middle of the face, slim) plus a smaller **Chihuahua** for icons that show several dogs (short snout, big black bat ears, black patch round one eye, small body). Rules: `docs/icon-style-rules.md` §7 and §11.
 
 **Status: TODO.** The user is making ("捏") a physical dog mascot and will give ChatGPT **photos of it**. ChatGPT turns the photos into a flat, calm, premium-but-cute character that matches `docs/icon-redesign-v2.md`. The mascot then appears in empty states, loading, success moments, onboarding, the logo and the dog icons, so it is the brand's face.
 

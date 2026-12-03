@@ -44,7 +44,9 @@ One outline colour for the whole set (dark cocoa `#6B4F3A`). No other outline co
 
 ## 7. Faces and people (agreed)
 - Only dog-related icons may have a face: `dog-*`, `mood-*`, `scale-*`, `empty-*`, `trait-*`, `nav-dogs`.
-- Every dog is the SAME mascot: a Jack Russell terrier (user decision 2026-12-03; replaces the old corgi): white body, tan/brown patches on the ears and around one eye, small folded (button) ears, short snout, athletic slim body, same eyes and collar everywhere. No other breed in any icon.
+Two fixed characters, no other breed in any icon:
+  - **Jack Russell (main mascot, the default dog everywhere):** long snout, long ears (drop ears, hanging), white body, BOTH sides of the head brown (ears and around the eyes), only a white blaze down the middle of the face and snout. Slim, proportionate body. Same eyes and collar in every icon.
+  - **Chihuahua (second dog, only when an icon shows several dogs):** smaller and shorter, short snout, big upright bat ears, both ears black, black patch around one eye (one side), small compact body. Always drawn smaller than the Jack Russell.
 - No faces on `cat-*`, `int-*`, `diet-*`, `wx-*`, `ui-*`, `tab-*`: objects only.
 - People: simple round head, gender-neutral, no hairstyle.
 
@@ -97,7 +99,7 @@ Style: chunky rounded dark cocoa outline (#6B4F3A), the same weight on every ico
 Paw print: exactly ONE small paw print (at most a quarter of the icon), blended into the object ({how: e.g. as the logo on the cup / cut-out in the plate}); only if impossible, a small badge at the bottom-right. Paw colour: {soft blue | peach | mint | lavender | apricot | sand}, from the palette only.
 Palette only: cream #FFF0C4, soft blue #CDE7F0, mint #E2F3E9, peach #FDE5D8, lavender #EDE6F8, butter #FFF3B8, sand #ECE3D6, gold #FFC72C, ink #6B4F3A.
 Composition: square 1024x1024, pure flat white background, icon fills 80%, centred, equal margin, nothing cropped. Front eye-level view, at most a slight tilt. One main subject plus at most one small accessory.
-Faces: {no face and no people | the PawTrip Jack Russell mascot (white with tan patches on the ears and one eye, button ears, same eyes and collar as the references)}.
+Faces: {no face and no people | the PawTrip Jack Russell mascot (long snout, long drop ears, white body, both sides of the head brown with a white blaze down the middle; plus the smaller Chihuahua only if several dogs: short snout, black bat ears, black patch round one eye)}.
 No text, numbers, letters, extra decoration, specks or grids.
 Subject: {what the icon shows}. {For a set: keep subject, size, angle and position identical to the other levels; change only {details}.}
 ```
@@ -114,5 +116,5 @@ Output: one icon per image; filename `{name}.png`; keep the 1024 master in `asse
 8. Still readable at 24 px next to its neighbours (view it small on the contact sheet).
 9. No text, numbers or specks.
 
-## 11. Mascot change: corgi → Jack Russell (user, 2026-12-03)
-All dog faces/bodies in the set become the one Jack Russell mascot. Affected: `dog-*`, `mood-*`, `scale-*`, `empty-*`, `trait-*`, `nav-dogs`, `ui-dog-warning`, `nav-family`/`nav-circle`/`nav-home` (where a dog appears), `logo-paw` unaffected. Do the character sheet first (see `docs/mascot-brief.md`), paste its "character lock" at the top of every dog-icon prompt, and redo these groups after it is approved. Existing dog photos in the app are unaffected.
+## 11. Mascot change: corgi → Jack Russell (+ Chihuahua), user 2026-12-03
+All dog faces/bodies in the set become the Jack Russell described in rule 7 (and the Chihuahua when several dogs appear). Affected: `dog-*`, `mood-*`, `scale-*`, `empty-*`, `trait-*`, `nav-dogs`, `ui-dog-warning`, and `nav-family`/`nav-circle`/`nav-home` where a dog appears; `logo-paw` unaffected. Do the character sheet first (both dogs, side by side for size, front/side/3-4, 6 expressions; see `docs/mascot-brief.md`), paste its "character lock" at the top of every dog-icon prompt, then redo these groups. Existing dog photos in the app are unaffected.

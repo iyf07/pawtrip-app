@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { View } from 'react-native';
 
-import { useAuth } from '@/auth/AuthProvider';
-import { DOG_SCALES, useDeleteDog, useSaveDog, type DogScale } from '@/api/dogs';
+import { DOG_SCALES, useDeleteDog, useDogRights, useSaveDog, type DogScale } from '@/api/dogs';
 import type { Dog } from '@/api/types';
 import { DogInterests } from '@/components/DogInterests';
 import { normalizeDogInterests } from '@/constants/dog-interests';
@@ -38,6 +37,7 @@ export function DogForm({ dog, onClose, children }: { dog: Dog; onClose: () => v
   const { t } = useT();
   const th = useTheme();
   const [editing, setEditing] = useState(false);
+  const { canEdit } = useDogRights(dog);
   const heroRef = useRef<ComponentRef<typeof View>>(null);
   // arriving through a container transform: tell it where the photo card sits so the shape settles onto it
   useEffect(() => {
@@ -56,7 +56,7 @@ export function DogForm({ dog, onClose, children }: { dog: Dog; onClose: () => v
   const body = (
     <View style={{ gap: BENTO_GAP, marginTop: 8 }}>
       <View ref={heroRef} collapsable={false}><Hero index={0} minHeight={260} color={dogColor(dog.id, th)} photoUrl={dog.photo_url} avatar={<DogAvatar url={null} size={92} />} title={dog.name} subtitle={weight ?? undefined}
-        right={<RoundButton glass icon="ui-pencil" label={t('dog.edit')} onPress={() => setEditing(true)} />}>
+        right={canEdit ? <RoundButton glass icon="ui-pencil" label={t('dog.edit')} onPress={() => setEditing(true)} /> : undefined}>
         <DogTraits dog={scales} ink={dog.photo_url ? '#FFFFFF' : undefined} />
       </Hero></View>
       <ExpandGroup><BentoColumns
@@ -85,7 +85,7 @@ function EditForm({ dog, onClose, onRemoved }: { dog: Dog; onClose: () => void; 
   const toast = useToast();
   const save = useSaveDog();
   const del = useDeleteDog();
-  const { userId } = useAuth();
+  const { canDelete } = useDogRights(dog);
   const [photo, setPhoto] = useState<string | null>(dog.photo_url ?? null);
   const [name, setName] = useState(dog.name ?? '');
   const [unit, setUnit] = useState<'lb' | 'kg'>((dog.weight_unit as 'lb' | 'kg') ?? 'lb');
@@ -137,7 +137,7 @@ function EditForm({ dog, onClose, onRemoved }: { dog: Dog; onClose: () => void; 
       {label(t('dog.interests', { name: dog.name }))}
       <DogInterests values={interests} onChange={setInterests} />
       <Button label={t('nav.save')} block loading={save.isPending} onPress={submit} style={{ marginTop: 22 }} />
-      {!dog.owner_id || dog.owner_id === userId ? <Button label={t('dog.remove')} variant="danger" block onPress={() => setAskDelete(true)} style={{ marginTop: 8 }} /> : null}
+      {canDelete ? <Button label={t('dog.remove')} variant="danger" block onPress={() => setAskDelete(true)} style={{ marginTop: 8 }} /> : null}
       <ConfirmSheet visible={askDelete} title={t('dog.removeTitle')} body={t('dog.removeBody', { name: dog.name })} confirmLabel={t('dog.remove')} danger busy={del.isPending} onConfirm={remove} onClose={() => setAskDelete(false)} />
     </View>
   );

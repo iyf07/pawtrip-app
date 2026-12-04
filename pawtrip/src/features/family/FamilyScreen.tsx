@@ -36,7 +36,7 @@ export function FamilyScreen() {
   const edit = fam.data?.isAdmin ? <RoundButton icon={editMode ? 'ui-save' : 'ui-pencil'} label={editMode ? t('family.done') : t(isFamily ? 'family.editF' : 'family.edit')} onPress={() => setEditMode((v) => !v)} /> : null;
   const right = fam.data?.family ? <View style={{ flexDirection: 'row', gap: 8 }}>{edit}<RoundButton label={t('family.createTitle')} onPress={() => setMenu(true)} /></View> : null;
   return (
-    <Screen nav size="narrow" top={<Header title={name ? `${t(isFamily ? 'family.household' : 'family.title')} · ${name}` : t(isFamily ? 'family.household' : 'family.title')} sideWidth={squads.length ? 84 : 64} showLeftInShell left={<BackButton label={t('nav.back')} onPress={() => runContainerReturn('family', () => goBackTo('/circle'))} />} right={right} />}>
+    <Screen nav size="narrow" top={<Header title={name ? `${t(isFamily ? 'family.household' : 'family.title')} · ${name}` : fam.isPending ? '' : t(isFamily ? 'family.household' : 'family.title')} sideWidth={squads.length ? 84 : 64} showLeftInShell left={<BackButton label={t('nav.back')} onPress={() => runContainerReturn('family', () => goBackTo('/circle'))} />} right={right} />}>
       {squads.length > 1 ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingTop: 8 }}>
           {squads.map((s) => <Chip key={s.id} label={s.name} on={s.id === fam.data?.family?.id} onPress={() => { setEditMode(false); setPicked(s.id); }} />)}

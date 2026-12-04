@@ -38,13 +38,13 @@ import { useTheme } from '@/hooks/use-theme';
 import { useT, type Key } from '@/i18n';
 
 /** The members' interests added together: the ones several people share come first, with how many share them. */
-function FamilyInterests({ index, members }: { index: number; members: FamilyMember[] }) {
+function FamilyInterests({ index, members, family }: { index: number; members: FamilyMember[]; family: boolean }) {
   const { t } = useT();
   const counts = new Map<string, number>();
   for (const m of members.filter((x) => x.status === 'accepted')) for (const i of normalizeInterests(m.interests)) counts.set(i, (counts.get(i) ?? 0) + 1);
   const list = [...counts.entries()].sort((a, b) => b[1] - a[1]);
   return (
-    <BentoCard index={index} tone="aqua" title={t('family.interests')}>
+    <BentoCard index={index} tone="aqua" title={t(family ? 'family.interestsF' : 'family.interests')}>
       {list.length === 0 ? <Icon name="empty-discover" size={56} style={{ alignSelf: 'center' }} /> : (
         <ExpandBlock id="family-interests" max={3} icons={list.map(([i]) => ({ key: i, node: <InterestIcon interest={i} size={52} />, label: t(`interest.${i}` as Key) }))}
           rows={[<View key="all" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{list.map(([i, n]) => <Chip key={i} icon={<InterestIcon interest={i} size={32} />} label={n > 1 ? `${t(`interest.${i}` as Key)} ×${n}` : t(`interest.${i}` as Key)} on={n > 1} />)}</View>]} />
@@ -191,7 +191,7 @@ export function FamilyPanel({ editMode, familyId, onCreated, onLeft }: { editMod
             </View>
           )}
         </>}
-        right={<FamilyInterests index={3} members={state.members} />}
+        right={<FamilyInterests index={3} members={state.members} family={state.family.kind === 'family'} />}
       />
 
       {state.family.kind === 'squad' ? <SquadDogsSheet visible={pickDogs} onClose={() => setPickDogs(false)} squadId={state.family.id} /> : null}

@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/auth/AuthProvider';
 import { supabase } from '@/lib/supabase';
 
+import { useFamily } from './family';
 import type { Dog, DogInsert } from './types';
 
 type DogFields = Omit<DogInsert, 'owner_id' | 'id'>;
@@ -108,4 +109,14 @@ export function useDeleteDog() {
       qc.invalidateQueries({ queryKey: ['trips'] });
     },
   });
+}
+
+/** What I may do with a dog: edit it when it is mine or in my family; remove it when it is mine or I am my family's admin. */
+export function useDogRights(dog: Pick<Dog, 'owner_id' | 'family_id'>) {
+  const { userId } = useAuth();
+  const fam = useFamily();
+  const home = fam.data?.home ?? null;
+  const inFamily = !!dog.family_id && home?.id === dog.family_id;
+  const mine = !dog.owner_id || dog.owner_id === userId;
+  return { canEdit: mine || inFamily, canDelete: mine || (inFamily && !!home?.isAdmin) };
 }

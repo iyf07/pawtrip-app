@@ -1,5 +1,6 @@
 import { Animated, Easing } from 'react-native';
 import { isTransforming } from '@/lib/container-transform';
+import { slideDirection } from '@/lib/nav';
 import type { StackCardInterpolationProps, StackCardInterpolatedStyle } from 'expo-router/js-stack';
 
 export const PUSH_MS = 350; // the new page slides in
@@ -12,8 +13,9 @@ export const PUSH_DIM = 0.25; // and is pressed down (dimmed) by this much
  */
 export function pushInterpolator({ current, next, layouts }: StackCardInterpolationProps): StackCardInterpolatedStyle {
   if (isTransforming()) return { cardStyle: {}, overlayStyle: { opacity: 0 } }; // a container transform is doing the motion
-  const enter = current.progress.interpolate({ inputRange: [0, 1], outputRange: [layouts.screen.width, 0], extrapolate: 'clamp' });
-  const away = next ? next.progress.interpolate({ inputRange: [0, 1], outputRange: [0, -PUSH_BACK_PX], extrapolate: 'clamp' }) : 0;
+  const dir = slideDirection();
+  const enter = current.progress.interpolate({ inputRange: [0, 1], outputRange: [layouts.screen.width * dir, 0], extrapolate: 'clamp' });
+  const away = next ? next.progress.interpolate({ inputRange: [0, 1], outputRange: [0, -PUSH_BACK_PX * dir], extrapolate: 'clamp' }) : 0;
   return {
     cardStyle: { transform: [{ translateX: Animated.add(enter, away) }] },
     // the dim layer rides along with the card: left static it kept dimming the strip the card leaves behind on the right (a dark flash)

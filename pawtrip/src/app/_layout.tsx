@@ -7,7 +7,8 @@ import {
   useFonts,
 } from '@expo-google-fonts/manrope';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, ThemeProvider, usePathname } from 'expo-router';
+import { setCurrentPath } from '@/lib/nav';
 import { Stack, TransitionPresets } from 'expo-router/js-stack';
 import Head from 'expo-router/head';
 import * as SplashScreen from 'expo-splash-screen';
@@ -100,6 +101,8 @@ function Gate({ fontsLoaded }: { fontsLoaded: boolean }) {
   const me = useMyProfile();
   // Warm the data every screen needs; icons load as they are rendered.
   useMyDogs();
+  const pathname = usePathname();
+  useEffect(() => { setCurrentPath(pathname); }, [pathname]);
   useBuddies();
   useSettings();
   const trips = useTrips();

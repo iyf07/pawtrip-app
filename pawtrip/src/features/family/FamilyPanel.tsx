@@ -179,9 +179,12 @@ export function FamilyPanel({ editMode, familyId, onCreated, onLeft }: { editMod
           </BentoCard>
           </View>
           {state.isAdmin ? (
-            <View style={{ flexDirection: 'row', gap: BENTO_GAP }}>
-              <BentoAction index={1} icon={<Icon name="tab-members" size={56} />} label={t('family.invite')} onPress={() => setInviting(true)} />
-            </View>
+            // a family's members are invited from the plus (page or circle); a squad keeps its invite box
+            state.family.kind === 'squad' ? (
+              <View style={{ flexDirection: 'row', gap: BENTO_GAP }}>
+                <BentoAction index={1} icon={<Icon name="tab-members" size={56} />} label={t('family.invite')} onPress={() => setInviting(true)} />
+              </View>
+            ) : null
           ) : (
             <View style={{ flexDirection: 'row' }}>
               <BentoAction index={1} danger label={t('family.leave')} onPress={() => setAskLeave(true)} />

@@ -96,7 +96,7 @@ export default function Circle() {
   );
   const squadsTile = (
     <View ref={squadsRef} collapsable={false} style={{ width: sideW, height: squadH }}>
-            <Tile index={2} width={sideW} height={squadH} tone="aqua" onPress={() => openFamily(squads[0]?.id, 'squads')} accessibilityLabel={t('family.tab')}>
+            <Tile index={2} width={sideW} height={squadH} tone="aqua" onPress={() => (squads[0] ? openFamily(squads[0].id, 'squads') : setCreating('squad'))} accessibilityLabel={t('family.tab')}>
               <View style={pad}>
                 <TileHeader ink={th.onTint} title={t('family.tab')} addLabel={t('family.createTitle')} onAdd={() => setCreating('squad')} />
                 {squads.length > 0 ? <View style={{ flex: 1, gap: 4 }}>{squads.map((sq) => groupRow(sq, 'squads'))}</View> : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="nav-circle" size={56} /></View>}

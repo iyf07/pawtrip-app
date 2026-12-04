@@ -24,5 +24,27 @@ export function goBackTo(fallback: Href) {
  * switches a dozen hidden pages were still mounted and everything stuttered.
  */
 export function goTab(href: Href) {
+  const from = tabIndex(lastPath);
+  const to = tabIndex(typeof href === 'string' ? href : (href as { pathname?: string }).pathname ?? '');
+  slide = from !== null && to !== null && to < from ? -1 : 1;
   router.push(href, { dangerouslySingular: true });
+  // only the tab switch itself slides from the left; every other push goes back to coming in from the right
+  setTimeout(() => { slide = 1; }, 700);
 }
+
+/** Left to right: home, trips, circle, then my page and settings (the avatar menu). Anything else is not a tab. */
+function tabIndex(path: string): number | null {
+  if (path === '/' || path === '') return 0;
+  if (path.startsWith('/trips')) return 1;
+  if (path.startsWith('/circle') || path.startsWith('/dog') || path.startsWith('/friends') || path.startsWith('/family')) return 2;
+  if (path.startsWith('/profile')) return 3;
+  if (path.startsWith('/settings')) return 4;
+  return null;
+}
+
+let lastPath = '/';
+let slide: 1 | -1 = 1;
+/** The page being shown now (set by the root layout), to know which way a tab switch should slide. */
+export function setCurrentPath(path: string) { lastPath = path; }
+/** 1: the new page comes in from the right; -1: from the left (going to a tab earlier in the order). */
+export function slideDirection() { return slide; }

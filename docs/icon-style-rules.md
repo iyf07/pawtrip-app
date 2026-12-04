@@ -61,8 +61,8 @@ Usage check done against `src` (scale-* are built dynamically as `scale-<stem>-<
 - `scale-*` (65): dog-face size/drawing, paw placement and level cues vary most. Redo per set so each set shares one subject.
 - `ui-*` (16 in use): lighter/simpler than the rest, outline weight differs.
 - `int-*` food types (american, chinese, dessert, indian, italian, japanese, korean, mediterranean, mexican, pizza, thai, vietnamese): paw position/colour inconsistent; paw should be blended into the dish and use the peach tint.
-- `int-pizza`: redesign the triangular slice so the medium paw is organically part of the food itself, not a separate sticker or overlay; avoid isolated red dots.
-- `int-italian`: redesign recognisable spaghetti so the medium paw is organically formed by the food itself, not a separate garnish, sticker or overlay; sauce should look natural.
+- `int-pizza`: use the user-selected triangular slice with the paw formed by the tomato layer visible through the cheese; avoid extra red spots.
+- `int-italian`: use the user-selected fork lifting spaghetti with a peach paw in the tomato sauce.
 - `int-american`: hamburger height between the previous tall and overly flat versions; `int-indian`: show curry and naan served on a plate.
 
 **Keep, then fix only the individual icons that break rules 2–5 (check one by one with the QA list):**

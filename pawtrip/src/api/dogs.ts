@@ -17,13 +17,15 @@ export function useMyDogs() {
     queryKey: ['dogs', userId],
     enabled: !!userId,
     queryFn: async (): Promise<Dog[]> => {
-      const { data: mine, error: e0 } = await supabase.from('family_members').select('family_id').eq('user_id', userId!).eq('status', 'accepted').maybeSingle();
+      // every squad I am in (several allowed): my dogs first, then the dogs of everyone in those squads
+      const { data: mine, error: e0 } = await supabase.from('family_members').select('family_id').eq('user_id', userId!).eq('status', 'accepted');
       if (e0) throw e0;
-      const { data: mates, error: e1 } = mine
-        ? await supabase.from('family_members').select('user_id').eq('family_id', mine.family_id).eq('status', 'accepted').neq('user_id', userId!)
+      const ids = (mine ?? []).map((m) => m.family_id);
+      const { data: mates, error: e1 } = ids.length
+        ? await supabase.from('family_members').select('user_id').in('family_id', ids).eq('status', 'accepted').neq('user_id', userId!)
         : { data: [], error: null };
       if (e1) throw e1;
-      const owners = [userId!, ...(mates ?? []).map((m) => m.user_id)];
+      const owners = [...new Set([userId!, ...(mates ?? []).map((m) => m.user_id)])];
       const { data, error } = await supabase.from('dogs').select('*').in('owner_id', owners).order('created_at');
       if (error) throw error;
       return [...data.filter((d) => d.owner_id === userId), ...data.filter((d) => d.owner_id !== userId)];

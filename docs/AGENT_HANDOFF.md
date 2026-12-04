@@ -1078,3 +1078,4 @@ Regenerated Chinese, Japanese and pizza individually with integrated medium paw 
 
 ### 2026-12-03 (Claude, local, later 26) — circle lists squads, family title uses a subtitle
 Circle: the squad tile is titled "小队" and lists one row per squad (up to two overlapping member avatars, a "+N" for the rest, the squad name); the tile grows with the number of squads; tapping a row opens `/family?id=…`, the plus creates a squad. Squad page: header title "小队" with the squad's name as the subtitle (a long list of squads would not fit a title). Not seen signed-in.
+- later 27: circle dogs (`useMyDogs`) used `.maybeSingle()` on my family membership, which throws once someone is in 2+ squads. Now it reads every accepted squad, takes all mates across them (deduped), and shows my dogs first, then theirs.

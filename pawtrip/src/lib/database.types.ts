@@ -214,6 +214,7 @@ export type Database = {
           id: string
           invite_code: string | null
           invite_expires: string | null
+          kind: string
           legacy_edit: boolean
           name: string
         }
@@ -224,6 +225,7 @@ export type Database = {
           id?: string
           invite_code?: string | null
           invite_expires?: string | null
+          kind?: string
           legacy_edit?: boolean
           name: string
         }
@@ -233,6 +235,7 @@ export type Database = {
           id?: string
           invite_code?: string | null
           invite_expires?: string | null
+          kind?: string
           legacy_edit?: boolean
           name?: string
         }
@@ -251,6 +254,7 @@ export type Database = {
           created_at: string
           family_id: string
           invited_by: string | null
+          is_family: boolean
           role: string
           status: string
           user_id: string
@@ -260,6 +264,7 @@ export type Database = {
           created_at?: string
           family_id: string
           invited_by?: string | null
+          is_family?: boolean
           role?: string
           status?: string
           user_id: string
@@ -268,6 +273,7 @@ export type Database = {
           created_at?: string
           family_id?: string
           invited_by?: string | null
+          is_family?: boolean
           role?: string
           status?: string
           user_id?: string
@@ -906,7 +912,10 @@ export type Database = {
         Returns: number
       }
       create_family: { Args: { p_name: string }; Returns: string }
-      create_squad: { Args: { p_name: string }; Returns: string }
+      create_squad: {
+        Args: { p_kind?: string; p_name: string }
+        Returns: string
+      }
       disband_family:
         | { Args: Record<PropertyKey, never>; Returns: undefined }
         | { Args: { p_family: string }; Returns: undefined }

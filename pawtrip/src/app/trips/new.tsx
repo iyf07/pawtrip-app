@@ -127,7 +127,7 @@ export default function NewTrip() {
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                 {(family.data?.squads ?? []).map((sq) => {
                   const ids = squadIds(sq.members);
-                  return ids.length > 0 ? <Chip key={sq.id} icon={<Icon name="nav-family" size={24} />} label={sq.name} on={ids.every((id) => buddyIds.includes(id))} onPress={() => setBuddyIds((cur) => (ids.every((id) => cur.includes(id)) ? cur.filter((x) => !ids.includes(x)) : [...new Set([...cur, ...ids])]))} /> : null;
+                  return ids.length > 0 ? <Chip key={sq.id} icon={<Icon name={sq.kind === 'family' ? 'nav-family' : 'nav-circle'} size={24} />} label={sq.name} on={ids.every((id) => buddyIds.includes(id))} onPress={() => setBuddyIds((cur) => (ids.every((id) => cur.includes(id)) ? cur.filter((x) => !ids.includes(x)) : [...new Set([...cur, ...ids])]))} /> : null;
                 })}
                 {people.map((p) => (
                   <Chip key={p.userId} icon={<Avatar id={p.userId} name={p.name} url={p.avatar} size={26} border={2} />} label={p.name} on={buddyIds.includes(p.userId)} onPress={() => setBuddyIds((cur) => (cur.includes(p.userId) ? cur.filter((x) => x !== p.userId) : [...cur, p.userId]))} />

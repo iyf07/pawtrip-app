@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { useBuddies } from '@/api/buddies';
-import { useCreateFamily, useFamily, useInviteToFamily } from '@/api/family';
+import { useCreateFamily, useFamily, useInviteToFamily, type GroupKind } from '@/api/family';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
@@ -73,14 +73,14 @@ export function FamilyInviteSheet({ visible, onClose, familyId }: { visible: boo
 }
 
 /** Name a new family and create it. */
-export function FamilyCreateSheet({ visible, onClose, onCreated }: { visible: boolean; onClose: () => void; onCreated?: (id: string) => void }) {
+export function FamilyCreateSheet({ visible, onClose, onCreated, kind = 'squad' }: { visible: boolean; onClose: () => void; onCreated?: (id: string) => void; kind?: GroupKind }) {
   const { t } = useT();
   const toast = useToast();
   const create = useCreateFamily();
   const [name, setName] = useState('');
   async function submit() {
     try {
-      const id = await create.mutateAsync(name.trim());
+      const id = await create.mutateAsync({ name: name.trim(), kind });
       setName('');
       onClose();
       onCreated?.(id);
@@ -90,8 +90,8 @@ export function FamilyCreateSheet({ visible, onClose, onCreated }: { visible: bo
   }
   return (
     <Sheet visible={visible} onClose={onClose}>
-      <Text weight={800} size={22} style={{ textAlign: 'center' }}>{t('family.createTitle')}</Text>
-      <Field value={name} onChangeText={setName} placeholder={t('family.namePh')} maxLength={40} autoFocus />
+      <Text weight={800} size={22} style={{ textAlign: 'center' }}>{t(kind === 'family' ? 'family.createFamily' : 'family.createTitle')}</Text>
+      <Field value={name} onChangeText={setName} placeholder={t(kind === 'family' ? 'family.familyNamePh' : 'family.namePh')} maxLength={40} autoFocus />
       <Button label={t('family.create')} block disabled={name.trim().length === 0} loading={create.isPending} onPress={submit} style={{ marginTop: 12 }} />
     </Sheet>
   );

@@ -11,6 +11,7 @@ import {
   useRemoveFamilyMember,
   useRenameFamily,
   type FamilyMember,
+  type GroupKind,
 } from '@/api/family';
 import { JoinFamilySheet } from './FamilyCodeSheets';
 import { FamilyCreateSheet, FamilyInviteSheet } from './FamilySheets';
@@ -77,7 +78,7 @@ export function FamilyPanel({ editMode, familyId, onCreated, onLeft }: { editMod
   const disband = useDisbandFamily();
   const respond = useRespondFamilyInvite();
   const params = useLocalSearchParams<{ invite?: string; create?: string }>(); // the circle's "+" opens these
-  const [creating, setCreating] = useState(params.create === '1');
+  const [creating, setCreating] = useState<GroupKind | null>(params.create === '1' ? 'squad' : null);
   const [joining, setJoining] = useState(false);
   const [inviting, setInviting] = useState(params.invite === '1');
   // pencil edit mode (admin): rename, remove members, disband
@@ -96,10 +97,11 @@ export function FamilyPanel({ editMode, familyId, onCreated, onLeft }: { editMod
 
   if (fam.isPending) return <PageSkeleton cards={2} />;
   const state = fam.data;
+  const fk = (base: string) => (state?.family?.kind === 'family' ? `${base}F` : base) as Key;
   if (!state?.family) {
     return (
       <View style={{ gap: 12, marginTop: 8 }}>
-        <EmptyState icon="nav-family" title={t('family.empty')} />
+        <EmptyState icon="nav-family" title={t('family.emptyF')} />
         {(state?.invites ?? []).map((i) => (
           <BentoCard key={i.familyId} index={0}>
             <Text weight={800} size={16}>{t('family.invitesYou', { who: i.inviterName, name: i.familyName })}</Text>
@@ -110,11 +112,12 @@ export function FamilyPanel({ editMode, familyId, onCreated, onLeft }: { editMod
           </BentoCard>
         ))}
         <View style={{ flexDirection: 'row', gap: BENTO_GAP }}>
-          <BentoAction index={1} icon={<Icon name="nav-family" size={40} />} label={t('family.createTitle')} onPress={() => setCreating(true)} />
-          <BentoAction index={2} icon={<Icon name="ui-key" size={40} />} label={t('family.joinCode')} onPress={() => setJoining(true)} />
+          <BentoAction index={1} icon={<Icon name="nav-family" size={40} />} label={t('family.createFamily')} onPress={() => setCreating('family')} />
+          <BentoAction index={2} icon={<Icon name="nav-circle" size={40} />} label={t('family.createTitle')} onPress={() => setCreating('squad')} />
+          <BentoAction index={3} icon={<Icon name="ui-key" size={40} />} label={t('family.joinCode')} onPress={() => setJoining(true)} />
         </View>
         <JoinFamilySheet visible={joining} onClose={() => setJoining(false)} />
-        <FamilyCreateSheet visible={creating} onClose={() => setCreating(false)} onCreated={onCreated} />
+        <FamilyCreateSheet visible={creating !== null} kind={creating ?? 'squad'} onClose={() => setCreating(null)} onCreated={onCreated} />
       </View>
     );
   }
@@ -138,7 +141,7 @@ export function FamilyPanel({ editMode, familyId, onCreated, onLeft }: { editMod
                     <Avatar id={m.userId} name={m.name} url={m.avatar} size={76} />
                     {m.role === 'admin' ? <View accessible accessibilityLabel={t('family.adminBadge')} style={{ position: 'absolute', top: -8, right: -6 }}><Icon name="nav-admin" size={30} /></View> : null}
                     {state.isAdmin && editMode && m.userId !== userId ? (
-                      <Pressable accessibilityRole="button" accessibilityLabel={t('family.remove')} hitSlop={8} onPress={() => setAskRemove({ id: m.userId, name: m.name })} style={{ position: 'absolute', top: -6, right: -6, width: 26, height: 26, borderRadius: 13, backgroundColor: th.danger, borderWidth: 2, borderColor: th.card, alignItems: 'center', justifyContent: 'center' }}>
+                      <Pressable accessibilityRole="button" accessibilityLabel={t(fk('family.remove'))} hitSlop={8} onPress={() => setAskRemove({ id: m.userId, name: m.name })} style={{ position: 'absolute', top: -6, right: -6, width: 26, height: 26, borderRadius: 13, backgroundColor: th.danger, borderWidth: 2, borderColor: th.card, alignItems: 'center', justifyContent: 'center' }}>
                         <Text plain weight={800} size={14} style={{ color: '#FFFFFF', lineHeight: 16 }}>✕</Text>
                       </Pressable>
                     ) : null}
@@ -178,27 +181,27 @@ export function FamilyPanel({ editMode, familyId, onCreated, onLeft }: { editMod
       <FamilyInviteSheet visible={inviting} onClose={() => setInviting(false)} familyId={state.family.id} />
 
       <Sheet visible={editName !== null} onClose={() => setEditName(null)}>
-        <Text weight={800} size={22} style={{ textAlign: 'center' }}>{t('family.edit')}</Text>
+        <Text weight={800} size={22} style={{ textAlign: 'center' }}>{t(fk('family.edit'))}</Text>
         <Field accessibilityLabel={t('family.namePh')} value={editName ?? ''} onChangeText={setEditName} placeholder={t('family.namePh')} maxLength={40} autoFocus />
         <Button label={t('nav.save')} block disabled={!editName?.trim()} loading={rename.isPending} style={{ marginTop: 12 }}
           onPress={() => run(async () => { const n = (editName ?? '').trim(); if (n && n !== state.family!.name) await rename.mutateAsync({ familyId: state.family!.id, name: n }); setEditName(null); }, t('toast.saved'))} />
-        <Button label={t('family.disband')} variant="danger" block style={{ marginTop: 8 }} onPress={() => { setEditName(null); setAskLeave(true); }} />
+        <Button label={t(fk('family.disband'))} variant="danger" block style={{ marginTop: 8 }} onPress={() => { setEditName(null); setAskLeave(true); }} />
       </Sheet>
       <ConfirmSheet
         visible={askLeave}
-        title={t(state.isAdmin ? 'family.disbandTitle' : 'family.leaveTitle')}
-        body={t(state.isAdmin ? 'family.disbandBody' : 'family.leaveBody')}
-        confirmLabel={t(state.isAdmin ? 'family.disband' : 'family.leave')}
+        title={t(fk(state.isAdmin ? 'family.disbandTitle' : 'family.leaveTitle'))}
+        body={t(fk(state.isAdmin ? 'family.disbandBody' : 'family.leaveBody'))}
+        confirmLabel={t(fk(state.isAdmin ? 'family.disband' : 'family.leave'))}
         danger
         busy={leave.isPending || disband.isPending}
-        onConfirm={() => run(async () => { if (state.isAdmin) await disband.mutateAsync(state.family!.id); else await leave.mutateAsync(state.family!.id); setAskLeave(false); onLeft?.(); }, t(state.isAdmin ? 'family.disbanded' : 'family.left'))}
+        onConfirm={() => run(async () => { if (state.isAdmin) await disband.mutateAsync(state.family!.id); else await leave.mutateAsync(state.family!.id); setAskLeave(false); onLeft?.(); }, t(fk(state.isAdmin ? 'family.disbanded' : 'family.left')))}
         onClose={() => setAskLeave(false)}
       />
       <ConfirmSheet
         visible={askRemove !== null}
-        title={t('family.removeTitle', { name: askRemove?.name ?? '' })}
-        body={t('family.removeBody', { name: askRemove?.name ?? '' })}
-        confirmLabel={t('family.remove')}
+        title={t(fk('family.removeTitle'), { name: askRemove?.name ?? '' })}
+        body={t(fk('family.removeBody'), { name: askRemove?.name ?? '' })}
+        confirmLabel={t(fk('family.remove'))}
         danger
         busy={remove.isPending}
         onConfirm={() => run(async () => { await remove.mutateAsync({ familyId: state.family!.id, userId: askRemove!.id }); setAskRemove(null); })}

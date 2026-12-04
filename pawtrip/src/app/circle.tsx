@@ -4,7 +4,7 @@ import { Pressable, View } from 'react-native';
 
 import { useBuddies } from '@/api/buddies';
 import { useMyDogs } from '@/api/dogs';
-import { useFamily } from '@/api/family';
+import { useFamily, type GroupKind } from '@/api/family';
 import { Avatar } from '@/components/ui/Avatar';
 import { Icon } from '@/components/ui/Icon';
 import { PressScale } from '@/components/ui/PressScale';
@@ -34,10 +34,11 @@ export default function Circle() {
   const [width, setWidth] = useState(0);
   // adding happens right here, the circle stays on screen
   const [inviting, setInviting] = useState(false);
-  const [creating, setCreating] = useState(false);
+  const [creating, setCreating] = useState<GroupKind | null>(null);
   const [addingFriend, setAddingFriend] = useState(false);
   const { wide } = useLayout();
   const familyRef = useRef<ComponentRef<typeof View>>(null);
+  const squadsRef = useRef<ComponentRef<typeof View>>(null);
   const friendsRef = useRef<ComponentRef<typeof View>>(null);
   const dogsRef = useRef<ComponentRef<typeof View>>(null);
   const { col, row: phoneRow } = bentoUnits(width);
@@ -88,13 +89,14 @@ export default function Circle() {
             </Tile>
     </View>
   );
-  const openFamily = (id?: string) => {
+  const openFamily = (id?: string, from: 'family' | 'squads' = 'family') => {
+    const src = from === 'squads' ? squadsRef : familyRef;
     const go = () => router.push(id ? { pathname: '/family', params: { id } } : '/family');
-    if (!familyRef.current) return go();
+    if (!src.current) return go();
     // if the measurement never answers (some phones), just go
     let answered = false;
     const fallback = setTimeout(() => { if (!answered) { answered = true; go(); } }, 250);
-    familyRef.current.measureInWindow((x, y, w, h) => {
+    src.current.measureInWindow((x, y, w, h) => {
       if (answered) return;
       answered = true;
       clearTimeout(fallback);
@@ -102,36 +104,46 @@ export default function Circle() {
       runContainerTransform({ x, y, width: w, height: h, color: th.apricot, radius: 24 }, go, 'family');
     });
   };
-  const squads = fam.data?.squads ?? [];
+  const groups = fam.data?.squads ?? [];
+  const home = fam.data?.home ?? null;
+  const squads = groups.filter((g) => g.kind === 'squad');
   const SQUAD_ROW = 46;
   const squadH = Math.max(row, 70 + Math.max(1, squads.length) * SQUAD_ROW);
+  // one line of a group: up to two overlapping avatars, a "+N" bubble, the name
+  const groupRow = (sq: (typeof groups)[number], from: 'family' | 'squads' = 'family') => {
+    const people = sq.members.filter((m) => m.status === 'accepted');
+    return (
+      <Pressable key={sq.id} onPress={() => openFamily(sq.id, from)} accessibilityRole="button" accessibilityLabel={sq.name} style={{ height: SQUAD_ROW - 4, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          {people.slice(0, 2).map((m, i) => (
+            <View key={m.userId} style={{ marginLeft: i === 0 ? 0 : -12 }}><Avatar id={m.userId} name={m.name} url={m.avatar} size={34} /></View>
+          ))}
+          {people.length > 2 ? (
+            <View style={{ marginLeft: -12, minWidth: 34, height: 34, borderRadius: 17, paddingHorizontal: 6, backgroundColor: 'rgba(255,255,255,0.75)', borderWidth: 2, borderColor: th.card, alignItems: 'center', justifyContent: 'center' }}>
+              <Text plain weight={800} size={13} style={{ color: th.onTint }}>+{people.length - 2}</Text>
+            </View>
+          ) : null}
+        </View>
+        <Text weight={800} size={16} numberOfLines={1} style={{ flex: 1, color: th.onTint }}>{sq.name}</Text>
+      </Pressable>
+    );
+  };
   const familyTile = (
-    <View ref={familyRef} collapsable={false} style={{ width: sideW, height: squadH }}>
-            <Tile index={1} width={sideW} height={squadH} tone="apricot" onPress={() => openFamily()} accessibilityLabel={t('family.tab')}>
+    <View ref={familyRef} collapsable={false} style={{ width: sideW, height: row }}>
+            <Tile index={1} width={sideW} height={row} tone="apricot" onPress={() => (home ? openFamily(home.id) : setCreating('family'))} accessibilityLabel={t('family.household')}>
               <View style={pad}>
-                <TileHeader ink={th.onTint} title={t('family.tab')} addLabel={t('family.createTitle')} onAdd={() => setCreating(true)} />
-                {squads.length > 0 ? (
-                  <View style={{ flex: 1, gap: 4 }}>
-                    {squads.map((sq) => {
-                      const people = sq.members.filter((m) => m.status === 'accepted');
-                      return (
-                        <Pressable key={sq.id} onPress={() => openFamily(sq.id)} accessibilityRole="button" accessibilityLabel={sq.name} style={{ height: SQUAD_ROW - 4, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                            {people.slice(0, 2).map((m, i) => (
-                              <View key={m.userId} style={{ marginLeft: i === 0 ? 0 : -12 }}><Avatar id={m.userId} name={m.name} url={m.avatar} size={34} /></View>
-                            ))}
-                            {people.length > 2 ? (
-                              <View style={{ marginLeft: -12, minWidth: 34, height: 34, borderRadius: 17, paddingHorizontal: 6, backgroundColor: 'rgba(255,255,255,0.75)', borderWidth: 2, borderColor: th.card, alignItems: 'center', justifyContent: 'center' }}>
-                                <Text plain weight={800} size={13} style={{ color: th.onTint }}>+{people.length - 2}</Text>
-                              </View>
-                            ) : null}
-                          </View>
-                          <Text weight={800} size={16} numberOfLines={1} style={{ flex: 1, color: th.onTint }}>{sq.name}</Text>
-                        </Pressable>
-                      );
-                    })}
-                  </View>
-                ) : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="nav-family" size={56} /></View>}
+                <TileHeader ink={th.onTint} title={t('family.household')} addLabel={t('family.createFamily')} onAdd={home ? undefined : () => setCreating('family')} />
+                {home ? <View style={{ flex: 1, justifyContent: 'center' }}>{groupRow(home)}</View> : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="nav-family" size={56} /></View>}
+              </View>
+            </Tile>
+    </View>
+  );
+  const squadsTile = (
+    <View ref={squadsRef} collapsable={false} style={{ width: sideW, height: squadH }}>
+            <Tile index={2} width={sideW} height={squadH} tone="aqua" onPress={() => openFamily(squads[0]?.id, 'squads')} accessibilityLabel={t('family.tab')}>
+              <View style={pad}>
+                <TileHeader ink={th.onTint} title={t('family.tab')} addLabel={t('family.createTitle')} onAdd={() => setCreating('squad')} />
+                {squads.length > 0 ? <View style={{ flex: 1, gap: 4 }}>{squads.map((sq) => groupRow(sq, 'squads'))}</View> : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="nav-circle" size={56} /></View>}
               </View>
             </Tile>
     </View>
@@ -151,7 +163,7 @@ export default function Circle() {
   };
   const friendsTile = (
     <View ref={friendsRef} collapsable={false} style={{ width: sideW, height: row }}>
-            <Tile index={2} width={sideW} height={row} tone="periwinkle" onPress={openFriends} accessibilityLabel={t('family.friends')}>
+            <Tile index={3} width={sideW} height={row} tone="periwinkle" onPress={openFriends} accessibilityLabel={t('family.friends')}>
               <View style={pad}>
                 <TileHeader ink={th.onTint} title={t('family.friends')} addLabel={t('bd.addTitle')} onAdd={() => setAddingFriend(true)} />
                 {friends.length === 0 ? <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="tab-members" size={56} /></View> : (
@@ -174,14 +186,14 @@ export default function Circle() {
             {wide ? (
               <View style={{ flexDirection: 'row', gap: BENTO_GAP, alignItems: 'flex-start' }}>
                 {heroTile}
-                <View style={{ gap: BENTO_GAP }}>{familyTile}<View style={{ flexDirection: 'row', gap: BENTO_GAP }}>{friendsTile}</View></View>
+                <View style={{ gap: BENTO_GAP }}>{familyTile}{squadsTile}<View style={{ flexDirection: 'row', gap: BENTO_GAP }}>{friendsTile}</View></View>
               </View>
-            ) : <>{heroTile}{familyTile}<View style={{ flexDirection: 'row', gap: BENTO_GAP }}>{friendsTile}</View></>}
+            ) : <>{heroTile}{familyTile}{squadsTile}<View style={{ flexDirection: 'row', gap: BENTO_GAP }}>{friendsTile}</View></>}
           </>
         ) : null}
       </View>
       <FamilyInviteSheet visible={inviting} onClose={() => setInviting(false)} familyId={family?.id ?? null} />
-      <FamilyCreateSheet visible={creating} onClose={() => setCreating(false)} />
+      <FamilyCreateSheet visible={creating !== null} kind={creating ?? 'squad'} onClose={() => setCreating(null)} />
       <AddFriendSheet visible={addingFriend} onClose={() => setAddingFriend(false)} />
     </Screen>
   );

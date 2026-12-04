@@ -5,15 +5,19 @@ import { supabase } from '@/lib/supabase';
 
 export type FamilyMember = { userId: string; name: string; avatar: string | null; handle: string; interests: string[]; role: 'admin' | 'member'; status: 'pending' | 'accepted' };
 export type FamilyInvite = { familyId: string; familyName: string; inviterName: string };
-export type Squad = { id: string; name: string; isAdmin: boolean; members: FamilyMember[] };
+export type GroupKind = 'family' | 'squad';
+/** A family (only one per person, members share and edit each other's dogs) or a squad (any number, for going out together). */
+export type Squad = { id: string; name: string; kind: GroupKind; isAdmin: boolean; members: FamilyMember[] };
 export type FamilyState = {
   /** the squad shown now (the one asked for, else the first), if any */
-  family: { id: string; name: string } | null;
+  family: { id: string; name: string; kind: GroupKind } | null;
   /** its members (accepted first, then open invitations) */
   members: FamilyMember[];
   isAdmin: boolean;
-  /** every squad I belong to (accepted) */
+  /** every group I belong to (accepted): my family first, then the squads */
   squads: Squad[];
+  /** my one family, if any */
+  home: Squad | null;
   /** everyone in any of my squads (accepted, not me), each person once */
   mates: FamilyMember[];
   /** invitations waiting for my answer */
@@ -31,7 +35,7 @@ export function useFamily(id?: string | null) {
       if (error) throw error;
       const [{ data: fams, error: e1 }, { data: profs, error: e2 }] = rows.length
         ? await Promise.all([
-            supabase.from('families').select('id, name').in('id', [...new Set(rows.map((r) => r.family_id))]),
+            supabase.from('families').select('id, name, kind').in('id', [...new Set(rows.map((r) => r.family_id))]),
             supabase.from('profiles').select('id, display_name, avatar_url, handle, interests').in('id', [...new Set(rows.flatMap((r) => [r.user_id, r.invited_by].filter((x): x is string => !!x)))]),
           ])
         : [{ data: [], error: null }, { data: [], error: null }];
@@ -47,16 +51,18 @@ export function useFamily(id?: string | null) {
       const squads: Squad[] = mineRows.map((m) => ({
         id: m.family_id,
         name: fam.get(m.family_id)?.name ?? '',
+        kind: (fam.get(m.family_id)?.kind ?? 'squad') as GroupKind,
         isAdmin: m.role === 'admin',
         members: rows.filter((r) => r.family_id === m.family_id).map(member).sort((a, b) => Number(a.status === 'pending') - Number(b.status === 'pending')),
       }));
+      squads.sort((a, b) => Number(b.kind === 'family') - Number(a.kind === 'family'));
       const mates: FamilyMember[] = [];
       for (const sq of squads) for (const m of sq.members) if (m.status === 'accepted' && m.userId !== userId && !mates.some((x) => x.userId === m.userId)) mates.push(m);
       return { squads, mates, invites };
     },
     select: (d): FamilyState => {
       const cur = d.squads.find((x) => x.id === id) ?? d.squads[0] ?? null;
-      return { family: cur ? { id: cur.id, name: cur.name } : null, members: cur?.members ?? [], isAdmin: cur?.isAdmin ?? false, squads: d.squads, mates: d.mates, invites: d.invites };
+      return { family: cur ? { id: cur.id, name: cur.name, kind: cur.kind } : null, members: cur?.members ?? [], isAdmin: cur?.isAdmin ?? false, squads: d.squads, home: d.squads.find((x) => x.kind === 'family') ?? null, mates: d.mates, invites: d.invites };
     },
   });
 }
@@ -72,12 +78,12 @@ function useFamilyMutation<V>(fn: (v: V) => Promise<void>) {
   });
 }
 
-/** Create a squad; resolves to its id. */
+/** Create a family or a squad; resolves to its id. */
 export function useCreateFamily() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (name: string): Promise<string> => {
-      const { data, error } = await supabase.rpc('create_squad', { p_name: name });
+    mutationFn: async ({ name, kind }: { name: string; kind: GroupKind }): Promise<string> => {
+      const { data, error } = await supabase.rpc('create_squad', { p_name: name, p_kind: kind });
       if (error) throw error;
       return data as unknown as string;
     },
@@ -115,7 +121,7 @@ export const useLeaveFamily = () =>
     if (error) throw error;
   });
 
-export type FamilyPreview = { name: string; members: number; expired: boolean; already_in_family: boolean };
+export type FamilyPreview = { name: string; kind: GroupKind; members: number; expired: boolean; already_in_family: boolean };
 
 /** Look a family up by its invite code before joining; null when no family has that code. */
 export async function peekFamily(code: string): Promise<FamilyPreview | null> {

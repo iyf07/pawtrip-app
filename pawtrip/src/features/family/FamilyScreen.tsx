@@ -2,7 +2,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
-import { useFamily } from '@/api/family';
+import { useFamily, type GroupKind } from '@/api/family';
 import { Chip } from '@/components/ui/Chip';
 import { Icon } from '@/components/ui/Icon';
 import { BackButton, Header, Screen } from '@/components/ui/Screen';
@@ -27,14 +27,15 @@ export function FamilyScreen() {
   const fam = useFamily(picked);
   const [editMode, setEditMode] = useState(false); // edit mode: members can be removed, the name can be changed
   const [menu, setMenu] = useState(false);
-  const [creating, setCreating] = useState(false);
+  const [creating, setCreating] = useState<GroupKind | null>(null);
   const [joining, setJoining] = useState(false);
   const name = fam.data?.family?.name;
   const squads = fam.data?.squads ?? [];
-  const edit = fam.data?.isAdmin ? <RoundButton icon={editMode ? 'ui-save' : 'ui-pencil'} label={editMode ? t('family.done') : t('family.edit')} onPress={() => setEditMode((v) => !v)} /> : null;
+  const isFamily = fam.data?.family?.kind === 'family';
+  const edit = fam.data?.isAdmin ? <RoundButton icon={editMode ? 'ui-save' : 'ui-pencil'} label={editMode ? t('family.done') : t(isFamily ? 'family.editF' : 'family.edit')} onPress={() => setEditMode((v) => !v)} /> : null;
   const right = fam.data?.family ? <View style={{ flexDirection: 'row', gap: 8 }}>{edit}<RoundButton label={t('family.createTitle')} onPress={() => setMenu(true)} /></View> : null;
   return (
-    <Screen nav size="narrow" top={<Header title={t('family.title')} subtitle={name} sideWidth={squads.length ? 84 : 64} showLeftInShell left={<BackButton label={t('nav.back')} onPress={() => runContainerReturn('family', () => goBackTo('/circle'))} />} right={right} />}>
+    <Screen nav size="narrow" top={<Header title={t(isFamily ? 'family.household' : 'family.title')} subtitle={name} sideWidth={squads.length ? 84 : 64} showLeftInShell left={<BackButton label={t('nav.back')} onPress={() => runContainerReturn('family', () => goBackTo('/circle'))} />} right={right} />}>
       {squads.length > 1 ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingTop: 8 }}>
           {squads.map((s) => <Chip key={s.id} label={s.name} on={s.id === fam.data?.family?.id} onPress={() => { setEditMode(false); setPicked(s.id); }} />)}
@@ -43,11 +44,12 @@ export function FamilyScreen() {
       <FamilyPanel editMode={editMode} familyId={picked} onCreated={(id) => { setEditMode(false); setPicked(id); }} onLeft={() => { setEditMode(false); setPicked(null); }} />
       <Sheet visible={menu} onClose={() => setMenu(false)}>
         <View style={{ flexDirection: 'row', gap: BENTO_GAP }}>
-          <BentoAction icon={<Icon name="nav-family" size={56} />} label={t('family.createTitle')} onPress={() => { setMenu(false); setCreating(true); }} />
-          <BentoAction icon={<Icon name="ui-key" size={56} />} label={t('family.joinCode')} onPress={() => { setMenu(false); setJoining(true); }} />
+          {fam.data?.home ? null : <BentoAction icon={<Icon name="nav-family" size={48} />} label={t('family.createFamily')} onPress={() => { setMenu(false); setCreating('family'); }} />}
+          <BentoAction icon={<Icon name="nav-circle" size={48} />} label={t('family.createTitle')} onPress={() => { setMenu(false); setCreating('squad'); }} />
+          <BentoAction icon={<Icon name="ui-key" size={48} />} label={t('family.joinCode')} onPress={() => { setMenu(false); setJoining(true); }} />
         </View>
       </Sheet>
-      <FamilyCreateSheet visible={creating} onClose={() => setCreating(false)} onCreated={(id) => { setEditMode(false); setPicked(id); }} />
+      <FamilyCreateSheet visible={creating !== null} kind={creating ?? 'squad'} onClose={() => setCreating(null)} onCreated={(id) => { setEditMode(false); setPicked(id); }} />
       <JoinFamilySheet visible={joining} onClose={() => setJoining(false)} />
     </Screen>
   );

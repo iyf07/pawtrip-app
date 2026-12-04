@@ -66,7 +66,7 @@ export default function Circle() {
   const SQUAD_ROW = 46;
   const squadH = Math.max(row, 70 + Math.max(1, squads.length) * SQUAD_ROW);
   // one line of a group: up to two overlapping avatars, a "+N" bubble, the name
-  const groupRow = (sq: (typeof groups)[number], from: 'family' | 'squads' = 'family') => {
+  const groupRow = (sq: (typeof groups)[number], from: 'family' | 'squads' = 'family', showName = true) => {
     const people = sq.members.filter((m) => m.status === 'accepted');
     return (
       <Pressable key={sq.id} onPress={() => openFamily(sq.id, from)} accessibilityRole="button" accessibilityLabel={sq.name} style={{ height: SQUAD_ROW - 4, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
@@ -80,7 +80,7 @@ export default function Circle() {
             </View>
           ) : null}
         </View>
-        <Text weight={800} size={16} numberOfLines={1} style={{ flex: 1, color: th.onTint }}>{sq.name}</Text>
+        {showName ? <Text weight={800} size={16} numberOfLines={1} style={{ flex: 1, color: th.onTint }}>{sq.name}</Text> : null}
       </Pressable>
     );
   };
@@ -88,8 +88,8 @@ export default function Circle() {
     <View ref={familyRef} collapsable={false} style={{ width: sideW, height: row }}>
             <Tile index={1} width={sideW} height={row} tone="apricot" onPress={() => (home ? openFamily(home.id) : setCreating('family'))} accessibilityLabel={t('family.household')}>
               <View style={pad}>
-                <TileHeader ink={th.onTint} title={t('family.household')} addLabel={home ? t('family.addDog') : t('family.createFamily')} onAdd={() => (home ? setAddMenu(true) : setCreating('family'))} />
-                {home ? <View style={{ flex: 1, justifyContent: 'center' }}>{groupRow(home)}</View> : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="nav-family" size={56} /></View>}
+                <TileHeader ink={th.onTint} title={home ? `${t('family.household')} · ${home.name}` : t('family.household')} addLabel={home ? t('family.addDog') : t('family.createFamily')} onAdd={() => (home ? setAddMenu(true) : setCreating('family'))} />
+                {home ? <View style={{ flex: 1, justifyContent: 'center' }}>{groupRow(home, 'family', false)}</View> : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="nav-family" size={56} /></View>}
               </View>
             </Tile>
     </View>

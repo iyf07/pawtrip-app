@@ -112,6 +112,8 @@ Collections are plural, one item adds `[id]`: `/` (trip list), `/trips/new`, `/t
 
 ## 5. Decisions (append; never silently rewrite — mark old ones "superseded by …")
 
+- 2026-12-03: User selected pizza `exec-ca778d23-ab98-4fdc-8dcd-5d087ce76938.png` and pasta `exec-cb35c6cf-96aa-44cf-a727-359f1b606cf1.png` explicitly; those images supersede later variants.
+
 - 2026-12-03: User rejected isolated red pizza dots and requested burger height between prior versions and more natural spaghetti sauce; paw size stays medium.
 
 - 2026-12-03: User requested a shorter hamburger and curry with naan on one plate for the Indian food icon.
@@ -203,6 +205,8 @@ Process
 All icons are to be redone/checked against `docs/icon-style-rules.md` (rules 1–8 + prompt template + QA list). The user generates art with ChatGPT; agents only maintain the rules, QA and wire files in. Paw colour = category (palette only), one paw per icon blended in, one outline colour/weight, white sticker border, flat fills, 1024/80%, faces only on dog icons (mascot). Cut 8 unused icons; redo `scale-*`, `ui-*`, food `int-*` first. Supersedes the "do not redo icons without asking" rule for these groups only.
 
 ## 6. State of the project (update whenever it changes)
+
+- 2026-12-03: User-selected pizza and pasta deployed to Expo `7yzsso8onn`, app commit `8db5c8f`; production domain serves the exported bundle. Next food icons: Thai, Mediterranean and dessert.
 
 - 2026-12-03: Refined pizza toppings, hamburger height and spaghetti sauce deployed to Expo `8d8ud0v2rl`, app commit `3af049e`; production served the expected bundle.
 
@@ -376,7 +380,7 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 ### 8.2 Active work (claims) — add a row when you start, delete it when you finish
 | Since | Agent | What | Files / area | Status |
 |---|---|---|---|---|
-| 2026-12-03 | Codex | Redesign pizza and pasta with truly integrated paws | int-pizza, int-italian assets and icon rules | In progress |
+| 2026-12-03 | Codex | Redraw remaining food interest icons | int-thai, int-mediterranean, int-dessert assets | In progress |
 
 
 
@@ -1113,3 +1117,6 @@ Generated American, Indian and Vietnamese food icons individually; enlarged the 
 Replaced the pizza's isolated red dots with mushrooms and basil, raised the hamburger to a middle height, and changed the spaghetti's sauce into simple swirls while retaining medium paw motifs. Original PNGs are in `/Users/ivan/workplace/icons/2026-12-03-food-refinements/`; food sheet checked at 24/48px, local app inspected, tsc and ESLint passed. Deployed Expo `8d8ud0v2rl`, app commit `3af049e`, and verified production bundle. Claim released; remaining icon groups are unfinished.
 - later 33: tab pages slide by order (home < trips < circle < profile < settings; `goTab` sets `slideDirection()`, the push interpolator mirrors for lower indexes). Family/squad page title is "家庭 · 名字"/"小队 · 名字"; a family's plus offers add dog / invite member / join with code (no "create squad"), a family page has no invite box; an empty squads tile opens the create sheet instead of the family. Backend audit with rolled-back SQL runs as each user: the `dogs_keep_owner` trigger blocked moving dogs to the admin (fixed with a transaction-local flag `pawtrip.owner_move` set only inside the family functions; migrations 150000/160000). The old no-argument family functions were dropped on the user's go-ahead (migration 20261203170000).
 - later 34: dog page hides edit unless the dog is mine or in my family (`useDogRights`), delete for owner or my family's admin; family page interests label by kind; title empty while loading.
+
+### 2026-12-03 (Codex) — user-selected pizza and pasta
+User chose exact pizza and pasta images; originals copied to `/Users/ivan/workplace/icons/2026-12-03-user-selected/`. Cleaned 512/1024 assets, checked local app and passed tsc/eslint. Deployed Expo `7yzsso8onn`, app commit `8db5c8f`, and verified production bundle. Continuing remaining food icons.

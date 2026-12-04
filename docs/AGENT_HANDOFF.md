@@ -1075,3 +1075,6 @@ Decision (user): a person can be in several families; shown as **小队 / Squad*
 
 ### 2026-12-03 (Codex) — food interest icons, batch 1
 Regenerated Chinese, Japanese and pizza individually with integrated medium paw details; originals are in `/Users/ivan/workplace/icons/2026-12-03-food-1/`. Cleaned into 512/1024 PNGs and compared the food set at 24px and 48px; profile inspected, but its current test account has no selected interests. tsc and ESLint passed. Expo `dbsv3l5qwo`, app commit `6cea731`, verified on the production domain. Remaining food icons and non-mascot groups still need work; claim released.
+
+### 2026-12-03 (Claude, local, later 26) — circle lists squads, family title uses a subtitle
+Circle: the squad tile is titled "小队" and lists one row per squad (up to two overlapping member avatars, a "+N" for the rest, the squad name); the tile grows with the number of squads; tapping a row opens `/family?id=…`, the plus creates a squad. Squad page: header title "小队" with the squad's name as the subtitle (a long list of squads would not fit a title). Not seen signed-in.

@@ -1,11 +1,11 @@
 import { router } from 'expo-router';
 import { useRef, useState, type ComponentRef } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { useBuddies } from '@/api/buddies';
 import { useMyDogs } from '@/api/dogs';
 import { useFamily } from '@/api/family';
-import { Avatar, DogAvatar } from '@/components/ui/Avatar';
+import { Avatar } from '@/components/ui/Avatar';
 import { Icon } from '@/components/ui/Icon';
 import { PressScale } from '@/components/ui/PressScale';
 import { Header, Screen } from '@/components/ui/Screen';
@@ -50,7 +50,6 @@ export default function Circle() {
   const list = dogs.data ?? [];
   const friends = (buddies.data ?? []).filter((b) => b.status === 'accepted');
   const family = fam.data?.family ?? null;
-  const members = fam.data?.members ?? [];
   const pad = { flex: 1, padding: 18, gap: 6 } as const;
   const plus = (onPress: () => void, label: string) => (
     <PressScale onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={6} style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: 'rgba(255,255,255,0.7)', alignItems: 'center', justifyContent: 'center' }}>
@@ -89,38 +88,55 @@ export default function Circle() {
             </Tile>
     </View>
   );
-  const openFamily = () => {
-    if (!familyRef.current) return router.push('/family');
+  const openFamily = (id?: string) => {
+    const go = () => router.push(id ? { pathname: '/family', params: { id } } : '/family');
+    if (!familyRef.current) return go();
     // if the measurement never answers (some phones), just go
     let answered = false;
-    const fallback = setTimeout(() => { if (!answered) { answered = true; router.push('/family'); } }, 250);
+    const fallback = setTimeout(() => { if (!answered) { answered = true; go(); } }, 250);
     familyRef.current.measureInWindow((x, y, w, h) => {
       if (answered) return;
       answered = true;
       clearTimeout(fallback);
-      if (!w || !h) return router.push('/family');
-      runContainerTransform({ x, y, width: w, height: h, color: th.apricot, radius: 24 }, () => router.push('/family'), 'family');
+      if (!w || !h) return go();
+      runContainerTransform({ x, y, width: w, height: h, color: th.apricot, radius: 24 }, go, 'family');
     });
   };
+  const squads = fam.data?.squads ?? [];
+  const SQUAD_ROW = 46;
+  const squadH = Math.max(row, 70 + Math.max(1, squads.length) * SQUAD_ROW);
   const familyTile = (
-    <View ref={familyRef} collapsable={false} style={{ width: sideW, height: row }}>
-            <Tile index={1} width={sideW} height={row} tone="apricot" onPress={openFamily} accessibilityLabel={t('family.tab')}>
+    <View ref={familyRef} collapsable={false} style={{ width: sideW, height: squadH }}>
+            <Tile index={1} width={sideW} height={squadH} tone="apricot" onPress={() => openFamily()} accessibilityLabel={t('family.tab')}>
               <View style={pad}>
-                <TileHeader ink={th.onTint} title={family ? `${t('family.tab')} · ${family.name}${(fam.data?.squads.length ?? 0) > 1 ? ` +${(fam.data?.squads.length ?? 1) - 1}` : ''}` : t('family.tab')} addLabel={family ? t('family.invite') : t('family.createTitle')} onAdd={() => (family ? setInviting(true) : setCreating(true))} />
-                {family ? (
-                  <View style={{ flex: 1, justifyContent: 'center' }}>
-                    <View style={{ flex: 1 }}>
-                      <PeopleRow ink={th.onTint} groups={[
-                        members.map((m) => ({ key: m.userId, name: m.name, avatar: <Avatar id={m.userId} name={m.name} url={m.avatar} size={34} /> })),
-                        list.map((d) => ({ key: d.id, name: d.name, avatar: <DogAvatar url={d.photo_url} size={34} /> })),
-                      ]} />
-                    </View>
+                <TileHeader ink={th.onTint} title={t('family.tab')} addLabel={t('family.createTitle')} onAdd={() => setCreating(true)} />
+                {squads.length > 0 ? (
+                  <View style={{ flex: 1, gap: 4 }}>
+                    {squads.map((sq) => {
+                      const people = sq.members.filter((m) => m.status === 'accepted');
+                      return (
+                        <Pressable key={sq.id} onPress={() => openFamily(sq.id)} accessibilityRole="button" accessibilityLabel={sq.name} style={{ height: SQUAD_ROW - 4, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                            {people.slice(0, 2).map((m, i) => (
+                              <View key={m.userId} style={{ marginLeft: i === 0 ? 0 : -12 }}><Avatar id={m.userId} name={m.name} url={m.avatar} size={34} /></View>
+                            ))}
+                            {people.length > 2 ? (
+                              <View style={{ marginLeft: -12, minWidth: 34, height: 34, borderRadius: 17, paddingHorizontal: 6, backgroundColor: 'rgba(255,255,255,0.75)', borderWidth: 2, borderColor: th.card, alignItems: 'center', justifyContent: 'center' }}>
+                                <Text plain weight={800} size={13} style={{ color: th.onTint }}>+{people.length - 2}</Text>
+                              </View>
+                            ) : null}
+                          </View>
+                          <Text weight={800} size={16} numberOfLines={1} style={{ flex: 1, color: th.onTint }}>{sq.name}</Text>
+                        </Pressable>
+                      );
+                    })}
                   </View>
                 ) : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="nav-family" size={56} /></View>}
               </View>
             </Tile>
     </View>
   );
+
   const openFriends = () => {
     if (!friendsRef.current) return router.push('/friends');
     let answered = false;

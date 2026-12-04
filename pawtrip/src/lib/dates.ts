@@ -45,3 +45,15 @@ export function datesLabel(start: string, end: string, locale: string) {
 
 export const weekdayShort = (iso: string, locale: string) =>
   parseIso(iso).toLocaleDateString(locale, { weekday: 'short' });
+
+/** Minutes since midnight right now in a time zone (the trip's), for "what is on now". */
+export function nowMinutesIn(tz: string | null | undefined): number {
+  try {
+    const parts = new Intl.DateTimeFormat('en-GB', { timeZone: tz || undefined, hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date());
+    const num = (type: string) => Number(parts.find((p) => p.type === type)?.value ?? 0);
+    return (num('hour') % 24) * 60 + num('minute');
+  } catch {
+    const d = new Date();
+    return d.getHours() * 60 + d.getMinutes();
+  }
+}

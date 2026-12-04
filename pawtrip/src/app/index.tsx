@@ -20,7 +20,7 @@ import { useTimeFmt } from '@/hooks/use-prefs';
 import { useLayout } from '@/hooks/use-layout';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
-import { buildDays, datesLabel, daysBetween, todayIso } from '@/lib/dates';
+import { buildDays, datesLabel, daysBetween, nowMinutesIn, todayIso } from '@/lib/dates';
 import { cityState } from '@/lib/place';
 import { tempOut, useWeather } from '@/lib/weather';
 
@@ -50,19 +50,19 @@ export default function Home() {
   const underway = !!trip && trip.start_date <= today;
   const weather = useWeather({ id: trip?.id ?? '', lat: trip?.lat ?? null, lon: trip?.lon ?? null, tz: trip?.tz ?? 'UTC' }, days);
   const items = useItems(trip?.id, days).items;
-  const rows = useMemo(() => dayItems(items, dayIdx).sort((a, b) => (a.start ?? 0) - (b.start ?? 0)), [items, dayIdx]);
   const wx = weather.data?.[days[dayIdx] ?? ''];
   const unit = settings.data?.temp_unit === 'C' ? 'C' : 'F';
 
   const { col, row: phoneRow } = bentoUnits(width);
-  const half = Math.max(0, (width - BENTO_GAP) / 2);
   const row = wide ? Math.round(((width - 3 * BENTO_GAP) / 4) * 0.9) : phoneRow;
-  const sideW = wide ? half : col * 2 + BENTO_GAP;
+  // one box: half the width on a phone, a quarter of the wide column
+  const box = wide ? Math.round((width - 3 * BENTO_GAP) / 4) : col;
   const pad = { flex: 1, padding: 18, gap: 6 } as const;
   const people = (trip?.trip_members ?? []).map((m) => ({ id: m.user_id, name: m.profiles?.display_name, url: m.profiles?.avatar_url }));
 
   // a slim strip, not a poster: the countdown, the name, who is coming
   const heroH = Math.round(row * 1.1);
+
   const heroTile = trip ? (
     <Tile index={0} width={width} height={heroH} tone="lavender" onPress={() => router.push({ pathname: '/trips/[id]/plan', params: { id: trip.id } })} accessibilityLabel={trip.name}>
       <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 18, padding: 18 }}>
@@ -71,7 +71,10 @@ export default function Home() {
           <Text weight={800} size={11} style={{ color: th.onTint, letterSpacing: 1.3, textTransform: 'uppercase' }}>{underway ? t('home.dayOf', { n: days.length }) : t('home.daysTo')}</Text>
         </View>
         <View style={{ flex: 1, minWidth: 0, gap: 8 }}>
-          <Text weight={800} size={11} numberOfLines={1} style={{ color: th.onTint, opacity: 0.8, letterSpacing: 1.3, textTransform: 'uppercase' }}>{[datesLabel(trip.start_date, trip.end_date, locale), cityState(trip.place)].filter(Boolean).join(' · ')}</Text>
+          <View style={{ gap: 2 }}>
+            <Text weight={800} size={11} numberOfLines={1} style={{ color: th.onTint, opacity: 0.8, letterSpacing: 1.3, textTransform: 'uppercase' }}>{datesLabel(trip.start_date, trip.end_date, locale)}</Text>
+            {cityState(trip.place) ? <Text weight={800} size={11} numberOfLines={2} style={{ color: th.onTint, opacity: 0.8, letterSpacing: 1.3, textTransform: 'uppercase' }}>{cityState(trip.place)}</Text> : null}
+          </View>
           <Text weight={800} size={22} numberOfLines={2} style={{ color: th.onTint, lineHeight: 26 }}>{trip.name}</Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <AvatarStack people={people} max={5} size={28} />
@@ -89,7 +92,7 @@ export default function Home() {
   );
 
   const weatherTile = (
-    <Tile index={1} width={sideW} height={row} tone="tint">
+    <Tile index={1} width={box} height={row} tone="tint">
       <View style={pad}>
         <TileHeader ink={th.onTint} title={t('home.weather')} />
         {wx ? (
@@ -105,16 +108,33 @@ export default function Home() {
     </Tile>
   );
 
-  const timelineCard = (
-    <BentoCard index={2} title={t('home.today')}>
-      {rows.length === 0 ? <View style={{ alignItems: 'center', paddingVertical: 14 }}><Icon name="empty-day" size={72} /></View> : rows.slice(0, 5).map((it, i) => (
-        <View key={it.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 6, borderTopWidth: i ? 1.5 : 0, borderStyle: 'dashed', borderColor: th.line }}>
-          <Text weight={800} size={13} color="muted" style={{ width: 62 }}>{it.start != null ? fmtMin(it.start) : ''}</Text>
-          <CatIcon cat={it.cat} size={24} />
-          <Text weight={700} size={15} numberOfLines={1} style={{ flex: 1 }}>{it.title}</Text>
-        </View>
-      ))}
-    </BentoCard>
+  // what is on now and what comes next, across the whole trip (before it starts: just the first thing)
+  const nowLin = underway ? dayIdx * 1440 + nowMinutesIn(trip?.tz) : -1;
+  const timeline = days.flatMap((_, d) => dayItems(items, d)).sort((a, b) => a.day! * 1440 + a.start! - (b.day! * 1440 + b.start!));
+  const lin = (it: (typeof timeline)[number], which: 'start' | 'end') => it.day! * 1440 + (which === 'start' ? it.start! : it.end ?? it.start! + 60);
+  const currentIt = nowLin >= 0 ? timeline.find((it) => lin(it, 'start') <= nowLin && nowLin < lin(it, 'end')) : undefined;
+  const nextIt = timeline.find((it) => lin(it, 'start') > nowLin);
+  const shown = [currentIt, nextIt].filter((x): x is (typeof timeline)[number] => !!x);
+  const whenOf = (it: (typeof timeline)[number]) => `${it.day !== dayIdx || !underway ? `${datesLabel(days[it.day!], days[it.day!], locale)} ` : ''}${fmtMin(it.start!)}`;
+  const scheduleTile = (
+    <Tile index={2} width={box} height={row} tone="butter" onPress={trip ? () => router.push({ pathname: '/trips/[id]/plan', params: { id: trip.id } }) : undefined} accessibilityLabel={t('home.today')}>
+      <View style={pad}>
+        <TileHeader ink={th.onTint} title={t('home.today')} />
+        {shown.length === 0 ? <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="empty-day" size={56} /></View> : (
+          <View style={{ flex: 1, justifyContent: 'center', gap: 10 }}>
+            {shown.map((it) => (
+              <View key={it.id} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
+                <View style={{ width: 8, height: 8, borderRadius: 4, marginTop: 5, backgroundColor: it === currentIt ? th.danger : th.line }} />
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text weight={800} size={11} numberOfLines={1} style={{ color: th.onTint, opacity: 0.7 }}>{whenOf(it)}</Text>
+                  <Text weight={800} size={14} numberOfLines={2} style={{ color: th.onTint, lineHeight: 17 }}>{it.title}</Text>
+                </View>
+              </View>
+            ))}
+          </View>
+        )}
+      </View>
+    </Tile>
   );
 
   // Gemini's ideas for the day (cached per trip day on the server); the dashed skeleton shows until they arrive or when the model is unavailable
@@ -147,7 +167,7 @@ export default function Home() {
       ))}
     </BentoCard>
   ) : (
-    <Tile index={4} width={wide ? sideW : width} height={Math.round(row * 0.8)} dashed accessibilityLabel={t('home.recommend')}>
+    <Tile index={4} width={wide ? box * 2 + BENTO_GAP : width} height={Math.round(row * 0.8)} dashed accessibilityLabel={t('home.recommend')}>
       <View style={{ flex: 1, padding: 18, gap: 10 }}>
         <TileHeader title={t('home.recommend')} />
         <View style={{ flex: 1, justifyContent: 'center', gap: 8 }}>
@@ -166,16 +186,12 @@ export default function Home() {
             {heroTile}
             {wide ? (
               <View style={{ flexDirection: 'row', gap: BENTO_GAP, alignItems: 'flex-start' }}>
-                <View style={{ flex: 1, minWidth: 0 }}>{timelineCard}</View>
-                <View style={{ gap: BENTO_GAP, width: sideW }}>
-                  <View style={{ flexDirection: 'row', gap: BENTO_GAP }}>{weatherTile}</View>
-                  {recommendTile}
-                </View>
+                {weatherTile}{scheduleTile}
+                <View style={{ flex: 1, minWidth: 0 }}>{recommendTile}</View>
               </View>
             ) : (
               <>
-                <View style={{ flexDirection: 'row', gap: BENTO_GAP }}>{weatherTile}</View>
-                {timelineCard}
+                <View style={{ flexDirection: 'row', gap: BENTO_GAP }}>{weatherTile}{scheduleTile}</View>
                 {recommendTile}
               </>
             )}

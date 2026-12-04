@@ -73,11 +73,14 @@ export function FamilyInviteSheet({ visible, onClose, familyId }: { visible: boo
 }
 
 /** Name a new family and create it. */
-export function FamilyCreateSheet({ visible, onClose, onCreated, kind = 'squad' }: { visible: boolean; onClose: () => void; onCreated?: (id: string) => void; kind?: GroupKind }) {
+export function FamilyCreateSheet({ visible, onClose, onCreated, kind: wanted = 'squad' }: { visible: boolean; onClose: () => void; onCreated?: (id: string) => void; kind?: GroupKind }) {
   const { t } = useT();
   const toast = useToast();
   const create = useCreateFamily();
   const [name, setName] = useState('');
+  // keep the kind while the sheet fades out (the parent resets its own value the moment it closes)
+  const [kind, setKind] = useState(wanted);
+  if (visible && kind !== wanted) setKind(wanted);
   async function submit() {
     try {
       const id = await create.mutateAsync({ name: name.trim(), kind });

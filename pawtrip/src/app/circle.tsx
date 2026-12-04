@@ -3,8 +3,9 @@ import { useRef, useState, type ComponentRef } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { useBuddies } from '@/api/buddies';
+import { useGroupDogs } from '@/api/dogs';
 import { useFamily, type GroupKind } from '@/api/family';
-import { Avatar } from '@/components/ui/Avatar';
+import { Avatar, DogAvatar } from '@/components/ui/Avatar';
 import { Icon } from '@/components/ui/Icon';
 import { Header, Screen } from '@/components/ui/Screen';
 import { Sheet } from '@/components/ui/Sheet';
@@ -60,6 +61,7 @@ export default function Circle() {
       runContainerTransform({ x, y, width: w, height: h, color: th.apricot, radius: 24 }, go, 'family');
     });
   };
+  const dogsOf = useGroupDogs();
   const groups = fam.data?.squads ?? [];
   const home = fam.data?.home ?? null;
   const squads = groups.filter((g) => g.kind === 'squad');
@@ -68,6 +70,7 @@ export default function Circle() {
   // one line of a group: up to two overlapping avatars, a "+N" bubble, the name
   const groupRow = (sq: (typeof groups)[number], from: 'family' | 'squads' = 'family', showName = true) => {
     const people = sq.members.filter((m) => m.status === 'accepted');
+    const pets = dogsOf(sq);
     return (
       <Pressable key={sq.id} onPress={() => openFamily(sq.id, from)} accessibilityRole="button" accessibilityLabel={sq.name} style={{ height: SQUAD_ROW - 4, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -80,6 +83,18 @@ export default function Circle() {
             </View>
           ) : null}
         </View>
+        {pets.length > 0 ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            {pets.slice(0, 2).map((d, i) => (
+              <View key={d.id} style={{ marginLeft: i === 0 ? 0 : -12 }}><DogAvatar url={d.photo_url} size={34} border={2} /></View>
+            ))}
+            {pets.length > 2 ? (
+              <View style={{ marginLeft: -12, minWidth: 34, height: 34, borderRadius: 17, paddingHorizontal: 6, backgroundColor: 'rgba(255,255,255,0.75)', borderWidth: 2, borderColor: th.card, alignItems: 'center', justifyContent: 'center' }}>
+                <Text plain weight={800} size={13} style={{ color: th.onTint }}>+{pets.length - 2}</Text>
+              </View>
+            ) : null}
+          </View>
+        ) : null}
         {showName ? <Text weight={800} size={16} numberOfLines={1} style={{ flex: 1, color: th.onTint }}>{sq.name}</Text> : null}
       </Pressable>
     );

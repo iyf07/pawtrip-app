@@ -120,3 +120,24 @@ export function useDogRights(dog: Pick<Dog, 'owner_id' | 'family_id'>) {
   const mine = !dog.owner_id || dog.owner_id === userId;
   return { canEdit: mine || inFamily, canDelete: mine || (inFamily && !!home?.isAdmin) };
 }
+
+/** The dogs of one group: a family's own dogs, or the dogs added to a squad. */
+export function useGroupDogs() {
+  const { userId } = useAuth();
+  const dogs = useMyDogs();
+  const rows = useQuery({
+    queryKey: ['dogs', 'squad-rows', userId],
+    enabled: !!userId,
+    queryFn: async () => {
+      const { data, error } = await supabase.from('squad_dogs').select('family_id, dog_id');
+      if (error) throw error;
+      return data;
+    },
+  });
+  return (group: { id: string; kind: 'family' | 'squad' }): Dog[] => {
+    const all = dogs.data ?? [];
+    if (group.kind === 'family') return all.filter((d) => d.family_id === group.id);
+    const ids = new Set((rows.data ?? []).filter((r) => r.family_id === group.id).map((r) => r.dog_id));
+    return all.filter((d) => ids.has(d.id));
+  };
+}

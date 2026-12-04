@@ -27,9 +27,10 @@ export function goTab(href: Href) {
   const from = tabIndex(lastPath);
   const to = tabIndex(typeof href === 'string' ? href : (href as { pathname?: string }).pathname ?? '');
   slide = from !== null && to !== null && to < from ? -1 : 1;
+  tabSwitch = from !== null && to !== null && from !== to;
   router.push(href, { dangerouslySingular: true });
   // only the tab switch itself slides from the left; every other push goes back to coming in from the right
-  setTimeout(() => { slide = 1; }, 700);
+  setTimeout(() => { slide = 1; tabSwitch = false; }, 700);
 }
 
 /** Left to right: home, trips, circle, then my page and settings (the avatar menu). Anything else is not a tab. */
@@ -44,7 +45,10 @@ function tabIndex(path: string): number | null {
 
 let lastPath = '/';
 let slide: 1 | -1 = 1;
+let tabSwitch = false;
 /** The page being shown now (set by the root layout), to know which way a tab switch should slide. */
 export function setCurrentPath(path: string) { lastPath = path; }
 /** 1: the new page comes in from the right; -1: from the left (going to a tab earlier in the order). */
 export function slideDirection() { return slide; }
+/** True while a switch between two tabs is animating (a gentler slide + crossfade than a push into a detail page). */
+export function isTabSwitch() { return tabSwitch; }

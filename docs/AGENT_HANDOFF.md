@@ -112,6 +112,8 @@ Collections are plural, one item adds `[id]`: `/` (trip list), `/trips/new`, `/t
 
 ## 5. Decisions (append; never silently rewrite — mark old ones "superseded by …")
 
+- 2026-12-03: User rejected isolated red pizza dots and requested burger height between prior versions and more natural spaghetti sauce; paw size stays medium.
+
 - 2026-12-03: User requested a shorter hamburger and curry with naan on one plate for the Indian food icon.
 
 - 2026-12-03: User prefers pizza paw midway between the previous large and small versions, so the medium version supersedes both.
@@ -201,6 +203,8 @@ Process
 All icons are to be redone/checked against `docs/icon-style-rules.md` (rules 1–8 + prompt template + QA list). The user generates art with ChatGPT; agents only maintain the rules, QA and wire files in. Paw colour = category (palette only), one paw per icon blended in, one outline colour/weight, white sticker border, flat fills, 1024/80%, faces only on dog icons (mascot). Cut 8 unused icons; redo `scale-*`, `ui-*`, food `int-*` first. Supersedes the "do not redo icons without asking" rule for these groups only.
 
 ## 6. State of the project (update whenever it changes)
+
+- 2026-12-03: Refined pizza toppings, hamburger height and spaghetti sauce deployed to Expo `8d8ud0v2rl`, app commit `3af049e`; production served the expected bundle.
 
 - 2026-12-03: Compact hamburger, plated Indian curry and naan, and Vietnamese pho icons deployed to Expo `c4ijakh9gh`, app commit `0702a32`; production served the expected bundle. Further food and non-mascot icons remain.
 
@@ -372,7 +376,6 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 ### 8.2 Active work (claims) — add a row when you start, delete it when you finish
 | Since | Agent | What | Files / area | Status |
 |---|---|---|---|---|
-| 2026-12-03 | Codex | Refine pizza toppings, hamburger height, spaghetti sauce | int-pizza, int-american, int-italian assets | In progress |
 
 
 
@@ -1104,3 +1107,6 @@ Generated Korean, Italian and Mexican individually, then at user request redesig
 Generated American, Indian and Vietnamese food icons individually; enlarged the pho paw, then revised the hamburger to be shorter and Indian curry/naan to share a plate per user feedback. Originals are in `/Users/ivan/workplace/icons/2026-12-03-food-3/` and `2026-12-03-food-3-revised/`. Food icons compared at 24/48px, local app inspected; tsc and ESLint passed. Expo `c4ijakh9gh`, app commit `0702a32`, verified on production domain. Claim released. Remaining food and non-mascot icons still need work.
 - later 31: the four tab pages (home, trips, circle, settings) share one column on desktop: `Screen size` is `wide` when `useLayout().wide`, and a box is a quarter of that column (trips: first card two boxes wide, 0.9 row height like home/circle; settings: its rows in two columns). Phones unchanged. Create sheet keeps its kind while fading out. Open: the user reported seeing no family in the circle although the cloud DB has every account (Ivan, Michelle, Test) in a family and RLS returns it; not reproduced, no signed-in session available.
 - later 32 (root cause of "no family shown"): `public.families` has COLUMN-level select grants (invite_code stays hidden), so the new `kind` column answered 403 on `from('families').select('id, name, kind')` and the whole family query failed. Fixed by `20261203140000_families_kind_grant.sql`. **Lesson: any new column on `families` needs `grant select (col) on public.families to authenticated`; SQL tests with count(*) do not catch it, check the browser network tab.**
+
+### 2026-12-03 (Codex) — food icon refinements
+Replaced the pizza's isolated red dots with mushrooms and basil, raised the hamburger to a middle height, and changed the spaghetti's sauce into simple swirls while retaining medium paw motifs. Original PNGs are in `/Users/ivan/workplace/icons/2026-12-03-food-refinements/`; food sheet checked at 24/48px, local app inspected, tsc and ESLint passed. Deployed Expo `8d8ud0v2rl`, app commit `3af049e`, and verified production bundle. Claim released; remaining icon groups are unfinished.

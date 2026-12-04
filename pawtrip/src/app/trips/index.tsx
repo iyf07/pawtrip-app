@@ -14,6 +14,7 @@ import { SwipeRow } from '@/components/ui/SwipeRow';
 import { Text } from '@/components/ui/Text';
 import { BENTO_GAP, BENTO_RADIUS, BentoAction, RoundButton, Tile, type Tone } from '@/features/circle/Bento';
 import { useTheme } from '@/hooks/use-theme';
+import { useLayout } from '@/hooks/use-layout';
 import { useT } from '@/i18n';
 import { datesLabel } from '@/lib/dates';
 import { cityState } from '@/lib/place';
@@ -34,8 +35,11 @@ export default function Trips() {
   const [menu, setMenu] = useState(false);
   const mineTrip = askTrip?.creator_id === userId;
   const list = trips.data ?? [];
-  const col = Math.max(0, (width - BENTO_GAP) / 2);
-  const rowH = Math.round(col * 0.95);
+  const { wide } = useLayout();
+  // the same box as the home and circle pages: a quarter of the wide column (half on a phone)
+  const col = wide ? Math.max(0, Math.round((width - 3 * BENTO_GAP) / 4)) : Math.max(0, (width - BENTO_GAP) / 2);
+  const rowH = wide ? Math.round(col * 0.9) : Math.round(col * 0.95);
+  const bigW = wide ? col * 2 + BENTO_GAP : width;
 
   const card = (trip: TripListItem, i: number, w: number, h: number) => {
     const done = trip.status === 'completed';
@@ -66,13 +70,19 @@ export default function Trips() {
     <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ gap: BENTO_GAP }}>
       {width > 0 ? (
         list.length === 0 ? (
-          <Tile index={0} width={width} height={rowH} dashed onPress={() => router.push('/trips/new')} accessibilityLabel={t('trips.new')}>
+          <Tile index={0} width={bigW} height={rowH} dashed onPress={() => router.push('/trips/new')} accessibilityLabel={t('trips.new')}>
             <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8 }}><Icon name="nav-trips" size={64} /><Text weight={800} size={16} color="link">{t('trips.new')}</Text></View>
           </Tile>
         ) : (
           <>
-            {first ? card(first, 0, width, rowH) : null}
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: BENTO_GAP }}>{rest.map((x, i) => card(x, i + 1, col, rowH))}</View>
+            {wide ? (
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: BENTO_GAP }}>{first ? card(first, 0, bigW, rowH) : null}{rest.map((x, i) => card(x, i + 1, col, rowH))}</View>
+            ) : (
+              <>
+                {first ? card(first, 0, width, rowH) : null}
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: BENTO_GAP }}>{rest.map((x, i) => card(x, i + 1, col, rowH))}</View>
+              </>
+            )}
             {hidden.length > 0 ? (
               <Tile index={6} width={width} height={64} onPress={() => setAll(true)} accessibilityLabel={t('trips.more')}>
                 <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 18 }}>
@@ -88,7 +98,7 @@ export default function Trips() {
   );
 
   return (
-    <Screen nav size="narrow" top={<Header title={t('trips.title')} right={<RoundButton label={t('trips.new')} onPress={() => setMenu(true)} />} />}>
+    <Screen nav size={wide ? 'wide' : 'narrow'} top={<Header title={t('trips.title')} right={<RoundButton label={t('trips.new')} onPress={() => setMenu(true)} />} />}>
       {trips.isPending ? <PageSkeleton cards={3} /> : trips.isError ? (
         <View style={{ alignItems: 'center', gap: 12, marginTop: 24 }}><Icon name="empty-offline" size={110} /><Text weight={800} size={18}>{t('common.loadFailed')}</Text><Button label={t('common.retry')} onPress={() => trips.refetch()} /></View>
       ) : (

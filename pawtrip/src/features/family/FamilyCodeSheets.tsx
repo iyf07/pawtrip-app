@@ -38,7 +38,7 @@ export function JoinFamilySheet({ visible, onClose }: { visible: boolean; onClos
       const p = await peekFamily(clean);
       if (!p) setError(t('family.codeNone'));
       else if (p.expired) setError(t('family.codeExpired'));
-      else if (p.already_in_family) setError(t('family.inOther'));
+      else if (p.already_in_family) setError(t('family.inThis'));
       else setPreview(p);
     } catch {
       setError(t('family.codeNet'));
@@ -64,6 +64,7 @@ export function JoinFamilySheet({ visible, onClose }: { visible: boolean; onClos
       {preview ? (
         <View style={{ marginTop: 16, gap: 12 }}>
           <Text weight={800} size={18} style={{ textAlign: 'center' }}>{t('family.joinOne', { name: preview.name, n: preview.members })}</Text>
+          {preview.moves_dogs || preview.leaves_family ? <Text color="muted" style={{ textAlign: 'center' }}>{t(preview.moves_dogs ? 'family.joinMoves' : 'family.joinLeaves')}</Text> : null}
           <Button label={t('family.accept')} block loading={join.isPending} onPress={confirm} />
         </View>
       ) : (

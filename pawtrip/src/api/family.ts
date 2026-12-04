@@ -4,7 +4,7 @@ import { useAuth } from '@/auth/AuthProvider';
 import { supabase } from '@/lib/supabase';
 
 export type FamilyMember = { userId: string; name: string; avatar: string | null; handle: string; interests: string[]; role: 'admin' | 'member'; status: 'pending' | 'accepted' };
-export type FamilyInvite = { familyId: string; familyName: string; inviterName: string };
+export type FamilyInvite = { familyId: string; familyName: string; kind: GroupKind; inviterName: string };
 export type GroupKind = 'family' | 'squad';
 /** A family (only one per person, members share and edit each other's dogs) or a squad (any number, for going out together). */
 export type Squad = { id: string; name: string; kind: GroupKind; isAdmin: boolean; members: FamilyMember[] };
@@ -46,7 +46,7 @@ export function useFamily(id?: string | null) {
       const member = (r: (typeof rows)[number]): FamilyMember => ({ userId: r.user_id, name: prof.get(r.user_id)?.display_name ?? '?', avatar: prof.get(r.user_id)?.avatar_url ?? null, handle: prof.get(r.user_id)?.handle ?? '', interests: prof.get(r.user_id)?.interests ?? [], role: r.role as FamilyMember['role'], status: r.status as FamilyMember['status'] });
       const invites = rows
         .filter((r) => r.user_id === userId && r.status === 'pending')
-        .map((r) => ({ familyId: r.family_id, familyName: fam.get(r.family_id)?.name ?? '', inviterName: prof.get(r.invited_by ?? '')?.display_name ?? '?' }));
+        .map((r) => ({ familyId: r.family_id, familyName: fam.get(r.family_id)?.name ?? '', kind: (fam.get(r.family_id)?.kind ?? 'squad') as GroupKind, inviterName: prof.get(r.invited_by ?? '')?.display_name ?? '?' }));
       const mineRows = rows.filter((r) => r.user_id === userId && r.status === 'accepted');
       const squads: Squad[] = mineRows.map((m) => ({
         id: m.family_id,
@@ -121,7 +121,7 @@ export const useLeaveFamily = () =>
     if (error) throw error;
   });
 
-export type FamilyPreview = { name: string; kind: GroupKind; members: number; expired: boolean; already_in_family: boolean };
+export type FamilyPreview = { name: string; kind: GroupKind; leaves_family: boolean; moves_dogs: boolean; members: number; expired: boolean; already_in_family: boolean };
 
 /** Look a family up by its invite code before joining; null when no family has that code. */
 export async function peekFamily(code: string): Promise<FamilyPreview | null> {

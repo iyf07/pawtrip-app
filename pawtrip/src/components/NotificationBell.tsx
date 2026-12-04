@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 
 import { useBuddies, useRespondBuddy, useRespondBuddyRelation, type Buddy } from '@/api/buddies';
 import { useDismissNotification, useNotifications, type AppNotification } from '@/api/notifications';
+import { useMyDogs } from '@/api/dogs';
 import { useFamily, useRespondFamilyInvite } from '@/api/family';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
@@ -25,6 +26,15 @@ export function NotificationBell({ size, box, radius, renderTrigger }: { size: n
   const respondRelation = useRespondBuddyRelation();
   const family = useFamily();
   const respondFamily = useRespondFamilyInvite();
+  const myDogs = useMyDogs();
+  const home = family.data?.home ?? null;
+  // accepting a family invite leaves my current family: alone with dogs they come along, otherwise they stay
+  const joinNote = (i: { familyId: string; kind: string }) => {
+    if (i.kind !== 'family' || !home || home.id === i.familyId) return null;
+    const alone = home.members.filter((m) => m.status === 'accepted').length <= 1;
+    if (alone && !(myDogs.data ?? []).some((d) => d.family_id === home.id)) return null;
+    return t(alone ? 'family.joinMoves' : 'family.joinLeaves');
+  };
   const notifications = useNotifications();
   const dismiss = useDismissNotification();
   const answers = notifications.data ?? [];
@@ -96,6 +106,7 @@ export function NotificationBell({ size, box, radius, renderTrigger }: { size: n
             {invites.map((i) => (
               <View key={i.familyId} style={{ gap: 8, paddingVertical: 12, borderTopWidth: 1.5, borderStyle: 'dashed', borderColor: th.line }}>
                 <Text weight={800} size={16}>{t('family.invitesYou', { who: i.inviterName, name: i.familyName })}</Text>
+                {joinNote(i) ? <Text color="muted">{joinNote(i)}</Text> : null}
                 <View style={{ flexDirection: 'row', gap: 8 }}>
                   <Button label={t('family.accept')} small loading={respondFamily.isPending} onPress={() => answerFamily(i.familyId, i.familyName, true)} />
                   <Button label={t('bd.decline')} small variant="ghost" onPress={() => answerFamily(i.familyId, i.familyName, false)} />

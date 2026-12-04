@@ -112,6 +112,8 @@ Collections are plural, one item adds `[id]`: `/` (trip list), `/trips/new`, `/t
 
 ## 5. Decisions (append; never silently rewrite — mark old ones "superseded by …")
 
+- 2026-12-03: User prefers pizza paw midway between the previous large and small versions, so the medium version supersedes both.
+
 - 2026-12-03: Sunrise and sunset each need the top-centre rounded sunray as well as the side rays; neither has an arrow.
 
 - 2026-12-03: The user requested arrow-free sunrise and sunset icons; sunrise is golden yellow and sunset is warm orange. This supersedes rule 4b's earlier directional arrows and sunset palette.
@@ -197,6 +199,8 @@ Process
 All icons are to be redone/checked against `docs/icon-style-rules.md` (rules 1–8 + prompt template + QA list). The user generates art with ChatGPT; agents only maintain the rules, QA and wire files in. Paw colour = category (palette only), one paw per icon blended in, one outline colour/weight, white sticker border, flat fills, 1024/80%, faces only on dog icons (mascot). Cut 8 unused icons; redo `scale-*`, `ui-*`, food `int-*` first. Supersedes the "do not redo icons without asking" rule for these groups only.
 
 ## 6. State of the project (update whenever it changes)
+
+- 2026-12-03: Pizza paw resized to the user's requested middle size in app commit `6d17435`, deployed as Expo `jbxky7hrdu`. Deployment-specific URL serves the new bundle; production domain still returns a different bundle after two promotions.
 
 - 2026-12-03: First food icon batch (`int-chinese`, `int-japanese`, `int-pizza`) deployed to Expo `dbsv3l5qwo`, app commit `6cea731`. Production domain served the exported bundle, also resolving the previously observed stale-domain symptom. The rest of the food and other non-mascot groups remain.
 
@@ -1079,3 +1083,6 @@ Regenerated Chinese, Japanese and pizza individually with integrated medium paw 
 ### 2026-12-03 (Claude, local, later 26) — circle lists squads, family title uses a subtitle
 Circle: the squad tile is titled "小队" and lists one row per squad (up to two overlapping member avatars, a "+N" for the rest, the squad name); the tile grows with the number of squads; tapping a row opens `/family?id=…`, the plus creates a squad. Squad page: header title "小队" with the squad's name as the subtitle (a long list of squads would not fit a title). Not seen signed-in.
 - later 27: circle dogs (`useMyDogs`) used `.maybeSingle()` on my family membership, which throws once someone is in 2+ squads. Now it reads every accepted squad, takes all mates across them (deduped), and shows my dogs first, then theirs.
+
+### 2026-12-03 (Codex) — medium pizza paw
+Enlarged the pizza paw to the midpoint between prior versions. Original saved at `/Users/ivan/workplace/icons/2026-12-03-pizza-medium/`; cleaned assets inspected, profile checked (test account has no selected interests), tsc and ESLint passed. App commit `6d17435` deployed to Expo `jbxky7hrdu`; deployment URL served the expected bundle but production domain returned another bundle after two promotions. Claim released.

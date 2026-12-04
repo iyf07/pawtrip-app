@@ -372,6 +372,7 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 ### 8.2 Active work (claims) — add a row when you start, delete it when you finish
 | Since | Agent | What | Files / area | Status |
 |---|---|---|---|---|
+| 2026-12-03 | Codex | Refine pizza toppings, hamburger height, spaghetti sauce | int-pizza, int-american, int-italian assets | In progress |
 
 
 
@@ -1102,3 +1103,4 @@ Generated Korean, Italian and Mexican individually, then at user request redesig
 ### 2026-12-03 (Codex) — food icons batch 3
 Generated American, Indian and Vietnamese food icons individually; enlarged the pho paw, then revised the hamburger to be shorter and Indian curry/naan to share a plate per user feedback. Originals are in `/Users/ivan/workplace/icons/2026-12-03-food-3/` and `2026-12-03-food-3-revised/`. Food icons compared at 24/48px, local app inspected; tsc and ESLint passed. Expo `c4ijakh9gh`, app commit `0702a32`, verified on production domain. Claim released. Remaining food and non-mascot icons still need work.
 - later 31: the four tab pages (home, trips, circle, settings) share one column on desktop: `Screen size` is `wide` when `useLayout().wide`, and a box is a quarter of that column (trips: first card two boxes wide, 0.9 row height like home/circle; settings: its rows in two columns). Phones unchanged. Create sheet keeps its kind while fading out. Open: the user reported seeing no family in the circle although the cloud DB has every account (Ivan, Michelle, Test) in a family and RLS returns it; not reproduced, no signed-in session available.
+- later 32 (root cause of "no family shown"): `public.families` has COLUMN-level select grants (invite_code stays hidden), so the new `kind` column answered 403 on `from('families').select('id, name, kind')` and the whole family query failed. Fixed by `20261203140000_families_kind_grant.sql`. **Lesson: any new column on `families` needs `grant select (col) on public.families to authenticated`; SQL tests with count(*) do not catch it, check the browser network tab.**

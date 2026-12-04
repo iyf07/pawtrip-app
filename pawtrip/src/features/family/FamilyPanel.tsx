@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { router, useLocalSearchParams } from 'expo-router';
-import { useMyDogs } from '@/api/dogs';
+import { useMyDogs, useSquadDogs } from '@/api/dogs';
 import {
   useFamily,
   useDisbandFamily,
@@ -15,6 +15,7 @@ import {
 } from '@/api/family';
 import { JoinFamilySheet } from './FamilyCodeSheets';
 import { FamilyCreateSheet, FamilyInviteSheet } from './FamilySheets';
+import { SquadDogsSheet } from './SquadDogsSheet';
 import { Image } from 'expo-image';
 import { InterestIcon } from '@/components/InterestIcon';
 import { Chip } from '@/components/ui/Chip';
@@ -60,6 +61,8 @@ export function FamilyPanel({ editMode, familyId, onCreated, onLeft }: { editMod
   const { userId } = useAuth();
   const fam = useFamily(familyId);
   const dogs = useMyDogs();
+  const squadDogs = useSquadDogs(fam.data?.family?.kind === 'squad' ? fam.data.family.id : null);
+  const [pickDogs, setPickDogs] = useState(false);
   const cardRef = useRef<ComponentRef<typeof View>>(null);
   // arriving through a container transform: tell it where the name + members block sits so the shape can settle onto it
   useEffect(() => {
@@ -122,6 +125,9 @@ export function FamilyPanel({ editMode, familyId, onCreated, onLeft }: { editMod
     );
   }
 
+  // a family shows its own dogs, a squad the dogs added to it; a family adds new ones, a squad only picks from my family's
+  const shownDogs = state.family.kind === 'family' ? (dogs.data ?? []).filter((d) => d.family_id === state.family!.id) : (squadDogs.data ?? []);
+  const canAddDog = state.family.kind === 'family' || !!state.home;
   return (
     <View style={{ gap: 12, marginTop: 8 }}>
       <BentoColumns
@@ -151,9 +157,9 @@ export function FamilyPanel({ editMode, familyId, onCreated, onLeft }: { editMod
                 </View>
               ))}
             </View>
-            {(dogs.data ?? []).length > 0 ? (
+            {shownDogs.length > 0 || canAddDog ? (
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 20, paddingTop: 22, borderTopWidth: 1.5, borderStyle: 'dashed', borderColor: th.line }}>
-                {(dogs.data ?? []).map((d) => (
+                {shownDogs.map((d) => (
                   <Pressable key={d.id} onPress={() => router.push({ pathname: '/dogs/[id]', params: { id: d.id } })} accessibilityRole="button" accessibilityLabel={d.name} style={{ width: 88, alignItems: 'center', gap: 6 }}>
                     <View style={{ width: 76, height: 76, borderRadius: 38, overflow: 'hidden', backgroundColor: dogColor(d.id, th), alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: th.dogRing }}>
                       {d.photo_url ? <Image source={{ uri: d.photo_url }} transition={300} cachePolicy="memory-disk" contentFit="cover" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} /> : <DogAvatar url={null} size={40} border={0} />}
@@ -161,6 +167,13 @@ export function FamilyPanel({ editMode, familyId, onCreated, onLeft }: { editMod
                     <Text weight={700} size={14} numberOfLines={1} style={{ maxWidth: 88, textAlign: 'center' }}>{d.name}</Text>
                   </Pressable>
                 ))}
+                {canAddDog ? (
+                  <Pressable onPress={() => (state.family!.kind === 'family' ? router.push({ pathname: '/dogs/[id]', params: { id: 'new' } }) : setPickDogs(true))} accessibilityRole="button" accessibilityLabel={t(state.family!.kind === 'family' ? 'family.addDog' : 'family.addMyDogs')} style={{ width: 88, alignItems: 'center' }}>
+                    <View style={{ width: 76, height: 76, borderRadius: 38, borderWidth: 2.5, borderStyle: 'dashed', borderColor: th.onTint, alignItems: 'center', justifyContent: 'center' }}>
+                      <Text plain size={30} weight={800} style={{ color: th.onTint, lineHeight: 34 }}>+</Text>
+                    </View>
+                  </Pressable>
+                ) : null}
               </View>
             ) : null}
           </BentoCard>
@@ -178,6 +191,7 @@ export function FamilyPanel({ editMode, familyId, onCreated, onLeft }: { editMod
         right={<FamilyInterests index={3} members={state.members} />}
       />
 
+      {state.family.kind === 'squad' ? <SquadDogsSheet visible={pickDogs} onClose={() => setPickDogs(false)} squadId={state.family.id} /> : null}
       <FamilyInviteSheet visible={inviting} onClose={() => setInviting(false)} familyId={state.family.id} />
 
       <Sheet visible={editName !== null} onClose={() => setEditName(null)}>

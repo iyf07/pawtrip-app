@@ -3,15 +3,13 @@ import { useRef, useState, type ComponentRef } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { useBuddies } from '@/api/buddies';
-import { useMyDogs } from '@/api/dogs';
 import { useFamily, type GroupKind } from '@/api/family';
 import { Avatar } from '@/components/ui/Avatar';
 import { Icon } from '@/components/ui/Icon';
-import { PressScale } from '@/components/ui/PressScale';
 import { Header, Screen } from '@/components/ui/Screen';
+import { Sheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
-import { BENTO_GAP, Tile, TileHeader, bentoUnits } from '@/features/circle/Bento';
-import { DogAccordion } from '@/features/circle/DogAccordion';
+import { BENTO_GAP, BentoAction, Tile, TileHeader, bentoUnits } from '@/features/circle/Bento';
 import { PeopleRow } from '@/features/circle/PeopleRow';
 import { AddFriendSheet } from '@/features/buddies/AddFriendSheet';
 import { FamilyCreateSheet, FamilyInviteSheet } from '@/features/family/FamilySheets';
@@ -28,67 +26,25 @@ import { useT } from '@/i18n';
 export default function Circle() {
   const { t } = useT();
   const th = useTheme();
-  const dogs = useMyDogs();
   const fam = useFamily();
   const buddies = useBuddies();
   const [width, setWidth] = useState(0);
   // adding happens right here, the circle stays on screen
   const [inviting, setInviting] = useState(false);
+  const [addMenu, setAddMenu] = useState(false);
   const [creating, setCreating] = useState<GroupKind | null>(null);
   const [addingFriend, setAddingFriend] = useState(false);
   const { wide } = useLayout();
   const familyRef = useRef<ComponentRef<typeof View>>(null);
   const squadsRef = useRef<ComponentRef<typeof View>>(null);
   const friendsRef = useRef<ComponentRef<typeof View>>(null);
-  const dogsRef = useRef<ComponentRef<typeof View>>(null);
   const { col, row: phoneRow } = bentoUnits(width);
   // phone: everything stacked, full width. Wide: the dogs hero on the left, family and friends stacked on the right.
   const half = Math.max(0, (width - BENTO_GAP) / 2);
   const row = wide ? Math.round(((width - 3 * BENTO_GAP) / 4) * 0.9) : phoneRow;
   const sideW = wide ? half : col * 2 + BENTO_GAP;
-  const heroW = sideW;
-  const heroH = row * 2 + BENTO_GAP;
-  const list = dogs.data ?? [];
   const friends = (buddies.data ?? []).filter((b) => b.status === 'accepted');
-  const family = fam.data?.family ?? null;
   const pad = { flex: 1, padding: 18, gap: 6 } as const;
-  const plus = (onPress: () => void, label: string) => (
-    <PressScale onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={6} style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: 'rgba(255,255,255,0.7)', alignItems: 'center', justifyContent: 'center' }}>
-      <Text plain size={20} weight={800} style={{ color: th.onGold, lineHeight: 22 }}>+</Text>
-    </PressScale>
-  );
-
-  // a dog's page opens like the family page: the tile's colour grows over the screen, then settles onto the page's photo card
-  const openDog = (id: string) => {
-    const go = () => router.push({ pathname: '/dogs/[id]', params: { id } });
-    if (!dogsRef.current) return go();
-    let answered = false;
-    const fallback = setTimeout(() => { if (!answered) { answered = true; go(); } }, 250);
-    dogsRef.current.measureInWindow((x, y, w, h) => {
-      if (answered) return;
-      answered = true;
-      clearTimeout(fallback);
-      if (!w || !h) return go();
-      runContainerTransform({ x, y, width: w, height: h, color: th.softButter, radius: 24 }, go, 'dog');
-    });
-  };
-  const heroTile = (
-    <View ref={dogsRef} collapsable={false} style={{ width: heroW, height: heroH }}>
-            <Tile index={0} width={heroW} height={heroH}>
-              {list.length === 0 ? (
-                <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: th.softButter }}><Icon name="nav-dogs" size={96} /></View>
-              ) : (
-                <DogAccordion dogs={list} onOpenDog={openDog} />
-              )}
-              <View pointerEvents="box-none" style={{ position: 'absolute', top: 0, left: 0, right: 0, padding: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                <View style={{ backgroundColor: 'rgba(255,255,255,0.7)', borderRadius: 12, paddingHorizontal: 10, paddingVertical: 4 }}>
-                  <Text weight={800} size={12} style={{ color: th.onTint, letterSpacing: 1.4, textTransform: 'uppercase' }}>{t('shell.dogs')}{list.length ? ` · ${list.length}` : ''}</Text>
-                </View>
-                {plus(() => router.push('/dogs/new'), t('profile.addDog'))}
-              </View>
-            </Tile>
-    </View>
-  );
   const openFamily = (id?: string, from: 'family' | 'squads' = 'family') => {
     const src = from === 'squads' ? squadsRef : familyRef;
     const go = () => router.push(id ? { pathname: '/family', params: { id } } : '/family');
@@ -132,7 +88,7 @@ export default function Circle() {
     <View ref={familyRef} collapsable={false} style={{ width: sideW, height: row }}>
             <Tile index={1} width={sideW} height={row} tone="apricot" onPress={() => (home ? openFamily(home.id) : setCreating('family'))} accessibilityLabel={t('family.household')}>
               <View style={pad}>
-                <TileHeader ink={th.onTint} title={t('family.household')} addLabel={t('family.createFamily')} onAdd={home ? undefined : () => setCreating('family')} />
+                <TileHeader ink={th.onTint} title={t('family.household')} addLabel={home ? t('family.addDog') : t('family.createFamily')} onAdd={() => (home ? setAddMenu(true) : setCreating('family'))} />
                 {home ? <View style={{ flex: 1, justifyContent: 'center' }}>{groupRow(home)}</View> : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="nav-family" size={56} /></View>}
               </View>
             </Tile>
@@ -182,17 +138,21 @@ export default function Circle() {
     <Screen nav size={wide ? "wide" : "narrow"} top={<Header title={t('circle.title')} />}>
       <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ marginTop: 8, gap: BENTO_GAP }}>
         {width > 0 ? (
-          <>
-            {wide ? (
-              <View style={{ flexDirection: 'row', gap: BENTO_GAP, alignItems: 'flex-start' }}>
-                {heroTile}
-                <View style={{ gap: BENTO_GAP }}>{familyTile}{squadsTile}<View style={{ flexDirection: 'row', gap: BENTO_GAP }}>{friendsTile}</View></View>
-              </View>
-            ) : <>{heroTile}{familyTile}{squadsTile}<View style={{ flexDirection: 'row', gap: BENTO_GAP }}>{friendsTile}</View></>}
-          </>
+          wide ? (
+            <View style={{ flexDirection: 'row', gap: BENTO_GAP, alignItems: 'flex-start' }}>
+              <View style={{ gap: BENTO_GAP }}>{familyTile}{squadsTile}</View>
+              <View style={{ gap: BENTO_GAP }}>{friendsTile}</View>
+            </View>
+          ) : <>{familyTile}{squadsTile}<View style={{ flexDirection: 'row', gap: BENTO_GAP }}>{friendsTile}</View></>
         ) : null}
       </View>
-      <FamilyInviteSheet visible={inviting} onClose={() => setInviting(false)} familyId={family?.id ?? null} />
+      <Sheet visible={addMenu} onClose={() => setAddMenu(false)}>
+        <View style={{ flexDirection: 'row', gap: BENTO_GAP }}>
+          <BentoAction icon={<Icon name="nav-dogs" size={48} />} label={t('family.addDog')} onPress={() => { setAddMenu(false); router.push({ pathname: '/dogs/[id]', params: { id: 'new' } }); }} />
+          {home?.isAdmin ? <BentoAction icon={<Icon name="tab-members" size={48} />} label={t('family.addMember')} onPress={() => { setAddMenu(false); setInviting(true); }} /> : null}
+        </View>
+      </Sheet>
+      <FamilyInviteSheet visible={inviting} onClose={() => setInviting(false)} familyId={home?.id ?? null} />
       <FamilyCreateSheet visible={creating !== null} kind={creating ?? 'squad'} onClose={() => setCreating(null)} />
       <AddFriendSheet visible={addingFriend} onClose={() => setAddingFriend(false)} />
     </Screen>

@@ -10,26 +10,54 @@ type DogSaveInput = (DogFields & { id?: undefined }) | (Partial<DogFields> & { i
 
 export { DOG_SCALES, type DogScale } from '@/constants/options';
 
-/** My dogs, then the dogs of my family (accepted members share theirs). */
+/** The dogs of my family (everyone in it may edit them), then the dogs added to squads I am in. */
 export function useMyDogs() {
   const { userId } = useAuth();
   return useQuery({
     queryKey: ['dogs', userId],
     enabled: !!userId,
     queryFn: async (): Promise<Dog[]> => {
-      // every squad I am in (several allowed): my dogs first, then the dogs of everyone in those squads
-      const { data: mine, error: e0 } = await supabase.from('family_members').select('family_id').eq('user_id', userId!).eq('status', 'accepted');
+      const { data: mine, error: e0 } = await supabase.from('family_members').select('family_id, is_family').eq('user_id', userId!).eq('status', 'accepted');
       if (e0) throw e0;
       const ids = (mine ?? []).map((m) => m.family_id);
-      const { data: mates, error: e1 } = ids.length
-        ? await supabase.from('family_members').select('user_id').in('family_id', ids).eq('status', 'accepted').neq('user_id', userId!)
-        : { data: [], error: null };
+      const home = new Set((mine ?? []).filter((m) => m.is_family).map((m) => m.family_id));
+      const { data: added, error: e1 } = ids.length ? await supabase.from('squad_dogs').select('dog_id').in('family_id', ids) : { data: [], error: null };
       if (e1) throw e1;
-      const owners = [...new Set([userId!, ...(mates ?? []).map((m) => m.user_id)])];
-      const { data, error } = await supabase.from('dogs').select('*').in('owner_id', owners).order('created_at');
+      const dogIds = [...new Set((added ?? []).map((r) => r.dog_id))];
+      const clauses = [`owner_id.eq.${userId}`, ...(ids.length ? [`family_id.in.(${ids.join(',')})`] : []), ...(dogIds.length ? [`id.in.(${dogIds.join(',')})`] : [])];
+      const { data, error } = await supabase.from('dogs').select('*').or(clauses.join(',')).order('created_at');
       if (error) throw error;
-      return [...data.filter((d) => d.owner_id === userId), ...data.filter((d) => d.owner_id !== userId)];
+      const mineFirst = (d: Dog) => d.owner_id === userId || (!!d.family_id && home.has(d.family_id));
+      return [...data.filter(mineFirst), ...data.filter((d) => !mineFirst(d))];
     },
+  });
+}
+
+/** The dogs added to one squad. */
+export function useSquadDogs(squadId: string | null | undefined) {
+  return useQuery({
+    queryKey: ['dogs', 'squad', squadId],
+    enabled: !!squadId,
+    queryFn: async (): Promise<Dog[]> => {
+      const { data: rows, error: e0 } = await supabase.from('squad_dogs').select('dog_id').eq('family_id', squadId!);
+      if (e0) throw e0;
+      if (!rows.length) return [];
+      const { data, error } = await supabase.from('dogs').select('*').in('id', rows.map((r) => r.dog_id)).order('created_at');
+      if (error) throw error;
+      return data;
+    },
+  });
+}
+
+/** Put one of my family's dogs into a squad, or take it out. */
+export function useSetSquadDog() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ squadId, dogId, on }: { squadId: string; dogId: string; on: boolean }) => {
+      const { error } = await supabase.rpc('set_squad_dog', { p_squad: squadId, p_dog: dogId, p_on: on });
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['dogs'] }),
   });
 }
 

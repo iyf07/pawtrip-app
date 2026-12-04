@@ -144,6 +144,7 @@ export type Database = {
           car: number | null
           created_at: string
           energy: number | null
+          family_id: string | null
           id: string
           interests: string[]
           name: string
@@ -164,6 +165,7 @@ export type Database = {
           car?: number | null
           created_at?: string
           energy?: number | null
+          family_id?: string | null
           id?: string
           interests?: string[]
           name: string
@@ -183,6 +185,7 @@ export type Database = {
           car?: number | null
           created_at?: string
           energy?: number | null
+          family_id?: string | null
           id?: string
           interests?: string[]
           name?: string
@@ -198,6 +201,13 @@ export type Database = {
           with_people?: number | null
         }
         Relationships: [
+          {
+            foreignKeyName: "dogs_family_id_fkey"
+            columns: ["family_id"]
+            isOneToOne: false
+            referencedRelation: "families"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "dogs_profile_fk"
             columns: ["owner_id"]
@@ -679,6 +689,50 @@ export type Database = {
           },
         ]
       }
+      squad_dogs: {
+        Row: {
+          added_by: string | null
+          created_at: string
+          dog_id: string
+          family_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          added_by?: string | null
+          created_at?: string
+          dog_id: string
+          family_id: string
+        }
+        Update: {
+          added_by?: string | null
+          created_at?: string
+          dog_id?: string
+          family_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "squad_dogs_added_by_fkey"
+            columns: ["added_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "squad_dogs_dog_id_fkey"
+            columns: ["dog_id"]
+            isOneToOne: false
+            referencedRelation: "dogs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "squad_dogs_family_id_fkey"
+            columns: ["family_id"]
+            isOneToOne: false
+            referencedRelation: "families"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       trip_dogs: {
         Row: {
           added_at: string
@@ -920,6 +974,7 @@ export type Database = {
         | { Args: Record<PropertyKey, never>; Returns: undefined }
         | { Args: { p_family: string }; Returns: undefined }
       dismiss_notification: { Args: { p_id: string }; Returns: undefined }
+      dog_in_my_squad: { Args: { did: string }; Returns: boolean }
       find_buddy: {
         Args: { p_handle: string }
         Returns: {
@@ -948,6 +1003,8 @@ export type Database = {
         | { Args: { p_user: string }; Returns: undefined }
       is_accepted_buddy: { Args: { uid: string }; Returns: boolean }
       is_buddy_of: { Args: { uid: string }; Returns: boolean }
+      is_dog_family_admin: { Args: { fid: string }; Returns: boolean }
+      is_dog_family_member: { Args: { fid: string }; Returns: boolean }
       is_family_editor: { Args: { uid: string }; Returns: boolean }
       is_family_mate: { Args: { uid: string }; Returns: boolean }
       is_family_visible: { Args: { fid: string }; Returns: boolean }
@@ -1002,6 +1059,10 @@ export type Database = {
       rotate_invite_code: { Args: { p_trip: string }; Returns: string }
       set_buddy_relation: {
         Args: { p_other: string; p_relation: string }
+        Returns: undefined
+      }
+      set_squad_dog: {
+        Args: { p_dog: string; p_on: boolean; p_squad: string }
         Returns: undefined
       }
       shares_trip_with: { Args: { uid: string }; Returns: boolean }

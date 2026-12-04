@@ -112,6 +112,8 @@ Collections are plural, one item adds `[id]`: `/` (trip list), `/trips/new`, `/t
 
 ## 5. Decisions (append; never silently rewrite — mark old ones "superseded by …")
 
+- 2026-12-03: User requested a shorter hamburger and curry with naan on one plate for the Indian food icon.
+
 - 2026-12-03: User prefers pizza paw midway between the previous large and small versions, so the medium version supersedes both.
 
 - 2026-12-03: Sunrise and sunset each need the top-centre rounded sunray as well as the side rays; neither has an arrow.
@@ -199,6 +201,8 @@ Process
 All icons are to be redone/checked against `docs/icon-style-rules.md` (rules 1–8 + prompt template + QA list). The user generates art with ChatGPT; agents only maintain the rules, QA and wire files in. Paw colour = category (palette only), one paw per icon blended in, one outline colour/weight, white sticker border, flat fills, 1024/80%, faces only on dog icons (mascot). Cut 8 unused icons; redo `scale-*`, `ui-*`, food `int-*` first. Supersedes the "do not redo icons without asking" rule for these groups only.
 
 ## 6. State of the project (update whenever it changes)
+
+- 2026-12-03: Compact hamburger, plated Indian curry and naan, and Vietnamese pho icons deployed to Expo `c4ijakh9gh`, app commit `0702a32`; production served the expected bundle. Further food and non-mascot icons remain.
 
 - 2026-12-03: Korean, Mexican, recognisable spaghetti and pizza food icons deployed to Expo `alrd803cgp`, app commit `d3558c0`; production served the exported bundle. Next batch: American, Indian and Vietnamese food icons.
 
@@ -368,7 +372,6 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 ### 8.2 Active work (claims) — add a row when you start, delete it when you finish
 | Since | Agent | What | Files / area | Status |
 |---|---|---|---|---|
-| 2026-12-03 | Codex | Redraw food interest icons batch 3 | int-american, int-indian, int-vietnamese assets | In progress |
 
 
 
@@ -1095,3 +1098,6 @@ Enlarged the pizza paw to the midpoint between prior versions. Original saved at
 ### 2026-12-03 (Codex) — food icons batch 2 and recognition fixes
 Generated Korean, Italian and Mexican individually, then at user request redesigned Italian as fork-lifted spaghetti and pizza with visible sauce and toppings, preserving medium paw size. Originals are in `/Users/ivan/workplace/icons/2026-12-03-food-2/` and `2026-12-03-pasta-pizza/`. Food set compared at 24/48px, local home and profile inspected, tsc/eslint passed. Deployed Expo `alrd803cgp`, app commit `d3558c0`; production served the expected bundle. Test profile has no selected interests. No backend changes.
 - later 30 (decision): **everyone always has a family** (`ensure_family`; trigger on `profiles` insert, backfilled; leaving, being removed or a disband makes a fresh one). Joining another family (code or invite accept) leaves the current one via `prepare_family_join`: alone -> my dogs move to the new family (owner = its admin) and the empty family closes; with others -> I leave and my dogs stay (owner moves to their admin). Inviting someone who already has a family is allowed. `peek_family` returns `leaves_family` / `moves_dogs`; the join sheet and the invite row in notifications show the consequence line (`family.joinMoves` / `family.joinLeaves`). Migration `20261203130000_everyone_has_a_family.sql`.
+
+### 2026-12-03 (Codex) — food icons batch 3
+Generated American, Indian and Vietnamese food icons individually; enlarged the pho paw, then revised the hamburger to be shorter and Indian curry/naan to share a plate per user feedback. Originals are in `/Users/ivan/workplace/icons/2026-12-03-food-3/` and `2026-12-03-food-3-revised/`. Food icons compared at 24/48px, local app inspected; tsc and ESLint passed. Expo `c4ijakh9gh`, app commit `0702a32`, verified on production domain. Claim released. Remaining food and non-mascot icons still need work.

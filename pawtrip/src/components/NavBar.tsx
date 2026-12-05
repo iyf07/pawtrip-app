@@ -2,7 +2,7 @@ import { usePathname } from 'expo-router';
 
 import { goTab } from '@/lib/nav';
 import { useState } from 'react';
-import { Animated, Image, Modal, Pressable, View } from 'react-native';
+import { Animated, Modal, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useMyProfile } from '@/api/profile';
@@ -52,9 +52,6 @@ export function NavBar() {
     <View style={{ width: '100%', backgroundColor: th.card, borderBottomWidth: 2, borderStyle: 'dashed', borderColor: th.line, paddingTop: insets.top }}>
       <View style={{ height: NAV_HEIGHT, width: '100%', maxWidth: COLUMN.full, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
-          <Pressable onPress={() => goTab('/')} accessibilityRole="link" accessibilityLabel={t('shell.home')} hitSlop={8} style={{ marginRight: 4 }}>
-            <Image source={require('../../assets/logos/wordmark-trip.png')} accessibilityLabel="Paw Trip" resizeMode="contain" style={{ height: 46, width: 72, borderRadius: 8, backgroundColor: '#FFFFFF' }} />
-          </Pressable>
           {left.map(btn)}
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>

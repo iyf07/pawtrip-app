@@ -1237,3 +1237,6 @@ Trip pages' header: title is the section ("行程" plan, 地图, 想法, 成员)
 - Trip members page: order is members, dogs, then groups; a member shows only the basic profile and opens (tap, chevron) to interests/diet/dogs (`MemberRow`, `Unfold`); each dog is labelled "<family name>的狗" (trip select embeds `families(name)`, falls back to the owner's name). Family/squad detail got small "成员" / "狗狗" headings.
 - Trip header: subtitle is two lines (name · dates / city, state); `bottomPad` fixed at 4 so opening the faces no longer changes the header's height; opened face cells are only as wide as the longest name needs (squeezed to 52 px before the row scrolls).
 - Circle squad rows: people/dogs take their natural width (dogs sit right after people); names still share one column. Trips list: a 10 px gap between the people and the dogs in the face row.
+
+### later 78 (Claude)
+Top navigation bar: the wordmark logo is removed (home is still the first nav button). Plan page ideas box shows a count bubble (top-right) of ideas still not in the plan (`!confirmed`); hidden at 0.

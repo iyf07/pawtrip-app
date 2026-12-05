@@ -112,6 +112,8 @@ Collections are plural, one item adds `[id]`: `/` (trip list), `/trips/new`, `/t
 
 ## 5. Decisions (append; never silently rewrite — mark old ones "superseded by …")
 
+- 2026-12-05: User asked the ten action icons to match the existing colorful thick-outline icon set after seeing the v2 line version; restore their prior artwork and do not force monochrome tint. This user request overrides the v2 action-icon style for these icons.
+
 - 2026-12-05: User prioritizes navigation and trip-page icons; five-level scales remain paused.
 
 - 2026-12-05: User selected the lake icon with a mint paw and ripples (`exec-f7d9e1b0-4cbe-4a97-9123-1fe73c107009.png`); use this exact image.
@@ -1240,3 +1242,6 @@ Trip pages' header: title is the section ("行程" plan, 地图, 想法, 成员)
 
 ### later 78 (Claude)
 Top navigation bar: the wordmark logo is removed (home is still the first nav button). Plan page ideas box shows a count bubble (top-right) of ideas still not in the plan (`!confirmed`); hidden at 0.
+
+### 2026-12-05 (Codex) — restore consistent action icons
+At user request restored the ten action icons from before the line redesign (before `84e504a`) and removed their theme tint, preserving their colors. Browser preview checked at 24/32/56px, tsc and ESLint passed. The five-level scales remain paused. Claim released.

@@ -1,5 +1,7 @@
 # Icon redesign v2 — "premium, still cute" (decided 2026-11-18)
 
+> **2026-12-05 user correction:** The ten action icons redesigned as mono-line should match the existing colorful icon set instead; their earlier artwork has been restored. This supersedes the mono-line direction for those ten icons.
+
 **2026-11-19 user update:** Every icon must include a dog paw print, including mono-line actions; integrate it into the design while retaining legibility. User approved the two draft style studies and authorized direct deployment without per-batch approval. Mascot-specific assets remain deferred.
 
 **Correction:** The paw must be integrated into the icon's subject or shape. A paw stuck at the lower-right corner as a generic badge is explicitly unacceptable. The initial `LineIcon.tsx` corner-badge implementation was withdrawn and must not be enabled.

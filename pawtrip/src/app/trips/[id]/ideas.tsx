@@ -6,13 +6,11 @@ import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { PageSkeleton } from '@/components/ui/Skeleton';
 import { Card } from '@/components/ui/Card';
-import { PressScale } from '@/components/ui/PressScale';
-import { BENTO_GAP, BentoCard, RoundButton, type Tone } from '@/features/circle/Bento';
+import { BentoCard, RoundButton } from '@/features/circle/Bento';
 import { useTripTone } from '@/features/trip/tone';
 import { Meta, Text } from '@/components/ui/Text';
 import { useToast } from '@/components/ui/Toast';
 import { useTimeFmt } from '@/hooks/use-prefs';
-import { useColumns } from '@/hooks/use-layout';
 import { useCatColors, useTheme } from '@/hooks/use-theme';
 import { FacePile } from '@/features/plan/FacePile';
 import { hasTime, isIdea, isLive, type ItemView } from '@/features/plan/model';
@@ -31,7 +29,6 @@ export default function Ideas() {
   const { trip, items, itemsLoading, itemsError, refetchItems, addItem } = useTripCtx();
   const setDeleted = useSetDeleted(trip.id);
   const [deletedOpen, setDeletedOpen] = useState(false);
-  const grid = useColumns(1100);
   const tone = useTripTone(trip.status);
 
   const ideas = items.filter((i) => isLive(i) && isIdea(i));
@@ -48,7 +45,9 @@ export default function Ideas() {
 
   return (
     <TabBody max={1100}>
-      <BentoCard tone={tone.tone} title={t('ideas.thisTrip')} right={<RoundButton tone={tone.tone} label={t('add.newIdea')} onPress={() => addItem({ origin: 'idea' })} />} style={{ marginTop: 16 }} />
+      <BentoCard tone={tone.tone} title={t('ideas.thisTrip')} right={<RoundButton tone={tone.tone} label={t('add.newIdea')} onPress={() => addItem({ origin: 'idea' })} />} style={{ marginTop: 16 }}>
+        {!itemsLoading && !itemsError ? ideas.map((i, n) => <IdeaRow key={i.id} item={i} first={n === 0} />) : null}
+      </BentoCard>
       {itemsLoading ? (
         <PageSkeleton cards={2} />
       ) : itemsError ? (
@@ -65,13 +64,7 @@ export default function Ideas() {
           </Text>
         </View>
       ) : (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: BENTO_GAP, marginTop: 12 }}>
-          {ideas.map((i, n) => (
-            <View key={i.id} style={{ width: grid.cardWidth }}>
-              <IdeaCard item={i} index={n} tone={tone.tone} />
-            </View>
-          ))}
-        </View>
+        null
       )}
 
       {deleted.length > 0 ? (
@@ -103,8 +96,10 @@ export default function Ideas() {
   );
 }
 
-function IdeaCard({ item, index, tone }: { item: ItemView; index: number; tone: Tone }) {
+/** One idea: a row in the shared list (dashed rule between rows), like the friends list. */
+function IdeaRow({ item, first }: { item: ItemView; first: boolean }) {
   const { t, locale } = useT();
+  const th = useTheme();
   const { fmtMin } = useTimeFmt();
   const c = useCatColors(item.cat);
   const { days, openItem } = useTripCtx();
@@ -114,21 +109,16 @@ function IdeaCard({ item, index, tone }: { item: ItemView; index: number; tone: 
       ? `${weekdayShort(days[item.stayFrom!], locale)} →`
       : `${weekdayShort(days[item.day!], locale)} ${fmtMin(item.start!)}`;
   return (
-    <PressScale onPress={() => openItem(item.id)} accessibilityLabel={item.title}>
-    <BentoCard index={index} tone={tone} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+    <Pressable onPress={() => openItem(item.id)} accessibilityRole="button" accessibilityLabel={item.title} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderTopWidth: first ? 0 : 1.5, borderStyle: 'dashed', borderColor: th.line }}>
       <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: c.tint, alignItems: 'center', justifyContent: 'center' }}>
         <CatIcon cat={item.cat} size={30} />
       </View>
-      <View style={{ flex: 1, gap: 4 }}>
-        <Text weight={800} size={TYPE.body} numberOfLines={2}>
-          {item.title}
-        </Text>
-        <Meta numberOfLines={1}>
-          {t(`cat.${item.cat}` as Key)} · {when}
-        </Meta>
+      <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
+        <Text weight={800} size={TYPE.body} numberOfLines={2}>{item.title}</Text>
+        <Meta numberOfLines={1}>{t(`cat.${item.cat}` as Key)} · {when}</Meta>
         <FacePile item={item} size={22} />
       </View>
-    </BentoCard>
-    </PressScale>
+      <Text plain color="muted" size={22} weight={800}>›</Text>
+    </Pressable>
   );
 }

@@ -18,12 +18,14 @@ import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
 import { clearContainerOrigin, isTransforming, runContainerReturn, setContainerTransformTarget, type TransformKey } from '@/lib/container-transform';
 import { goBack } from '@/lib/nav';
+import { datesLabel } from '@/lib/dates';
+import { cityState } from '@/lib/place';
 
 // no tab bar: the plan page carries the sections as boxes (phone), the desktop shell has them as a column
 
 export default function TripLayout() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { t } = useT();
+  const { t, locale } = useT();
   const th = useTheme();
   const { wide, medium } = useLayout();
   const [headerW, setHeaderW] = useState(0);
@@ -89,7 +91,8 @@ export default function TripLayout() {
             bottomPad={facesOpen ? 26 : 4}
             left={back}
             sideWidth={wide ? 144 : 68}
-            title={trip.name}
+            title={t(last === 'map' ? 'tab.map' : last === 'ideas' ? 'tab.ideas' : last === 'group' ? 'tab.group' : 'shell.trips')}
+            subtitleNode={<Text weight={700} size={13} color="muted" numberOfLines={1}>{[trip.name, datesLabel(trip.start_date, trip.end_date, locale), cityState(trip.place)].filter(Boolean).join(' · ')}</Text>}
             titleFade={titleFade}
             onTitlePress={() => setFacesOpen((o) => !o)}
             titleAccessibilityLabel={trip.name}

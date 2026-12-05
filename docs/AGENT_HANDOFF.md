@@ -1229,3 +1229,6 @@ User supplied updated AGENTS.md requiring `icon-redesign-v2.md`, no sticker bord
 - Day change slide is a damped spring (stiffness 120, damping 20, from 70 % of the width) instead of a cubic timing.
 - Folded timeline box is a to-do list: icon, time range, title per row, tap opens the item; finished rows (day past, or end ≤ now today) are struck through and dimmed. Tapping the bottom strip unfolds the real timeline (the list fades out as the grid fades in). "Done" is derived from time; there is no completion field.
 - Circle squad rows: name column is as wide as the longest name (estimated per character), so short names leave no gap. Family/squad name input limit `GROUP_NAME_MAX = 12` (constants/type.ts) in the create and rename fields; existing longer names still display (ellipsis).
+
+### later 76 (Claude)
+Trip pages' header: title is the section ("行程" plan, 地图, 想法, 成员); subtitle = trip name · dates · city/state (one line, muted 13). Tapping the title still opens the faces. Ideas page: one bento card (title + plus on top) holding all ideas as rows with dashed rules, like the friends list; no box per idea.

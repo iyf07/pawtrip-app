@@ -7,7 +7,7 @@ type Rect = { x: number; y: number; width: number; height: number; color: string
 let listener: ((r: Rect, go: () => void) => void) | null = null;
 let active = false;
 let target: { x: number; y: number; width: number; height: number } | null = null;
-type TransformKey = 'family' | 'friends' | 'dog';
+export type TransformKey = 'family' | 'friends' | 'dog' | 'trip' | 'map' | 'ideas' | 'group';
 const origins: Partial<Record<TransformKey, Rect>> = {};
 const destinations: Partial<Record<TransformKey, Rect>> = {};
 let currentKey: TransformKey | undefined;
@@ -118,7 +118,7 @@ export function ContainerTransformHost() {
 }
 
 /** Wraps a card: `children(open)` gets an `open(go)` that grows the card's colour over the screen, then runs `go`. */
-export function TransformBox({ color, width, height, children }: { color: string; width?: number; height?: number; children: (open: (go: () => void) => void) => ReactNode }) {
+export function TransformBox({ color, width, height, tkey, children }: { color: string; tkey?: TransformKey; width?: number; height?: number; children: (open: (go: () => void) => void) => ReactNode }) {
   const [el, setEl] = useState<ComponentRef<typeof View> | null>(null);
   const open = (go: () => void) => {
     if (!el) return go();
@@ -129,7 +129,7 @@ export function TransformBox({ color, width, height, children }: { color: string
       answered = true;
       clearTimeout(fallback);
       if (!w || !h) return go();
-      runContainerTransform({ x, y, width: w, height: h, color, radius: 24 }, go);
+      runContainerTransform({ x, y, width: w, height: h, color, radius: 24 }, go, tkey);
     });
   };
   return <View ref={setEl} collapsable={false} style={width ? { width, height } : undefined}>{children(open)}</View>;

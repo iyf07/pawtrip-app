@@ -45,6 +45,8 @@ type ScreenProps = {
   /** skip the top safe-area inset (when a parent already applied it) */
   noTopInset?: boolean;
   contentStyle?: StyleProp<ViewStyle>;
+  /** page background, when it is not the theme's */
+  bg?: string;
   /** column width on large screens: narrow (forms), wide (lists), full (trip view) */
   size?: ColumnSize;
   /** show the app navigation bar (logo + profile) above everything */
@@ -52,7 +54,7 @@ type ScreenProps = {
 };
 
 /** Page shell: themed background, centred phone-width column on wide screens, safe areas. */
-export function Screen({ children, top, bottom, scroll = true, bottomPad = 40, noTopInset, contentStyle, size = 'narrow', nav }: ScreenProps) {
+export function Screen({ children, top, bottom, scroll = true, bottomPad = 40, noTopInset, contentStyle, size = 'narrow', nav, bg }: ScreenProps) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const inShell = useInShell();
@@ -62,7 +64,7 @@ export function Screen({ children, top, bottom, scroll = true, bottomPad = 40, n
   const [past, setPast] = useState(false); // scrolled past one screen
   const y = useRef(0);
   return (
-    <View style={{ flex: 1, backgroundColor: t.bg }}>
+    <View style={{ flex: 1, backgroundColor: bg ?? t.bg }}>
       {nav2 ? <NavBar /> : null}
       <View style={{ flex: 1, width: '100%', maxWidth: COLUMN[size], alignSelf: 'center', paddingTop: noTopInset || nav2 || navProvided ? 0 : insets.top }}>
         {top}

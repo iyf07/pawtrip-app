@@ -40,7 +40,7 @@ export function PlanBoxes({ width }: { width: number }) {
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: BENTO_GAP, marginTop: 20 }}>
       {boxes.map((b, i) => (
-        <TransformBox key={b.key} color={b.color} width={w} height={h}>
+        <TransformBox key={b.key} tkey={b.transform ? (b.key as 'map' | 'ideas' | 'group') : undefined} color={b.color} width={w} height={h}>
           {(open) => (
             <Tile index={i} width={w} height={h} tone={b.tone} accessibilityLabel={b.label} onPress={b.transform ? () => open(b.onPress) : b.onPress}>
               <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 8 }}>

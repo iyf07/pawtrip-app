@@ -47,7 +47,7 @@ export default function Trips() {
     const done = trip.status === 'completed';
     return (
       <SwipeRow key={trip.id} radius={BENTO_RADIUS} onTrigger={() => setAskTrip(trip)}>
-        <TransformBox color={tripColor(trip.status)}>
+        <TransformBox tkey="trip" color={tripColor(trip.status)}>
           {(open) => (
         <Tile index={i} width={w} height={h} tone={tone(trip.status)} onPress={() => open(() => router.push({ pathname: '/trips/[id]/plan', params: { id: trip.id } }))} accessibilityLabel={trip.name}>
           <View style={{ flex: 1, padding: 16, justifyContent: 'space-between', opacity: done ? 0.75 : 1 }}>

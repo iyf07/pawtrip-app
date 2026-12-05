@@ -81,10 +81,13 @@ export default function Plan() {
   const wx = weather.data?.[days[day]];
 
   // open scrolled to the first item of the day (or 7 AM)
-  const firstStart = dayList.length ? Math.min(...dayList.map((i) => i.start!)) : 7 * 60;
+  const firstStart = dayList.length ? Math.min(...dayList.map((i) => i.start!)) : 9 * 60;
   const firstY = sc.yOf(firstStart);
+  // the same anchor every time (opening, switching day): the first entry, glided to after the first placement
+  const placed = useRef(false);
   useEffect(() => {
-    const id = setTimeout(() => scroller.current?.scrollTo({ y: Math.max(0, firstY - PX / 2), animated: false }), 50);
+    if (itemsLoading) return;
+    const id = setTimeout(() => { scroller.current?.scrollTo({ y: Math.max(0, firstY - PX / 2), animated: placed.current }); placed.current = true; }, 50);
     return () => clearTimeout(id);
   }, [day, firstY, itemsLoading]);
 
@@ -168,9 +171,7 @@ export default function Plan() {
   const [today] = useState(() => todayIso());
   const [nowMin] = useState(() => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); });
   const timed = [...dayList].sort((a, b) => a.start! - b.start!);
-  // today: the entry under way, else the next one; any other day: the earliest
-  const focusMin = days[day] === today ? (timed.find((i) => i.end! > nowMin)?.start ?? timed[timed.length - 1]?.start ?? nowMin) : (timed[0]?.start ?? 9 * 60);
-  const toggleBox = () => { box.toggle(); scroller.current?.scrollTo({ y: box.open ? 0 : Math.max(0, sc.yOf(focusMin) - PX / 2), animated: true }); };
+  const toggleBox = () => { box.toggle(); scroller.current?.scrollTo({ y: box.open ? 0 : Math.max(0, firstY - PX / 2), animated: true }); };
   const doneBy = (it: ItemView) => days[day] < today || (days[day] === today && (it.end ?? it.start!) <= nowMin); // finished: the day is past, or its time is
   const todo = (
     <ScrollView nestedScrollEnabled showsVerticalScrollIndicator={false} onContentSizeChange={(_, h) => setListH(h)} contentContainerStyle={{ gap: 12, paddingBottom: 8 }}>

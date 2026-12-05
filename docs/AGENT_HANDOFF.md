@@ -1338,3 +1338,6 @@ Regenerated vegetarian, vegan, gluten-free, dairy-free, nut-allergy, halal and k
 
 ### later 98 (Claude)
 - Item detail: removed the status caption ("还是想法，大家商量好再确定") and the ready-checklist (定好时间/填好地址…, the confirm button stays disabled until ready); delete is a `BentoAction danger` like sign-out; emoji removed from "确定加入计划". Not seen in the browser.
+
+### later 99 (Claude)
+- Timeline view on date switch: the scroll anchor differed per path (first entry vs entry-under-way vs 7 AM) and jumped instantly. Now one anchor (first entry, else 9 AM) for opening, switching day and toggling; day switches glide. The earlier map change (later 96) was a misread of this. Not seen in the browser.

@@ -21,7 +21,7 @@ export function useDayBox(day: number) {
     if (prev.current === day) return;
     const dir = day > prev.current ? 1 : -1;
     prev.current = day;
-    x.setValue(dir * width * 0.7);
+    x.setValue(dir * SLIDE);
     // the same motion as the navigation bar's tabs (500 ms, strong ease-out), so changing the day feels like changing a tab
     Animated.timing(x, { toValue: 0, duration: 500, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
   }, [day, width, x]);
@@ -32,9 +32,11 @@ export function useDayBox(day: number) {
 }
 
 const R = 26;
+/** How far a day's content glides in: a short distance, clipped to its own box, never from off screen. */
+export const SLIDE = 48;
 
 /** Style that slides a day's content in from the side (x from useDayBox) and fades it with the distance left. */
-export const slideStyle = (x: Animated.Value, width: number) => ({ opacity: x.interpolate({ inputRange: [-width, 0, width], outputRange: [0, 1, 0] }), transform: [{ translateX: x }] });
+export const slideStyle = (x: Animated.Value, _width?: number) => ({ opacity: x.interpolate({ inputRange: [-SLIDE, 0, SLIDE], outputRange: [0, 1, 0] }), transform: [{ translateX: x }] });
 
 /** The box's header: the day's weather and date, ‹ › to change day, and a chevron. It is pinned: tapping it opens or folds the timeline. */
 export function DayHeader({ iso, wx, unit, color, boxRef, open, e, x, width, toggle, onPrev, onNext }: { color: string; boxRef?: (el: ComponentRef<typeof View> | null) => void; iso: string; wx: DayWx | undefined; unit: 'C' | 'F'; open: boolean; e: Animated.Value; x: Animated.Value; width: number; toggle: () => void; onPrev?: () => void; onNext?: () => void }) {
@@ -51,13 +53,13 @@ export function DayHeader({ iso, wx, unit, color, boxRef, open, e, x, width, tog
       <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={open ? t('plan.fold') : t('plan.unfold')} onPress={toggle}
         style={{ backgroundColor: color, borderTopLeftRadius: R, borderTopRightRadius: R, borderBottomLeftRadius: open ? R : 0, borderBottomRightRadius: open ? R : 0, paddingHorizontal: 10, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         {arrow('‹', onPrev, t('plan.previousDates'))}
-        <Animated.View style={[{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 }, slideStyle(x, width)]}>
+        <View style={{ flex: 1, overflow: 'hidden' }}><Animated.View style={[{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 }, slideStyle(x, width)]}>
           {wx ? <WeatherIcon icon={wx.icon} size={42} /> : null}
           <View>
             <Text weight={800} size={TYPE.box} style={{ color: th.onTint }}>{`${weekdayShort(iso, locale)} ${d.getMonth() + 1}/${d.getDate()}`}</Text>
             {wx ? <Text plain weight={700} size={13} style={{ color: th.onTint, opacity: 0.75 }}>{tempOut(wx.hi, unit)}° / {tempOut(wx.lo, unit)}°</Text> : null}
           </View>
-        </Animated.View>
+        </Animated.View></View>
         {arrow('›', onNext, t('plan.nextDates'))}
         <Animated.View style={{ transform: [{ rotate: e.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '180deg'] }) }] }}>
           <Text plain size={18} weight={800} style={{ color: th.onTint }}>⌄</Text>
@@ -94,26 +96,49 @@ export function DayWindow({ e, x, width, open, toggle, grid, list, px, label, cl
   );
 }
 
-/** The days under the box, to jump to another one. */
+/** The days under the box: they fill the strip's width, three at a time (fewer days share it); swipe for more, the edges fade where there are more days beyond. */
 export function DayStrip({ days, day, setDay, weather, unit, color }: { color: string; days: string[]; day: number; setDay: (i: number) => void; weather: Record<string, DayWx> | undefined; unit: 'C' | 'F' }) {
   const th = useTheme();
+  const [w, setW] = useState(0);
+  const [off, setOff] = useState(0);
+  const ref = useRef<ComponentRef<typeof ScrollView>>(null);
+  const GAP = 8;
+  const PAD = 12;
+  const shown = Math.min(3, Math.max(1, days.length));
+  const cw = w > 0 ? (w - 2 * PAD - (shown - 1) * GAP) / shown : 54;
+  const step = cw + GAP;
+  const content = days.length * cw + (days.length - 1) * GAP + 2 * PAD;
+  const more = days.length > shown;
+  // keep the chosen day in view: centred when there is room
+  useEffect(() => {
+    if (!more || w === 0) return;
+    ref.current?.scrollTo({ x: Math.max(0, Math.min(content - w, day * step - (w - cw) / 2 + PAD)), animated: true });
+  }, [day, more, w, step, cw, content]);
+  const fade = (side: 'left' | 'right', on: boolean) => on ? (
+    <View pointerEvents="none" style={{ position: 'absolute', top: 0, bottom: 0, [side]: 0, width: 44, flexDirection: side === 'left' ? 'row' : 'row-reverse' }}>
+      {[0.85, 0.65, 0.45, 0.25, 0.1].map((o, i) => <View key={i} style={{ flex: 1, backgroundColor: th.card, opacity: o }} />)}
+    </View>
+  ) : null;
   return (
-    <View style={{ backgroundColor: th.card, borderBottomLeftRadius: R, borderBottomRightRadius: R, paddingBottom: 12, paddingTop: 4 }}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 12 }}>
-        {days.map((iso, i) => <DayChip key={iso} color={color} iso={iso} on={i === day} dw={weather?.[iso]} unit={unit} onPress={() => setDay(i)} />)}
+    <View onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ backgroundColor: th.card, borderBottomLeftRadius: R, borderBottomRightRadius: R, paddingBottom: 12, paddingTop: 4, overflow: 'hidden' }}>
+      <ScrollView ref={ref} horizontal scrollEnabled={more} showsHorizontalScrollIndicator={false} snapToInterval={more ? step : undefined} decelerationRate="fast" scrollEventThrottle={32}
+        onScroll={(e) => setOff(e.nativeEvent.contentOffset.x)} contentContainerStyle={{ gap: GAP, paddingHorizontal: PAD }}>
+        {days.map((iso, i) => <DayChip key={iso} width={cw} color={color} iso={iso} on={i === day} dw={weather?.[iso]} unit={unit} onPress={() => setDay(i)} />)}
       </ScrollView>
+      {fade('left', more && off > 2)}
+      {fade('right', more && off < content - w - 2)}
     </View>
   );
 }
 
 /** One day in the strip: the selected one is wider (like the navigation bar) and a little larger. */
-function DayChip({ iso, on, dw, unit, onPress, color }: { color: string; iso: string; on: boolean; dw: DayWx | undefined; unit: 'C' | 'F'; onPress: () => void }) {
+function DayChip({ iso, on, dw, unit, onPress, color, width }: { width: number; color: string; iso: string; on: boolean; dw: DayWx | undefined; unit: 'C' | 'F'; onPress: () => void }) {
   const th = useTheme();
   const { locale } = useT();
   const { p, scale } = useTabGrow(on, `day:${iso}`);
   const d = parseIso(iso);
   return (
-    <Animated.View style={{ width: p.interpolate({ inputRange: [0, 1], outputRange: [54, 92] }), transform: [{ scale }] }}>
+    <Animated.View style={{ width, transform: [{ scale }] }}>
       <Pressable onPress={onPress} accessibilityRole="tab" accessibilityState={{ selected: on }} style={{ flex: 1, paddingVertical: 6, borderRadius: 16, alignItems: 'center' }}>
         <Animated.View style={{ ...StyleAbsolute, borderRadius: 16, backgroundColor: p.interpolate({ inputRange: [0, 1], outputRange: [th.bg, color] }) }} />
         <Text size={11} weight={800} color={on ? 'text' : 'muted'}>{weekdayShort(iso, locale)}</Text>

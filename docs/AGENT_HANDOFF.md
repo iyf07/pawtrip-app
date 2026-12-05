@@ -1366,3 +1366,7 @@ Redrew stop, stay and idea pins in a matching silhouette. Stop keeps a clear num
 
 ### later 104 (Claude)
 - A stay is now two calendar blocks: check-in (first day) and check-out (last day), each 30 min by default and editable (start + end) in the add sheet / item detail. Columns `check_in_end_min` / `check_out_end_min` (migration 20261205180000). `stayBlocks()` in `model.ts` builds virtual items with ids `<stay>#in` / `#out` that `useDayMap().dayList` appends; `realId()` maps them back when opened; they are not draggable and not in route/conflict logic. Not seen in the browser.
+
+### later 105 (Claude)
+- Day header slide no longer comes from off screen: a 48 px glide clipped to the header (`SLIDE`, `slideStyle`).
+- Day strip under the plan box fills the width, 3 days at a time (fewer share the width), snaps, scrolls the chosen day to the centre, and fades the edges where more days lie beyond. The selected chip no longer widens (it scales/colours only). Not seen in the browser.

@@ -1175,3 +1175,6 @@ Installed the lake icon explicitly chosen by the user; original saved in `/Users
 
 ### 2026-12-05 (Codex) — home navigation icon
 Redesigned nav-home as a house with a paw-shaped window; original `/Users/ivan/workplace/icons/2026-12-05-nav/nav-home.png`. Checked 24/48/64px browser preview beside other navigation icons; tsc and ESLint passed. Continue navigation and trip-page icons first; scales paused. Lake production deploy f6mv800n06 was promoted twice, but the production domain initially returned a stale bundle. Claim released.
+
+### 2026-12-05 (Codex) — trip ideas icon
+Redrew `tab-ideas` as a golden bulb with a paw filament and removed its monochrome tint. Original `/Users/ivan/workplace/icons/2026-12-05-trip-icons/tab-ideas.png`. Inspected a 24/48/64px browser preview next to trip icons; tsc and ESLint passed. Navigation and trip icons remain the priority, scales stay paused. Claim released.

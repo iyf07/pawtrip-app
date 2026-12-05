@@ -404,7 +404,6 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 ### 8.2 Active work (claims) — add a row when you start, delete it when you finish
 | Since | Agent | What | Files / area | Status |
 |---|---|---|---|---|
-| 2026-12-05 | Codex | Ten navigation and interest icons | nav-notifications and int-breweries/museums/markets/wildlife/water_sports/workshops/spa/live_music/amusement | In progress |
 
 ### 8.3 Rules
 - **Pull before you start, push small and often**; if `git push` is rejected, rebase and re-check, never force-push.
@@ -1209,3 +1208,6 @@ Remove-friend uses the same `BentoAction danger` tile as sign out. Sign out move
 
 ### later 71 (Claude)
 Test data: each testing family trimmed to at most 4 dogs (26 extra dogs deleted; data only). Friends already see all dogs of a friend's family (`friend_family_ids`); the list row shows 3 plus `+N`, the friend's page shows all.
+
+### 2026-12-05 (Codex) — ten navigation and interest icons
+Redrew `nav-notifications`, `int-breweries`, `int-museums`, `int-markets`, `int-wildlife`, `int-water_sports`, `int-workshops`, `int-spa`, `int-live_music`, and `int-amusement`; removed notification icon tint. Originals `/Users/ivan/workplace/icons/2026-12-05-interest-ten/`. These files were swept into concurrent commit `bd0cb42`. Inspected a 24/48/64px browser preview; tsc and ESLint passed. Continue remaining icons; scales paused. Claim released.

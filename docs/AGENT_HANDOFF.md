@@ -1251,3 +1251,6 @@ Fix: the trip page failed to load since later 77 — embedding `families(name)` 
 
 ### 2026-12-05 (Codex) — non-action icon inventory
 Identified remaining non-action candidates: seven diet icons; dog-interest fetch/swimming; three map pins (stop pin overlays a number); other mascot-based dog/empty icons await mascot reference. User previously paused five-level scales. No assets changed.
+
+### later 80 (Claude)
+Rule (user): operation/action-screen icons must match the colourful icon set; mono-line Tier A is withdrawn. Written into `CLAUDE.md` (Icons) and the top of `docs/icon-redesign-v2.md`. No icon files were changed in this step. Also fixed the trip page load error (later 79).

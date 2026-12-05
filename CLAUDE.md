@@ -28,4 +28,5 @@ Related rules already in force: no cancel button in popups (tap outside closes),
 ## Icons
 
 Icons are being redesigned ("premium, but still cute"). Before creating or changing any icon, read `docs/icon-redesign-v2.md`. Do not use the old sticker style for anything new.
+**Operation / action icons (user rule, 2026-12-05): the icons on action screens — `ui-*`, the plus-menu and sheet action tiles (`BentoAction`), edit/save/delete buttons — must look like the rest of the app's colourful icon set (same palette, same weight, same cute style). Do NOT draw them mono-line or as a separate quiet family; the "Tier A mono-line" direction in `docs/icon-redesign-v2.md` is withdrawn.** When adding an action icon, copy the look of the nearest existing colourful icon.
 The mascot dog is specified in `docs/mascot-brief.md`; icon tiers (mono-line vs duotone cute) are in `docs/icon-redesign-v2.md`.

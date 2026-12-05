@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { supabase } from '@/lib/supabase';
 
-export type Suggestion = { title: string; why: string; cat: string; when: string | null };
+export type Suggestion = { title: string; why: string; cat: string; when: string | null; place: string };
 type Result = { items: Suggestion[]; cached: boolean };
 
 async function ask(tripId: string, date: string, lang: 'zh' | 'en', force: boolean): Promise<Result> {

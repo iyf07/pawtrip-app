@@ -141,12 +141,12 @@ export default function Home() {
   const rec = useRecommendations(trip?.id, days[dayIdx], lang === 'en' ? 'en' : 'zh');
   const create = useCreateItem(trip?.id);
   const [added, setAdded] = useState<string[]>([]);
-  const ideas = rec.data?.items ?? [];
-  async function addIdea(s: { title: string; cat: string }) {
+  const ideas = (rec.data?.items ?? []).filter((s) => !!s.place); // an idea without a place is no idea
+  async function addIdea(s: { title: string; cat: string; place: string }) {
     if (!trip || added.includes(s.title)) return;
     setAdded((a) => [...a, s.title]);
     try {
-      await create.mutateAsync({ trip_id: trip.id, type: typeOfCat(s.cat as CatKey), cat: s.cat, title: s.title.slice(0, 120), emoji: catEmoji(s.cat) });
+      await create.mutateAsync({ trip_id: trip.id, type: typeOfCat(s.cat as CatKey), cat: s.cat, title: s.title.slice(0, 120), addr: s.place, emoji: catEmoji(s.cat) });
       toast(t('toast.ideaSaved'));
     } catch {
       setAdded((a) => a.filter((x) => x !== s.title));
@@ -160,6 +160,7 @@ export default function Home() {
           <CatIcon cat={s.cat as CatKey} size={28} />
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text weight={800} size={15} numberOfLines={1} style={{ color: th.onTint }}>{s.title}</Text>
+            <Text weight={700} size={12} numberOfLines={1} color="muted">{s.place}</Text>
             <Text size={13} numberOfLines={2} color="muted">{s.why}</Text>
           </View>
           {added.includes(s.title) ? <Text weight={800} size={16} color="muted">✓</Text> : <AddButton label={t('add.newIdea')} onPress={() => addIdea(s)} />}

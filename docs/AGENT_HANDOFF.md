@@ -1266,3 +1266,6 @@ After the user praised the character study and said continue, saved it as `docs/
 
 ### later 82 (Claude)
 `DayWindow` only mounts the timeline grid while the box is open or animating (it follows the unfold value), so the folded box is the to-do list alone.
+
+### 2026-12-05 (Codex) — mascot placement review
+User responded positively to the trip mascot illustration and asked where else mascots could appear. Identified current trip/friend/squad empty states, empty day/ideas, offline errors, onboarding and optional low-frequency success moments. No app assets or code changed.

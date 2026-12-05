@@ -404,7 +404,6 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 ### 8.2 Active work (claims) — add a row when you start, delete it when you finish
 | Since | Agent | What | Files / area | Status |
 |---|---|---|---|---|
-| 2026-12-05 | Codex | Trip members icon refresh | tab-members assets and tint | In progress |
 
 ### 8.3 Rules
 - **Pull before you start, push small and often**; if `git push` is rejected, rebase and re-check, never force-push.
@@ -1182,3 +1181,6 @@ Redrew `tab-ideas` as a golden bulb with a paw filament and removed its monochro
 
 ### 2026-12-05 (Codex) — trip plan icon
 Redrew `tab-plan` as a calendar with a paw-shaped selected date and removed its monochrome tint; original `/Users/ivan/workplace/icons/2026-12-05-trip-icons/tab-plan.png`. Inspected a browser preview at 24/48/64px next to trip icons; tsc and ESLint passed. Continue navigation and trip-page icons; scales remain paused. Claim released.
+
+### 2026-12-05 (Codex) — trip members icon
+Redrew `tab-members` with the paw integrated into a shirt and removed monochrome tint; original `/Users/ivan/workplace/icons/2026-12-05-trip-icons/tab-members.png`. Browser preview at 24/48/64px and tsc/ESLint passed. Continue navigation and trip-page icons; scales paused. Claim released.

@@ -131,7 +131,7 @@ export function Header({ titleFade, bottomPad = 4, title, titleSize, sideWidth =
         paddingHorizontal: 16,
         paddingTop: inShell ? 22 : 4, // breathing room above the title now that there is no top navbar
         paddingBottom: bottomPad,
-        backgroundColor: t.bg,
+        backgroundColor: 'transparent', // the page behind (themed or tinted) shows through
       }}>
       <View style={{ minWidth: sideWidth, alignItems: 'flex-start' }}>{inShell && !showLeftInShell ? null : left}</View>
       <Animated.View pointerEvents={titleFade ? undefined : 'auto'} style={{ flex: 1, alignSelf: 'stretch', opacity: titleFade ?? 1 }}>

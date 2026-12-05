@@ -1232,3 +1232,8 @@ User supplied updated AGENTS.md requiring `icon-redesign-v2.md`, no sticker bord
 
 ### later 76 (Claude)
 Trip pages' header: title is the section ("行程" plan, 地图, 想法, 成员); subtitle = trip name · dates · city/state (one line, muted 13). Tapping the title still opens the faces. Ideas page: one bento card (title + plus on top) holding all ideas as rows with dashed rules, like the friends list; no box per idea.
+
+### later 77 (Claude)
+- Trip members page: order is members, dogs, then groups; a member shows only the basic profile and opens (tap, chevron) to interests/diet/dogs (`MemberRow`, `Unfold`); each dog is labelled "<family name>的狗" (trip select embeds `families(name)`, falls back to the owner's name). Family/squad detail got small "成员" / "狗狗" headings.
+- Trip header: subtitle is two lines (name · dates / city, state); `bottomPad` fixed at 4 so opening the faces no longer changes the header's height; opened face cells are only as wide as the longest name needs (squeezed to 52 px before the row scrolls).
+- Circle squad rows: people/dogs take their natural width (dogs sit right after people); names still share one column. Trips list: a 10 px gap between the people and the dogs in the face row.

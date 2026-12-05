@@ -88,11 +88,14 @@ export default function TripLayout() {
         contentStyle={{ paddingHorizontal: 0 }}
         top={
           <View onLayout={(e) => setHeaderW(Math.round(e.nativeEvent.layout.width))}><Header
-            bottomPad={facesOpen ? 26 : 4}
+            bottomPad={4}
             left={back}
             sideWidth={wide ? 144 : 68}
             title={t(last === 'map' ? 'tab.map' : last === 'ideas' ? 'tab.ideas' : last === 'group' ? 'tab.group' : 'shell.trips')}
-            subtitleNode={<Text weight={700} size={13} color="muted" numberOfLines={1}>{[trip.name, datesLabel(trip.start_date, trip.end_date, locale), cityState(trip.place)].filter(Boolean).join(' · ')}</Text>}
+            subtitleNode={<View style={{ alignItems: 'center' }}>
+              <Text weight={700} size={13} color="muted" numberOfLines={1}>{`${trip.name} · ${datesLabel(trip.start_date, trip.end_date, locale)}`}</Text>
+              {cityState(trip.place) ? <Text weight={700} size={13} color="muted" numberOfLines={1}>{cityState(trip.place)}</Text> : null}
+            </View>}
             titleFade={titleFade}
             onTitlePress={() => setFacesOpen((o) => !o)}
             titleAccessibilityLabel={trip.name}

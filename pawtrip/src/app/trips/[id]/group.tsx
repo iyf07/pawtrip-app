@@ -30,6 +30,44 @@ import { useLayout } from "@/hooks/use-layout";
 import { useTheme } from "@/hooks/use-theme";
 import { useT } from "@/i18n";
 import { Reveal } from '@/components/ui/Reveal';
+import { Unfold } from '@/components/ui/Unfold';
+
+type TripMemberRow = ReturnType<typeof useTripCtx>["trip"]["trip_members"][number];
+
+/** One member: just the basic profile folded; a tap opens interests, diet and dogs, a tap again folds them. */
+function MemberRow({ m, i }: { m: TripMemberRow; i: number }) {
+  const { t } = useT();
+  const { trip, userId } = useTripCtx();
+  const buddies = useBuddies();
+  const [open, setOpen] = useState(false);
+  const name = m.profiles?.display_name || "?";
+  const friend = buddies.data?.find((b) => b.userId === m.user_id && b.status === "accepted");
+  const groups = trip.trip_groups.filter((g) => g.user_ids.includes(m.user_id)); // a person in several invited groups gets every group's mark
+  return (
+    <Reveal index={i}>
+      <Pressable onPress={friend ? () => setOpen((o) => !o) : undefined} accessibilityRole={friend ? "button" : undefined} accessibilityState={friend ? { expanded: open } : undefined} accessibilityLabel={name}
+        style={{ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 56, borderTopWidth: i === 0 ? 0 : 1.5, borderStyle: "dashed", borderColor: "rgba(74,54,40,0.18)" }}>
+        <Avatar id={m.user_id} name={name} url={m.profiles?.avatar_url} size={36} />
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text weight={700} numberOfLines={1}>{m.user_id === userId ? t("group.meTag", { name }) : name}</Text>
+          {m.profiles?.handle ? <Meta numberOfLines={1}>@{m.profiles.handle}</Meta> : null}
+          <PersonTraits profile={m.profiles} />
+        </View>
+        {groups.map((g) => <Icon key={g.family_id} name={g.kind === "family" ? "nav-family" : "nav-circle"} size={20} />)}
+        {m.user_id === trip.creator_id ? (
+          <View style={{ backgroundColor: "rgba(255,255,255,0.7)", paddingHorizontal: 10, paddingVertical: 3, borderRadius: 12 }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 3 }}>
+              <Icon name="ui-crown" size={16} />
+              <Text weight={800} size={11}>{t("group.organizer").replace(/^\S*👑\s*/u, "")}</Text>
+            </View>
+          </View>
+        ) : null}
+        {friend ? <Text plain color="muted" size={18} weight={800}>{open ? "⌃" : "⌄"}</Text> : null}
+      </Pressable>
+      {friend ? <Unfold show={open}><FriendDetails buddy={friend} /></Unfold> : null}
+    </Reveal>
+  );
+}
 
 export default function Group() {
   const { t } = useT();
@@ -37,7 +75,6 @@ export default function Group() {
   const { wide } = useLayout();
   const toast = useToast();
   const { trip, userId, isLeader } = useTripCtx();
-  const buddies = useBuddies();
 
   const removeDog = useRemoveDogFromTrip();
   const leave = useLeaveTrip();
@@ -53,7 +90,6 @@ export default function Group() {
   const setGroup = useSetTripGroup(trip.id);
   const myGroups = useFamily().data?.squads ?? [];
   const free = myGroups.filter((g) => !trip.trip_groups.some((x) => x.family_id === g.id));
-  const groupsOf = (uid: string) => trip.trip_groups.filter((g) => g.user_ids.includes(uid)); // a person in several invited groups is listed once, with every group's mark
 
 
   async function run(p: Promise<unknown>, ok?: string) {
@@ -81,7 +117,7 @@ export default function Group() {
   }
 
   const groupsBlock = trip.trip_groups.length > 0 || (isLeader && free.length > 0) ? (
-    <BentoCard index={0} tone="periwinkle" title={t("group.groups")} right={isLeader && free.length > 0 ? <RoundButton tone="squad" label={t("group.addGroup")} onPress={() => setGroupsOpen(true)} /> : undefined}>
+    <BentoCard index={2} tone="periwinkle" title={t("group.groups")} right={isLeader && free.length > 0 ? <RoundButton tone="squad" label={t("group.addGroup")} onPress={() => setGroupsOpen(true)} /> : undefined}>
       {trip.trip_groups.map((g) => {
         const people = trip.trip_members.filter((m) => g.user_ids.includes(m.user_id));
         const pets = trip.trip_dogs.filter((d) => g.dog_ids.includes(d.dog_id));
@@ -105,75 +141,23 @@ export default function Group() {
   ) : null;
 
   const membersBlock = (
-    <BentoCard index={1} tone="squad" title={t("group.members")} right={
+    <BentoCard index={0} tone="squad" title={t("group.members")} right={
       <View style={{ flexDirection: "row", gap: 8 }}>
         {isLeader ? <RoundButton tone="periwinkle" label={t("bd.addMine")} onPress={() => setBuddiesOpen(true)} /> : null}
         <RoundButton tone="squad" icon="ui-invite" label={t("group.inviteBtn")} onPress={() => setInviteOpen(true)} />
       </View>
     } style={{ paddingVertical: 8 }}>
-        {trip.trip_members.map((m, i) => {
-          const name = m.profiles?.display_name || "?";
-          return (
-            <Reveal key={m.user_id} index={i}>
-            <View
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                gap: 12,
-                minHeight: 56,
-                borderTopWidth: i === 0 ? 0 : 1.5,
-                borderStyle: "dashed",
-                borderColor: "rgba(74,54,40,0.18)",
-              }}
-            >
-              <Avatar
-                id={m.user_id}
-                name={name}
-                url={m.profiles?.avatar_url}
-                size={36}
-              />
-              <View style={{ flex: 1, minWidth: 0 }}>
-                <Text weight={700} numberOfLines={1}>
-                  {m.user_id === userId ? t("group.meTag", { name }) : name}
-                </Text>
-                {m.profiles?.handle ? (
-                  <Meta numberOfLines={1}>@{m.profiles.handle}</Meta>
-                ) : null}
-                <PersonTraits profile={m.profiles} />
-              </View>
-              {groupsOf(m.user_id).map((g) => <Icon key={g.family_id} name={g.kind === "family" ? "nav-family" : "nav-circle"} size={20} />)}
-              {m.user_id === trip.creator_id ? (
-                <View
-                  style={{
-                    backgroundColor: "rgba(255,255,255,0.7)",
-                    paddingHorizontal: 10,
-                    paddingVertical: 3,
-                    borderRadius: 12,
-                  }}
-                >
-                  <View style={{ flexDirection: "row", alignItems: "center", gap: 3 }}>
-                    <Icon name="ui-crown" size={16} />
-                    <Text weight={800} size={11}>
-                      {t("group.organizer").replace(/^\S*👑\s*/u, "")}
-                    </Text>
-                  </View>
-                </View>
-              ) : null}
-            </View>
-            {buddies.data?.filter((b) => b.userId === m.user_id && b.status === 'accepted').map((b) => <FriendDetails key={b.userId} buddy={b} />)}
-            </Reveal>
-          );
-        })}
+        {trip.trip_members.map((m, i) => <MemberRow key={m.user_id} m={m} i={i} />)}
     </BentoCard>
   );
 
   const dogsBlock = (
-    <BentoCard index={2} tone="apricot" title={t("group.dogs")} right={<RoundButton tone="butter" label={t("dogs.addMine")} onPress={() => setDogsOpen(true)} />}>
+    <BentoCard index={1} tone="apricot" title={t("group.dogs")} right={<RoundButton tone="butter" label={t("dogs.addMine")} onPress={() => setDogsOpen(true)} />}>
       {trip.trip_dogs.map((td) => {
         const dog = td.dogs;
         if (!dog) return null;
         const mine = dog.owner_id === userId;
-        const owner = dog.profiles?.display_name || "?";
+        const owner = dog.families?.name || dog.profiles?.display_name || "?"; // the family's name, the owner's only when the family is not visible
         return (
           <PressScale key={td.dog_id} onPress={mine ? () => setEditDog(dog.id) : undefined} accessibilityLabel={dog.name} style={{ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 52 }}>
             <DogAvatar url={dog.photo_url} />
@@ -223,16 +207,16 @@ export default function Group() {
         {wide ? (
           // desktop: one centered column, the same width as the other pages
           <View style={{ width: "100%", maxWidth: 560, alignSelf: "center", gap: BENTO_GAP }}>
-            {groupsBlock}
             {membersBlock}
             {dogsBlock}
+            {groupsBlock}
             {dangerBlock}
           </View>
         ) : (
           <View style={{ gap: BENTO_GAP, marginTop: 16 }}>
-            {groupsBlock}
             {membersBlock}
             {dogsBlock}
+            {groupsBlock}
             {dangerBlock}
           </View>
         )}

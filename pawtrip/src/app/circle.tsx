@@ -80,8 +80,7 @@ export default function Circle() {
     const people = sq.members.filter((m) => m.status === 'accepted');
     const pets = dogsOf(sq);
     const cap = showName ? 2 : MAX; // a squad row is narrow: two faces and a +N, every row the same width so the names line up
-    const slot = (n: number) => 30 + n * (30 + faceOverlap(30)); // width of n+1 overlapping faces
-    const fixed = showName ? slot(cap) : undefined;
+    const fixed = undefined; // faces take their own width: the dogs sit right after the people (names still start together, they share one column)
     return (
       <Pressable key={sq.id} onPress={() => openFamily(sq.id, from)} accessibilityRole="button" accessibilityLabel={sq.name} style={{ height: SQUAD_ROW - 4, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         {showName ? <Text display weight={800} size={TYPE.body} numberOfLines={1} style={{ width: nameCol, flexShrink: 1, minWidth: 0, color: th.onTint }}>{sq.name}</Text> : null}

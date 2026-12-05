@@ -140,6 +140,7 @@ export function FamilyPanel({ editMode, familyId, onCreated, onLeft }: { editMod
                 <Icon name="ui-pencil" size={28} />
               </Pressable>
             </Unfold>
+            <Text weight={800} size={13} color="muted" style={{ marginBottom: -10 }}>{t('group.members')}</Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 20 }}>
               {state.members.map((m, mi) => (
                 <Reveal key={m.userId} index={1 + mi} style={{ width: 88, alignItems: 'center', gap: 6 }}>
@@ -158,7 +159,9 @@ export function FamilyPanel({ editMode, familyId, onCreated, onLeft }: { editMod
               ))}
             </View>
             <Unfold show={shownDogs.length > 0} gap={22}>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 20, paddingTop: 22, borderTopWidth: 1.5, borderStyle: 'dashed', borderColor: th.line }}>
+              <View style={{ gap: 12, paddingTop: 22, borderTopWidth: 1.5, borderStyle: 'dashed', borderColor: th.line }}>
+              <Text weight={800} size={13} color="muted" style={{ marginBottom: -10 }}>{t('group.dogs')}</Text>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 20 }}>
                 {shownDogs.map((d, di) => (
                   <Reveal key={d.id} index={1 + state.members.length + di}><TransformBox tkey="dog" color={dogColor(d.id, th)}>{(open) => (
                   <Pressable onPress={() => open(() => router.push({ pathname: '/dogs/[id]', params: { id: d.id } }))} accessibilityRole="button" accessibilityLabel={d.name} style={{ width: 88, alignItems: 'center', gap: 6 }}>
@@ -169,6 +172,7 @@ export function FamilyPanel({ editMode, familyId, onCreated, onLeft }: { editMod
                   </Pressable>
                   )}</TransformBox></Reveal>
                 ))}
+              </View>
               </View>
             </Unfold>
           </BentoCard>

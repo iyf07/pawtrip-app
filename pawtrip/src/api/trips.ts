@@ -21,7 +21,7 @@ export type TripGroup = { family_id: string; name: string; kind: 'family' | 'squ
 export type TripDetail = Trip & {
   trip_groups: TripGroup[];
   trip_members: { user_id: string; joined_at: string; profiles: PersonLite | null }[];
-  trip_dogs: { dog_id: string; added_by: string | null; dogs: (Dog & { profiles: PersonLite | null }) | null }[];
+  trip_dogs: { dog_id: string; added_by: string | null; dogs: (Dog & { profiles: PersonLite | null; families: { name: string } | null }) | null }[];
 };
 
 export function useTrips() {
@@ -46,7 +46,7 @@ export function useTrips() {
 async function fetchTrip(id: string): Promise<TripDetail> {
   const { data, error } = await supabase
     .from('trips')
-    .select('*, trip_members(user_id, joined_at, profiles(display_name, avatar_url, handle, morning, noise, walking, temperature, pace, spending)), trip_dogs(dog_id, added_by, dogs(*, profiles(display_name, avatar_url))), trip_groups(family_id, name, kind, user_ids, dog_ids)')
+    .select('*, trip_members(user_id, joined_at, profiles(display_name, avatar_url, handle, morning, noise, walking, temperature, pace, spending)), trip_dogs(dog_id, added_by, dogs(*, profiles(display_name, avatar_url), families(name))), trip_groups(family_id, name, kind, user_ids, dog_ids)')
     .eq('id', id)
     .single();
   if (error) throw error;

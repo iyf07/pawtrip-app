@@ -40,7 +40,7 @@ export function TripFaces({ trip, size, max, expandable, open, onOpenChange, sid
       accessibilityLabel={`${t('people', { n: trip.trip_members.length })} · ${t('dogs', { n: trip.trip_dogs.length })}`}
       style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
       {shown.map((f, i) => (
-        <View key={f.key} style={{ marginLeft: i === 0 ? 0 : overlap }}>{face(f, SIZE)}</View>
+        <View key={f.key} style={{ marginLeft: i === 0 ? 0 : !f.person && shown[i - 1].person ? 10 : overlap }}>{face(f, SIZE)}</View>
       ))}
       {more > 0 ? (
         <View style={{ marginLeft: overlap, width: SIZE, height: SIZE, borderRadius: SIZE / 2, backgroundColor: th.line, borderWidth: 1.5, borderColor: th.sticker, alignItems: 'center', justifyContent: 'center' }}>
@@ -54,7 +54,8 @@ export function TripFaces({ trip, size, max, expandable, open, onOpenChange, sid
   return <FaceGroup faces={faces} size={SIZE} open={!!open} onToggle={() => onOpenChange?.(!open)} room={headerWidth ? headerWidth - 2 * sideWidth - 16 : Math.min(width - 32 - sideWidth - 8, 560)} headerWidth={headerWidth} face={face} />;
 }
 
-const CELL = 72; // width of one face with its name
+const CELL = 72; // widest a face's cell ever gets (its name)
+const MIN_CELL = 52; // narrowest before the row scrolls instead
 const STEP_MS = 40; // between one face and the next
 const OPEN_MS = 400; // spreading out is a little slower
 const MOVE_MS = 280; // folding back
@@ -100,8 +101,10 @@ function FaceGroup({ faces, size, open, onToggle, room, headerWidth, face }: { f
   const overlap = -Math.round(size * 0.28);
   const slots = shown + (more > 0 ? 1 : 0);
   const groupW = slots * size + (slots - 1) * overlap;
-  const cell = Math.max(size, CELL); // wide enough for a whole name
-  const overflow = count * cell > room; // too many to fit: the opened row scrolls sideways
+  // one cell per face: as wide as the longest name needs (no more), squeezed toward MIN_CELL before anything scrolls
+  const natural = Math.max(size + 6, Math.min(CELL, Math.ceil(Math.max(...faces.map((f) => [...(f.name ?? '')].reduce((w, ch) => w + (ch.charCodeAt(0) > 0x2e80 ? 11 : 6.3), 0))) + 8)));
+  const cell = count * natural <= room ? natural : Math.max(Math.min(natural, Math.floor(room / Math.max(count, 1))), Math.min(natural, MIN_CELL));
+  const overflow = count * cell > room; // still too many: the opened row scrolls sideways
   const [o] = useState(() => new Animated.Value(0)); // the scrolling row
   useEffect(() => {
     if (open) dur(q, 0, 140, 0, Easing.in(Easing.quad));

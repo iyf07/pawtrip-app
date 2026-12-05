@@ -206,6 +206,14 @@ All icons are to be redone/checked against `docs/icon-style-rules.md` (rules 1�
 
 ## 6. State of the project (update whenever it changes)
 
+- 2026-12-04: Key, note and chat action icons redrawn and rendered in colour; deployed to Expo `pbcri6ip0j`, app commit `b37b100`, production served the exported bundle. Remaining action icons still need work.
+
+- 2026-12-04: Camera, clock and trash action icons redrawn and rendered without monochrome tint; deployed to Expo `tn92w5t94u`, app commit `f76616c`, production served the exported bundle. Remaining action icons still need work.
+
+- 2026-12-04: Pencil, copy, and share action icons redrawn with peach paws and rendered without monochrome tint; deployed to Expo `29v0m11lxf`, app commit `ae79aab`, production served the exported bundle. Other action icons remain.
+
+- 2026-12-04: Thai icon's lime and paw enlarged, committed as `5008566` and deployed to Expo `1qdbcrthy5`; production serves the exported bundle. Food icon batch 4 is complete; other non-mascot icon groups remain.
+
 - 2026-12-04: Thai, Mediterranean and dessert icons (originals in `/Users/ivan/workplace/icons/2026-12-03-food-4/`) are in `assets/icons` + `masters` (they rode along in commit `b49da0a`) and have been in every deploy since; this completes the 12 food interest icons. Non-food interest icons (amusement, beaches, breweries, camping, hiking, lakes, live_music, markets, museums, spa, viewpoints, water_sports, wildlife, workshops) are still the older batch.
 
 - 2026-12-03: User-selected pizza and pasta deployed to Expo `7yzsso8onn`, app commit `8db5c8f`; production domain serves the exported bundle. Next food icons: Thai, Mediterranean and dessert.
@@ -382,6 +390,7 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 ### 8.2 Active work (claims) — add a row when you start, delete it when you finish
 | Since | Agent | What | Files / area | Status |
 |---|---|---|---|---|
+| 2026-12-04 | Codex | Redesign zoom/warning/crown action icons | ui icon assets, Icon.tsx | In progress |
 
 
 
@@ -1126,3 +1135,16 @@ User chose exact pizza and pasta images; originals copied to `/Users/ivan/workpl
 
 ### 2026-12-04 (Claude) — food batch 4 integrated
 Checked Thai, Mediterranean and dessert: the cleaned 512/1024 files already in the repo match the originals in `food-4` (they were swept into commit `b49da0a` while Codex was mid-work, so they have been live since the deploy after it). Released Codex's claim in 8.2 on the user's say-so that the batch is done. No code change; food set complete. Remaining icon groups unfinished.
+
+### 2026-12-04 (Codex) — Thai icon paw adjustment
+Enlarged the paw integrated into the lime for small-size legibility. Original `/Users/ivan/workplace/icons/2026-12-04-thai-refined/int-thai.png`; cleaned assets included in `5008566`. tsc and ESLint passed; local app inspected. Deployed Expo `1qdbcrthy5` and verified production bundle. Continuing action icon review.
+
+### 2026-12-04 (Codex) — action icons batch 1
+Generated pencil, copy and share one by one with integrated medium peach paws, originals in `/Users/ivan/workplace/icons/2026-12-04-actions-1/`; removed their monochrome tint in `Icon.tsx` so the illustrations remain legible. Local profile screenshot confirmed their rendering; tsc/eslint passed. Expo `29v0m11lxf`, app commit `ae79aab`; production serves the exported bundle. Continuing action icons.
+
+### 2026-12-04 (Codex) — action icons batch 2
+Regenerated camera, clock and trash sequentially with integrated peach paws; originals in `/Users/ivan/workplace/icons/2026-12-04-actions-2/`. Removed monochrome tint for these three; checked camera on profile edit, tsc and ESLint passed. Deployed Expo `tn92w5t94u`, app commit `f76616c`, verified production bundle. Continuing remaining action icons.
+
+### 2026-12-04 (Codex) — action icons batch 3
+Generated key, note and chat one by one with integrated peach paws; originals `/Users/ivan/workplace/icons/2026-12-04-actions-3/`. Removed monochrome tint for these three, checked local app, tsc and ESLint passed. Deployed Expo `pbcri6ip0j`, app commit `b37b100`; verified production bundle. Continuing action icons.
+- later 37: trip sections (plan/map/ideas/group) switch with a 260 ms fade (`animation: 'fade'` + timing spec on the trip `Tabs`), like the main tabs. The bottom bar on phone is unchanged (hidden on the plan page).

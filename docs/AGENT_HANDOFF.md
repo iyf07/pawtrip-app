@@ -404,7 +404,6 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 ### 8.2 Active work (claims) — add a row when you start, delete it when you finish
 | Since | Agent | What | Files / area | Status |
 |---|---|---|---|---|
-| 2026-12-05 | Codex | Premium v2 ten action icons | ui-pencil/camera/copy/share/clock/note/chat/key/zoom/trash assets | In progress |
 
 ### 8.3 Rules
 - **Pull before you start, push small and often**; if `git push` is rejected, rebase and re-check, never force-push.
@@ -1221,3 +1220,6 @@ Settings: new "账号" section (SectionTitle + sign out under it), both inside `
 
 ### later 74 (Claude)
 Family/squad detail: each member tile, each dog tile and each interest icon is its own `Reveal` (rise from below, 90 ms apart; members 1.., dogs after them, interests from 2) like the bento boxes. `ExpandBlock`/`IconGrid` take `revealFrom`. Motion not watched (browser not signed in).
+
+### 2026-12-05 (Codex) — premium v2 action icons
+User supplied updated AGENTS.md requiring `icon-redesign-v2.md`, no sticker borders. Generated and integrated 10 monoline action icons (`ui-pencil`, `ui-camera`, `ui-copy`, `ui-share`, `ui-clock`, `ui-note`, `ui-chat`, `ui-key`, `ui-zoom`, `ui-trash`), theme tint enabled. Originals `/Users/ivan/workplace/icons/2026-12-05-premium-actions/`. Cut white to transparency without sticker border, normalized canvas; checked 24/32/56px browser preview and passed tsc/ESLint. Continue remaining v2 icons; scales paused. Claim released.

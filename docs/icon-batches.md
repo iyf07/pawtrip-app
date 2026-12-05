@@ -801,3 +801,7 @@ Dog scales: `scale-{energy,temp,withdogs,withpeople,alone,car,recall}-{1..5}`. E
 # 2026-12-03 — weather, second small batch
 
 `wx-snow`, `wx-storm`, `wx-sunrise`, `wx-sunset` generated sequentially against the approved weather references. One medium integrated four-toed paw per icon, matched rounded cocoa outline, white sticker border and weather-specific fills. Originals stored beside the first batch; cleaned 1024px masters and 512px UI assets. All nine compared at 24px and 48px.
+
+
+### 2026-12-05 — Premium v2 action icons
+Files: `ui-pencil`, `ui-camera`, `ui-copy`, `ui-share`, `ui-clock`, `ui-note`, `ui-chat`, `ui-key`, `ui-zoom`, `ui-trash`. Originals: `/Users/ivan/workplace/icons/2026-12-05-premium-actions/`. Prompt: one monochrome warm-brown rounded line action symbol on white, no sticker border or shadow, one integrated paw, visible at 24px; each generated separately. Transparent 512px UI and 1024px masters; icon tint follows theme.

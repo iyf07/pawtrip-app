@@ -48,7 +48,7 @@ export default function Circle() {
   const pad = { flex: 1, padding: 18, gap: 6 } as const;
   const openFamily = (id?: string, from: 'family' | 'squads' = 'family') => {
     const src = from === 'squads' ? squadsRef : familyRef;
-    const go = () => router.push(id ? { pathname: '/family', params: { id } } : '/family');
+    const go = () => (from === 'squads' ? router.push('/squads') : router.push(id ? { pathname: '/family', params: { id } } : '/family'));
     if (!src.current) return go();
     // if the measurement never answers (some phones), just go
     let answered = false;
@@ -58,7 +58,7 @@ export default function Circle() {
       answered = true;
       clearTimeout(fallback);
       if (!w || !h) return go();
-      runContainerTransform({ x, y, width: w, height: h, color: th.apricot, radius: 24 }, go, 'family');
+      runContainerTransform({ x, y, width: w, height: h, color: from === 'squads' ? th.aqua : th.apricot, radius: 24 }, go, from === 'squads' ? 'squads' : 'family');
     });
   };
   const dogsOf = useGroupDogs();
@@ -111,7 +111,7 @@ export default function Circle() {
   );
   const squadsTile = (
     <View ref={squadsRef} collapsable={false} style={{ width: sideW, height: squadH }}>
-            <Tile index={2} width={sideW} height={squadH} tone="aqua" onPress={() => (squads[0] ? openFamily(squads[0].id, 'squads') : setCreating('squad'))} accessibilityLabel={t('family.tab')}>
+            <Tile index={2} width={sideW} height={squadH} tone="aqua" onPress={() => openFamily(undefined, 'squads')} accessibilityLabel={t('family.tab')}>
               <View style={pad}>
                 <TileHeader ink={th.onTint} title={t('family.tab')} addLabel={t('family.createTitle')} onAdd={() => setCreating('squad')} />
                 {squads.length > 0 ? <View style={{ flex: 1, gap: 4 }}>{squads.map((sq) => groupRow(sq, 'squads'))}</View> : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="nav-circle" size={56} /></View>}

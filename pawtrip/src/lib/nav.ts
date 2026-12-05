@@ -37,7 +37,7 @@ export function goTab(href: Href) {
 function tabIndex(path: string): number | null {
   if (path === '/' || path === '') return 0;
   if (path.startsWith('/trips')) return 1;
-  if (path.startsWith('/circle') || path.startsWith('/dog') || path.startsWith('/friends') || path.startsWith('/family')) return 2;
+  if (path.startsWith('/circle') || path.startsWith('/dog') || path.startsWith('/friends') || path.startsWith('/family') || path.startsWith('/squads')) return 2;
   if (path.startsWith('/profile')) return 3;
   if (path.startsWith('/settings')) return 4;
   return null;

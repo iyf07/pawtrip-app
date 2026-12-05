@@ -1,0 +1,88 @@
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import { Pressable, View } from 'react-native';
+import { router } from 'expo-router';
+
+import { useGroupDogs } from '@/api/dogs';
+import { useFamily } from '@/api/family';
+import { Avatar, DogAvatar } from '@/components/ui/Avatar';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { BackButton, Header, Screen } from '@/components/ui/Screen';
+import { PageSkeleton } from '@/components/ui/Skeleton';
+import { Text } from '@/components/ui/Text';
+import { BENTO_GAP, BentoAction, BentoCard, RoundButton } from '@/features/circle/Bento';
+import { Icon } from '@/components/ui/Icon';
+import { Sheet } from '@/components/ui/Sheet';
+import { useTheme } from '@/hooks/use-theme';
+import { useT } from '@/i18n';
+import { TransformBox, isTransforming, runContainerReturn, setContainerTransformTarget } from '@/lib/container-transform';
+import { goBackTo } from '@/lib/nav';
+
+import { JoinFamilySheet } from './FamilyCodeSheets';
+import { FamilyCreateSheet } from './FamilySheets';
+
+/** /squads: my squads, one row each (like the friends list). A row grows into that squad's page. */
+export function SquadsScreen() {
+  const { t } = useT();
+  const th = useTheme();
+  const fam = useFamily();
+  const dogsOf = useGroupDogs();
+  const squads = (fam.data?.squads ?? []).filter((g) => g.kind === 'squad');
+  const [menu, setMenu] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [joining, setJoining] = useState(false);
+  const listRef = useRef<ComponentRef<typeof View>>(null);
+
+  // arrived through the circle's colour: settle onto the list
+  useEffect(() => {
+    if (fam.isPending || !isTransforming()) return;
+    let tries = 0;
+    const id = setInterval(() => {
+      tries += 1;
+      listRef.current?.measureInWindow((x, y, width, height) => {
+        if (width > 0 && height > 0) { setContainerTransformTarget({ x, y, width, height }); clearInterval(id); }
+      });
+      if (tries > 8) clearInterval(id);
+    }, 60);
+    return () => clearInterval(id);
+  }, [fam.isPending]);
+
+  return (
+    <Screen nav size="narrow" top={<Header title={t('family.tab')} showLeftInShell left={<BackButton label={t('nav.back')} onPress={() => runContainerReturn('squads', () => goBackTo('/circle'))} />} right={<RoundButton label={t('family.createTitle')} onPress={() => setMenu(true)} />} />}>
+      {fam.isPending ? <PageSkeleton cards={3} /> : (
+        <View ref={listRef} collapsable={false} style={{ gap: BENTO_GAP, marginTop: 8 }}>
+          {squads.length === 0 ? <EmptyState icon="nav-circle" title={t('family.tab')} /> : null}
+          {squads.length > 0 ? (
+            <BentoCard tone="aqua">
+              {squads.map((sq, n) => {
+                const people = sq.members.filter((m) => m.status === 'accepted');
+                const pets = dogsOf(sq);
+                return (
+                  <TransformBox key={sq.id} tkey="squad" color={th.aqua}>
+                    {(open) => (
+                      <Pressable onPress={() => open(() => router.push({ pathname: '/family', params: { id: sq.id } }))} accessibilityRole="button" accessibilityLabel={sq.name} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderTopWidth: n ? 1.5 : 0, borderStyle: 'dashed', borderColor: th.line }}>
+                        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                          {people.slice(0, 3).map((m, i) => <View key={m.userId} style={{ marginLeft: i ? -12 : 0 }}><Avatar id={m.userId} name={m.name} url={m.avatar} size={36} /></View>)}
+                          {pets.slice(0, 2).map((d) => <View key={d.id} style={{ marginLeft: -12 }}><DogAvatar url={d.photo_url} size={36} border={2} /></View>)}
+                        </View>
+                        <Text weight={800} size={17} numberOfLines={1} style={{ flex: 1, color: th.onTint }}>{sq.name}</Text>
+                        <Text plain color="muted" size={22} weight={800}>›</Text>
+                      </Pressable>
+                    )}
+                  </TransformBox>
+                );
+              })}
+            </BentoCard>
+          ) : null}
+        </View>
+      )}
+      <Sheet visible={menu} onClose={() => setMenu(false)}>
+        <View style={{ flexDirection: 'row', gap: BENTO_GAP }}>
+          <BentoAction icon={<Icon name="nav-circle" size={48} />} label={t('family.createTitle')} onPress={() => { setMenu(false); setCreating(true); }} />
+          <BentoAction icon={<Icon name="ui-key" size={48} />} label={t('family.joinCode')} onPress={() => { setMenu(false); setJoining(true); }} />
+        </View>
+      </Sheet>
+      <FamilyCreateSheet visible={creating} kind="squad" onClose={() => setCreating(false)} />
+      <JoinFamilySheet visible={joining} onClose={() => setJoining(false)} />
+    </Screen>
+  );
+}

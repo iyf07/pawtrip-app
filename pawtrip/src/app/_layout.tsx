@@ -172,6 +172,7 @@ function Gate({ fontsLoaded }: { fontsLoaded: boolean }) {
           <Stack.Screen name="circle" {...SINGULAR} />
           <Stack.Screen name="friends" />
           <Stack.Screen name="family" />
+          <Stack.Screen name="squads" />
           <Stack.Screen name="dogs/index" />
           <Stack.Screen name="settings" {...SINGULAR} />
           <Stack.Screen name="trips/new" options={{ ...TransitionPresets.ModalSlideFromBottomIOS }} />

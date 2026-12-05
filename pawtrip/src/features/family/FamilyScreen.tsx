@@ -1,9 +1,8 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useFamily, type GroupKind } from '@/api/family';
-import { Chip } from '@/components/ui/Chip';
 import { Icon } from '@/components/ui/Icon';
 import { BackButton, Header, Screen } from '@/components/ui/Screen';
 import { Sheet } from '@/components/ui/Sheet';
@@ -31,17 +30,11 @@ export function FamilyScreen() {
   const [joining, setJoining] = useState(false);
   const [inviting, setInviting] = useState(false);
   const name = fam.data?.family?.name;
-  const squads = (fam.data?.squads ?? []).filter((g) => g.kind === 'squad'); // a family never switches to a squad, nor a squad to the family
   const isFamily = fam.data?.family?.kind === 'family';
   const edit = fam.data?.isAdmin ? <RoundButton icon={editMode ? 'ui-save' : 'ui-pencil'} label={editMode ? t('family.done') : t(isFamily ? 'family.editF' : 'family.edit')} onPress={() => setEditMode((v) => !v)} /> : null;
   const right = fam.data?.family ? <View style={{ flexDirection: 'row', gap: 8 }}>{edit}<RoundButton label={t(isFamily ? 'family.addDog' : 'family.createTitle')} onPress={() => setMenu(true)} /></View> : null;
   return (
-    <Screen nav size="narrow" top={<Header title={name ? `${t(isFamily ? 'family.household' : 'family.title')} · ${name}` : fam.isPending ? '' : t(isFamily ? 'family.household' : 'family.title')} sideWidth={!isFamily && squads.length ? 84 : 64} showLeftInShell left={<BackButton label={t('nav.back')} onPress={() => runContainerReturn('family', () => goBackTo('/circle'))} />} right={right} />}>
-      {!isFamily && squads.length > 1 ? (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingTop: 8 }}>
-          {squads.map((s) => <Chip key={s.id} label={s.name} on={s.id === fam.data?.family?.id} onPress={() => { setEditMode(false); setPicked(s.id); }} />)}
-        </ScrollView>
-      ) : null}
+    <Screen nav size="narrow" top={<Header title={name ? `${t(isFamily ? 'family.household' : 'family.title')} · ${name}` : fam.isPending ? '' : t(isFamily ? 'family.household' : 'family.title')} sideWidth={64} showLeftInShell left={<BackButton label={t('nav.back')} onPress={() => runContainerReturn(isFamily ? 'family' : 'squad', () => goBackTo(isFamily ? '/circle' : '/squads'))} />} right={right} />}>
       <FamilyPanel editMode={editMode} familyId={picked} onCreated={(id) => { setEditMode(false); setPicked(id); }} onLeft={() => { setEditMode(false); setPicked(null); }} />
       <Sheet visible={menu} onClose={() => setMenu(false)}>
         {isFamily ? (

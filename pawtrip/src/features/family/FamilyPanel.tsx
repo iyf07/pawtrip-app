@@ -169,15 +169,15 @@ export function FamilyPanel({ editMode, familyId, onCreated, onLeft }: { editMod
             </Unfold>
           </BentoCard>
           </View>
-          {state.isAdmin ? null : (
-            // members are invited from the plus on the page header, never from a box here
-            <View style={{ flexDirection: 'row' }}>
-              <BentoAction index={1} danger label={t('family.leave')} onPress={() => setAskLeave(true)} />
-            </View>
-          )}
         </>}
         right={<FamilyInterests index={3} members={state.members} family={state.family.kind === 'family'} />}
       />
+      {state.isAdmin ? null : (
+        // the last thing on the page
+        <View style={{ flexDirection: 'row' }}>
+          <BentoAction index={4} danger label={t(fk('family.leave'))} onPress={() => setAskLeave(true)} />
+        </View>
+      )}
 
       <FamilyInviteSheet visible={inviting} onClose={() => setInviting(false)} familyId={state.family.id} />
 

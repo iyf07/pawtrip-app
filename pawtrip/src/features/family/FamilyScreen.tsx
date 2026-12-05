@@ -36,7 +36,8 @@ export function FamilyScreen() {
   const name = fam.data?.family?.name;
   const isFamily = fam.data?.family?.kind === 'family';
   const edit = fam.data?.isAdmin ? <RoundButton icon={editMode ? 'ui-save' : 'ui-pencil'} label={editMode ? t('family.done') : t(isFamily ? 'family.editF' : 'family.edit')} onPress={() => setEditMode((v) => !v)} /> : null;
-  const right = fam.data?.family ? <View style={{ flexDirection: 'row', gap: 8 }}>{edit}<RoundButton tone={isFamily ? 'apricot' : 'squad'} label={t(isFamily ? 'family.addDog' : 'family.addMember')} onPress={() => setMenu(true)} /></View> : null;
+  const isAdmin = !!fam.data?.isAdmin;
+  const right = fam.data?.family && (isFamily || isAdmin) ? <View style={{ flexDirection: 'row', gap: 8 }}>{edit}<RoundButton tone={isFamily ? 'apricot' : 'squad'} label={t(isFamily ? 'family.addDog' : 'family.addMember')} onPress={() => (isFamily && !isAdmin ? router.push({ pathname: '/dogs/[id]', params: { id: 'new' } }) : setMenu(true))} /></View> : null;
   return (
     <Screen nav size="narrow" top={<Header title={fam.isPending && !name ? '' : t(isFamily ? 'family.household' : 'family.title')} subtitleNode={name ? <Text weight={800} size={TYPE.body} numberOfLines={1}>{name}</Text> : undefined} sideWidth={64} showLeftInShell left={<BackButton label={t('nav.back')} onPress={() => runContainerReturn(isFamily ? 'family' : 'squad', () => goBackTo(isFamily ? '/circle' : '/squads'))} />} right={right} />}>
       <FamilyPanel editMode={editMode} familyId={picked} onCreated={(id) => { setEditMode(false); setPicked(id); }} onLeft={() => { setEditMode(false); setPicked(null); }} />
@@ -46,14 +47,11 @@ export function FamilyScreen() {
           <View style={{ flexDirection: 'row', gap: BENTO_GAP }}>
             <BentoAction icon={<Icon name="nav-dogs" size={48} />} label={t('family.addDog')} onPress={() => { setMenu(false); router.push({ pathname: '/dogs/[id]', params: { id: 'new' } }); }} />
             {fam.data?.isAdmin ? <BentoAction icon={<Icon name="tab-members" size={48} />} label={t('family.addMember')} onPress={() => { setMenu(false); setInviting(true); }} /> : null}
-            <BentoAction icon={<Icon name="ui-key" size={48} />} label={t('family.joinCode')} onPress={() => { setMenu(false); setJoining(true); }} />
           </View>
         ) : (
         <View style={{ flexDirection: 'row', gap: BENTO_GAP }}>
-          {fam.data?.isAdmin ? <BentoAction icon={<Icon name="tab-members" size={48} />} label={t('family.addMember')} onPress={() => { setMenu(false); setInviting(true); }} /> : null}
+          <BentoAction icon={<Icon name="tab-members" size={48} />} label={t('family.addMember')} onPress={() => { setMenu(false); setInviting(true); }} />
           {fam.data?.home ? <BentoAction icon={<Icon name="nav-dogs" size={48} />} label={t('family.addMyDogs')} onPress={() => { setMenu(false); setPickDogs(true); }} /> : null}
-          {fam.data?.home ? null : <BentoAction icon={<Icon name="nav-family" size={48} />} label={t('family.createFamily')} onPress={() => { setMenu(false); setCreating('family'); }} />}
-          <BentoAction icon={<Icon name="ui-key" size={48} />} label={t('family.joinCode')} onPress={() => { setMenu(false); setJoining(true); }} />
         </View>
         )}
       </Sheet>

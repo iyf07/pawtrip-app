@@ -214,6 +214,8 @@ All icons are to be redone/checked against `docs/icon-style-rules.md` (rules 1â€
 
 ## 6. State of the project (update whenever it changes)
 
+- 2026-12-05: Dog-interest fetch and swimming icons regenerated using the approved mascot, with integrated paw in the ball and water respectively. Five-level scales remain paused.
+
 - 2026-12-05: Added six character-sheet-based mascot illustrations to collection and trip empty states, offline errors, and onboarding. The friends illustration was regenerated after the user spotted an extra foreleg; retain anatomically correct poses. Five-level scale icon work remains paused.
 
 - 2026-12-04: Walking preference five-icon set redrawn and deployed to Expo `zfrpy9zbst`, app commit `c193dbd`; production serves the exported bundle and sign-in page loads. This commit also restores the Header theme variable accidentally removed during prior lint cleanup in `734e85c`; tsc/eslint now pass.
@@ -409,7 +411,6 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 | Since | Agent | What | Files / area | Status |
 |---|---|---|---|---|
 
-| 2026-12-05 | Codex | Dog-interest icon batch | dog-int-fetch and dog-int-swimming assets, icon batch docs | In progress |
 
 ### 8.3 Rules
 - **Pull before you start, push small and often**; if `git push` is rejected, rebase and re-check, never force-push.
@@ -1292,3 +1293,6 @@ Added six transparent mascot scenes for trip/friend/squad empty states, empty pl
 
 ### later 87 (Claude)
 Day change: the header/timeline slide uses the nav tabs' own motion (500 ms, ease-out cubic) instead of the spring; the folded box's height is an animated value (`ch` in `DayWindow`) that glides to the new to-do list height instead of jumping.
+
+### 2026-12-05 (Codex) â€” dog interest icons
+Generated fetch and swimming individually from the approved mascot reference, with an integrated paw. Browser preview at 32/56 px, TypeScript and ESLint passed. Remaining non-scale candidates include diet icons and map pins. Claim released.

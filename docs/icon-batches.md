@@ -805,3 +805,6 @@ Dog scales: `scale-{energy,temp,withdogs,withpeople,alone,car,recall}-{1..5}`. E
 
 ### 2026-12-05 — Premium v2 action icons
 Files: `ui-pencil`, `ui-camera`, `ui-copy`, `ui-share`, `ui-clock`, `ui-note`, `ui-chat`, `ui-key`, `ui-zoom`, `ui-trash`. Originals: `/Users/ivan/workplace/icons/2026-12-05-premium-actions/`. Prompt: one monochrome warm-brown rounded line action symbol on white, no sticker border or shadow, one integrated paw, visible at 24px; each generated separately. Transparent 512px UI and 1024px masters; icon tint follows theme.
+
+### 2026-12-05 — Dog interest icons
+`dog-int-fetch`, `dog-int-swimming`: generated separately using `docs/mascot/character-sheet.png` and existing icons as references. Prompt: same brown-and-white mascot, warm cocoa rounded outlines, flat natural colors, no sticker border; one medium paw integrated into the tennis ball or water. Transparent 1024 px masters and 512 px app assets. Originals: `~/.codex/generated_images/01a1e05e-fe0c-76b2-a836-a350c627f44b/exec-4fb03392-de5b-4cac-b482-6913a6d0d8e8.png` and `exec-9bb0a4b1-d963-48bb-8057-badf223d6a0e.png`.

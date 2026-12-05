@@ -1248,3 +1248,6 @@ At user request restored the ten action icons from before the line redesign (bef
 
 ### later 79 (Claude)
 Fix: the trip page failed to load since later 77 — embedding `families(name)` under `dogs` is ambiguous in PostgREST (PGRST201: `dogs.family_id` and the many-to-many `squad_dogs`). Use `families!family_id(name)`. Any embed from `dogs` to `families` needs that hint.
+
+### 2026-12-05 (Codex) — non-action icon inventory
+Identified remaining non-action candidates: seven diet icons; dog-interest fetch/swimming; three map pins (stop pin overlays a number); other mascot-based dog/empty icons await mascot reference. User previously paused five-level scales. No assets changed.

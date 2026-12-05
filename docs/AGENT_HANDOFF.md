@@ -412,6 +412,8 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 |---|---|---|---|---|
 
 
+| 2026-12-05 | Codex | Dietary icon batch | diet-* assets and icon batch documentation | In progress |
+
 ### 8.3 Rules
 - **Pull before you start, push small and often**; if `git push` is rejected, rebase and re-check, never force-push.
 - **Deploying**: check 8.2 (no one else mid-deploy), pull, verify, deploy, then say so in the log. If two agents change the same area, merge before deploying.
@@ -1299,3 +1301,8 @@ Generated fetch and swimming individually from the approved mascot reference, wi
 
 ### later 88 (Claude)
 Family admin can delete dogs from the family page: in edit mode each dog tile has a red ✕ (like members) that opens the usual "remove dog" confirm. The dog page's delete already allowed it (`useDogRights`, RLS `dogs_delete` has `is_dog_family_admin`); squads are unchanged.
+
+### later 89 (Claude) — customer-view QA of circle / family / squads / friends / dogs
+- Test accounts `testing01–10@example.com` were reset to brand-new empty accounts (the shared password is not recorded here; ask the owner). `scripts/reset-test-accounts.mjs` recreates them; `scripts/qa-circle-api.mjs` signs up fresh users and runs ~60 customer flows against the live backend (profile/family auto-created, dog create/edit/delete rights, rename, friend request/accept/remove, family invite/accept/leave/handover, squads, codes, name limits). Both read `TEST_PW`, `URL`, `ANON` (from `pawtrip/.env`) and `SVC` (service-role key from `supabase projects api-keys`) from the environment; never commit keys. Run from `pawtrip/`. The QA script wipes the testing accounts' data. Result: all backend checks pass (its one FAIL, "squad mate can see the dog", is a test mistake: B was never in that squad).
+- Found and fixed: invite/code/share/join texts said "小队" even for a family (new `family.*F` keys picked by kind); disband was hidden in the rename sheet (now the same red bottom tile as leave: admin = disband, others = leave); dog delete was a different red button (now the same `BentoAction danger` tile at the bottom of the edit sheet); avatar sizes unified (circle rows 28, trip member rows 44; scale in `AVATAR`, constants/type.ts); circle +N bubbles use `MoreBubble`.
+- Known, not changed: motion durations are still many ad-hoc values (90–700 ms); new accounts get handle `user_NNNN` until edited; old `friend.*` relation strings remain though the relation UI is gone.

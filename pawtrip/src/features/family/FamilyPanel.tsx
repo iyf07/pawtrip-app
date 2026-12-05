@@ -110,9 +110,9 @@ export function FamilyPanel({ editMode, familyId, onCreated, onLeft }: { editMod
         <EmptyState icon="nav-family" title={t('family.emptyF')} />
         {(state?.invites ?? []).map((i) => (
           <BentoCard key={i.familyId} index={0}>
-            <Text weight={800} size={16}>{t('family.invitesYou', { who: i.inviterName, name: i.familyName })}</Text>
+            <Text weight={800} size={16}>{t(i.kind === 'family' ? 'family.invitesYouF' : 'family.invitesYou', { who: i.inviterName, name: i.familyName })}</Text>
             <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
-              <Button label={t('family.accept')} small loading={respond.isPending} onPress={() => run(() => respond.mutateAsync({ familyId: i.familyId, accept: true }), t('family.joined', { name: i.familyName }))} />
+              <Button label={t('family.accept')} small loading={respond.isPending} onPress={() => run(() => respond.mutateAsync({ familyId: i.familyId, accept: true }), t(i.kind === 'family' ? 'family.joinedF' : 'family.joined', { name: i.familyName }))} />
               <Button label={t('bd.decline')} small variant="ghost" onPress={() => run(() => respond.mutateAsync({ familyId: i.familyId, accept: false }), t('bd.declined'))} />
             </View>
           </BentoCard>
@@ -188,12 +188,10 @@ export function FamilyPanel({ editMode, familyId, onCreated, onLeft }: { editMod
         </>}
         right={<FamilyInterests index={1} from={2} members={state.members} family={state.family.kind === 'family'} />}
       />
-      {state.isAdmin ? null : (
-        // the last thing on the page
-        <View style={{ flexDirection: 'row' }}>
-          <BentoAction index={4} danger label={t(fk('family.leave'))} onPress={() => setAskLeave(true)} />
-        </View>
-      )}
+      {/* the last thing on the page, the same red tile for everyone: members leave, the admin disbands */}
+      <View style={{ flexDirection: 'row' }}>
+        <BentoAction index={4} danger label={t(fk(state.isAdmin ? 'family.disband' : 'family.leave'))} onPress={() => setAskLeave(true)} />
+      </View>
 
       <FamilyInviteSheet visible={inviting} onClose={() => setInviting(false)} familyId={state.family.id} />
 
@@ -202,7 +200,6 @@ export function FamilyPanel({ editMode, familyId, onCreated, onLeft }: { editMod
         <Field accessibilityLabel={t('family.namePh')} value={editName ?? ''} onChangeText={setEditName} placeholder={t('family.namePh')} maxLength={GROUP_NAME_MAX} autoFocus />
         <Button label={t('nav.save')} block disabled={!editName?.trim()} loading={rename.isPending} style={{ marginTop: 12 }}
           onPress={() => run(async () => { const n = (editName ?? '').trim(); if (n && n !== state.family!.name) await rename.mutateAsync({ familyId: state.family!.id, name: n }); setEditName(null); }, t('toast.saved'))} />
-        <Button label={t(fk('family.disband'))} variant="danger" block style={{ marginTop: 8 }} onPress={() => { setEditName(null); setAskLeave(true); }} />
       </Sheet>
       <ConfirmSheet
         visible={askLeave}

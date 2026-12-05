@@ -21,7 +21,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useT, type Key } from '@/i18n';
 import { deletePhotoByUrl } from '@/lib/photos';
 import { dogScales } from '@/constants/options';
-import { BENTO_GAP, BentoCard, BentoColumns, Hero, RoundButton } from '@/features/circle/Bento';
+import { BENTO_GAP, BentoAction, BentoCard, BentoColumns, Hero, RoundButton } from '@/features/circle/Bento';
 import { dogColor } from '@/features/circle/dogColor';
 import { dogWeightLabel } from '@/lib/dog-weight';
 import { clearContainerOrigin, isTransforming, setContainerTransformTarget } from '@/lib/container-transform';
@@ -137,7 +137,7 @@ function EditForm({ dog, onClose, onRemoved }: { dog: Dog; onClose: () => void; 
       {label(t('dog.interests', { name: dog.name }))}
       <DogInterests values={interests} onChange={setInterests} />
       <Button label={t('nav.save')} block loading={save.isPending} onPress={submit} style={{ marginTop: 22 }} />
-      {canDelete ? <Button label={t('dog.remove')} variant="danger" block onPress={() => setAskDelete(true)} style={{ marginTop: 8 }} /> : null}
+      {canDelete ? <View style={{ flexDirection: 'row', marginTop: 22 }}><BentoAction danger label={t('dog.remove')} onPress={() => setAskDelete(true)} /></View> : null}
       <ConfirmSheet visible={askDelete} title={t('dog.removeTitle')} body={t('dog.removeBody', { name: dog.name })} confirmLabel={t('dog.remove')} danger busy={del.isPending} onConfirm={remove} onClose={() => setAskDelete(false)} />
     </View>
   );

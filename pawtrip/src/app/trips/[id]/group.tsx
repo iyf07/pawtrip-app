@@ -47,7 +47,7 @@ function MemberRow({ m, i }: { m: TripMemberRow; i: number }) {
     <Reveal index={i}>
       <Pressable onPress={friend ? () => setOpen((o) => !o) : undefined} accessibilityRole={friend ? "button" : undefined} accessibilityState={friend ? { expanded: open } : undefined} accessibilityLabel={name}
         style={{ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 56, borderTopWidth: i === 0 ? 0 : 1.5, borderStyle: "dashed", borderColor: "rgba(74,54,40,0.18)" }}>
-        <Avatar id={m.user_id} name={name} url={m.profiles?.avatar_url} size={36} />
+        <Avatar id={m.user_id} name={name} url={m.profiles?.avatar_url} size={44} />
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text weight={700} numberOfLines={1}>{m.user_id === userId ? t("group.meTag", { name }) : name}</Text>
           {m.profiles?.handle ? <Meta numberOfLines={1}>@{m.profiles.handle}</Meta> : null}

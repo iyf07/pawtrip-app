@@ -5,7 +5,7 @@ import { Pressable, View } from 'react-native';
 import { useBuddies } from '@/api/buddies';
 import { useGroupDogs } from '@/api/dogs';
 import { useFamily, type GroupKind } from '@/api/family';
-import { Avatar, DogAvatar, faceOverlap } from '@/components/ui/Avatar';
+import { Avatar, DogAvatar, MoreBubble, faceOverlap } from '@/components/ui/Avatar';
 import { Icon } from '@/components/ui/Icon';
 import { Header, Screen } from '@/components/ui/Screen';
 import { Sheet } from '@/components/ui/Sheet';
@@ -86,23 +86,19 @@ export default function Circle() {
         {showName ? <Text display weight={800} size={TYPE.body} numberOfLines={1} style={{ width: nameCol, flexShrink: 1, minWidth: 0, color: th.onTint }}>{sq.name}</Text> : null}
         <View style={{ flexDirection: 'row', alignItems: 'center', width: fixed }}>
           {people.slice(0, cap).map((m, i) => (
-            <View key={m.userId} style={{ marginLeft: i === 0 ? 0 : faceOverlap(30) }}><Avatar id={m.userId} name={m.name} url={m.avatar} size={30} /></View>
+            <View key={m.userId} style={{ marginLeft: i === 0 ? 0 : faceOverlap(28) }}><Avatar id={m.userId} name={m.name} url={m.avatar} size={28} /></View>
           ))}
           {people.length > cap ? (
-            <View style={{ marginLeft: faceOverlap(30), minWidth: 30, height: 30, borderRadius: 15, paddingHorizontal: 6, backgroundColor: 'rgba(255,255,255,0.75)', borderWidth: 2, borderColor: th.card, alignItems: 'center', justifyContent: 'center' }}>
-              <Text plain weight={800} size={13} style={{ color: th.onTint }}>+{people.length - cap}</Text>
-            </View>
+            <MoreBubble n={people.length - cap} size={28} border={th.card} />
           ) : null}
         </View>
         {pets.length > 0 || showName ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', width: fixed }}>
             {pets.slice(0, cap).map((d, i) => (
-              <View key={d.id} style={{ marginLeft: i === 0 ? 0 : faceOverlap(30) }}><DogAvatar url={d.photo_url} size={30} border={2} /></View>
+              <View key={d.id} style={{ marginLeft: i === 0 ? 0 : faceOverlap(28) }}><DogAvatar url={d.photo_url} size={28} border={2} /></View>
             ))}
             {pets.length > cap ? (
-              <View style={{ marginLeft: faceOverlap(30), minWidth: 30, height: 30, borderRadius: 15, paddingHorizontal: 6, backgroundColor: 'rgba(255,255,255,0.75)', borderWidth: 2, borderColor: th.card, alignItems: 'center', justifyContent: 'center' }}>
-                <Text plain weight={800} size={13} style={{ color: th.onTint }}>+{pets.length - cap}</Text>
-              </View>
+              <MoreBubble n={pets.length - cap} size={28} border={th.card} />
             ) : null}
           </View>
         ) : null}

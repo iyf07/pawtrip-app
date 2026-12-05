@@ -50,7 +50,7 @@ export function JoinFamilySheet({ visible, onClose }: { visible: boolean; onClos
   async function confirm() {
     try {
       await join.mutateAsync(clean);
-      toast(t('family.joined', { name: preview?.name ?? '' }));
+      toast(t(preview?.kind === 'family' ? 'family.joinedF' : 'family.joined', { name: preview?.name ?? '' }));
       close();
     } catch {
       setError(t('family.codeExpired'));
@@ -78,7 +78,7 @@ export function JoinFamilySheet({ visible, onClose }: { visible: boolean; onClos
 }
 
 /** Admin: a brand-new one-hour code every time this opens, with share and copy. */
-export function FamilyCodeSheet({ visible, onClose, familyId, familyName }: { visible: boolean; onClose: () => void; familyId: string | null; familyName: string }) {
+export function FamilyCodeSheet({ visible, onClose, familyId, familyName, kind }: { kind?: 'family' | 'squad'; visible: boolean; onClose: () => void; familyId: string | null; familyName: string }) {
   const { t } = useT();
   const th = useTheme();
   const toast = useToast();
@@ -106,7 +106,7 @@ export function FamilyCodeSheet({ visible, onClose, familyId, familyName }: { vi
 
   return (
     <Sheet visible={visible} onClose={onClose}>
-      <Text weight={800} size={22} style={{ textAlign: 'center' }}>{t('family.codeTitle')}</Text>
+      <Text weight={800} size={22} style={{ textAlign: 'center' }}>{t(kind === 'family' ? 'family.codeTitleF' : 'family.codeTitle')}</Text>
       {rotate.isError ? (
         <Meta color="danger" style={{ marginTop: 14, textAlign: 'center' }}>{t('common.saveFailed')}</Meta>
       ) : !data ? (
@@ -121,7 +121,7 @@ export function FamilyCodeSheet({ visible, onClose, familyId, familyName }: { vi
           </View>
         </View>
       )}
-      {data ? <ShareSheet visible={sharing} onClose={() => setSharing(false)} message={t('family.shareText', { name: familyName, code: data.code })} /> : null}
+      {data ? <ShareSheet visible={sharing} onClose={() => setSharing(false)} message={t(kind === 'family' ? 'family.shareTextF' : 'family.shareText', { name: familyName, code: data.code })} /> : null}
     </Sheet>
   );
 }

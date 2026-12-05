@@ -9,3 +9,6 @@ export const TYPE = {
 
 /** Longest name a family or squad can be given: fits the circle's row beside its faces on a small phone (about 12 Chinese characters). */
 export const GROUP_NAME_MAX = 12;
+
+/** Face sizes (px), the only ones to use: mini (item rows), row (any face in a row of faces), list (a person/dog on its own line), tile (family page), hero (profile header). People: round, gold ring; dogs: round, light-yellow ring. */
+export const AVATAR = { mini: 22, row: 28, list: 44, tile: 76, hero: 84 } as const;

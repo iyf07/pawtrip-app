@@ -48,7 +48,7 @@ export function FamilyInviteSheet({ visible, onClose, familyId }: { visible: boo
   return (
     <>
       <Sheet visible={visible} onClose={() => { onClose(); setPicked([]); }}>
-        <Text weight={800} size={22} style={{ textAlign: 'center' }}>{t('family.inviteTitle')}</Text>
+        <Text weight={800} size={22} style={{ textAlign: 'center' }}>{t(fam.data?.family?.kind === 'family' ? 'family.inviteTitleF' : 'family.inviteTitle')}</Text>
         {invitable.length > 0 ? (
           <>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14, justifyContent: 'center' }}>
@@ -68,7 +68,7 @@ export function FamilyInviteSheet({ visible, onClose, familyId }: { visible: boo
         {/* the second way in: a one-hour code anyone can type; whoever joins with it becomes the admin's friend */}
         <Button label={t('family.inviteCode')} icon="ui-key" variant="ghost" block onPress={() => { onClose(); setPicked([]); setCodeOpen(true); }} style={{ marginTop: invitable.length > 0 ? 8 : 16 }} />
       </Sheet>
-      <FamilyCodeSheet visible={codeOpen} onClose={() => setCodeOpen(false)} familyId={familyId} familyName={fam.data?.family?.name ?? ''} />
+      <FamilyCodeSheet visible={codeOpen} onClose={() => setCodeOpen(false)} familyId={familyId} familyName={fam.data?.family?.name ?? ''} kind={fam.data?.family?.kind} />
     </>
   );
 }

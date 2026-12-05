@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
-import { Animated, Easing, PanResponder, Platform, Pressable, ScrollView, View } from 'react-native';
+import { PanResponder, Pressable, ScrollView, View } from 'react-native';
 
 import { usePatchItem } from '@/api/items';
 import { useSettings } from '@/api/profile';
@@ -42,7 +42,6 @@ export default function Plan() {
   const dark = useColorScheme() === 'dark';
   const { fmtMin, hourLabel } = useTimeFmt();
   const th = useTheme();
-  const [dragRange, setDragRange] = useState<{ id: string; start: number; end: number } | null>(null); // the entry being dragged: the others make way
   const { trip, days, day, setDay, itemsLoading, itemsError, refetchItems, addItem, openItem, openItemId } = useTripCtx();
   // desktop: the map can be folded away; the right half then shows only the open entry's detail, or nothing (calendar fills the width)
   const [mapOpen, setMapOpen] = useState(() => width >= 1300);
@@ -124,7 +123,7 @@ export default function Plan() {
         ) : null}
         <View pointerEvents="box-none" style={{ position: 'absolute', left: GUTTER, right: 0, top: 0, bottom: 0 }}>
           {dayList.map((it, bi) => (
-            <Block key={it.id} index={bi} item={it} col={layout[it.id].col} n={layout[it.id].n} travel={travelTo[it.id]} drag={dragRange} setDrag={setDragRange} />
+            <Block key={it.id} index={bi} item={it} col={layout[it.id].col} n={layout[it.id].n} travel={travelTo[it.id]} />
           ))}
         </View>
       </View>
@@ -386,10 +385,7 @@ function StayStrip({ item }: { item: ItemView }) {
 
 const SNAP = 15; // minutes
 
-type DragRange = { id: string; start: number; end: number } | null;
-const HOLD_MS = 400; // press and hold this long to lift an entry
-
-function Block({ item, col, n, travel, index, drag, setDrag }: { item: ItemView; col: number; n: number; travel?: number; index: number; drag: DragRange; setDrag: (d: DragRange) => void }) {
+function Block({ item, col, n, travel, index }: { item: ItemView; col: number; n: number; travel?: number; index: number }) {
   const { t } = useT();
   const { fmtMin, fmtRange } = useTimeFmt();
   const th = useTheme();
@@ -405,11 +401,7 @@ function Block({ item, col, n, travel, index, drag, setDrag }: { item: ItemView;
   const dur = item.end! - item.start!;
   const start = dragMin != null ? item.start! + dragMin : (movedTo ?? item.start!);
   const live = useRef({ start: item.start!, dur, dayIdx: item.day });
-  const touchedGrip = useRef(false); // a drag (or a long press) must not also open the entry
-  const [lifted, setLifted] = useState(false);
-  const [lift] = useState(() => new Animated.Value(0)); // 0..1: scale 1.05 and a deeper shadow
-  const [ty] = useState(() => new Animated.Value(0)); // finger offset in px while dragging, springs to 0 on release
-  const [push] = useState(() => new Animated.Value(0)); // px this entry steps aside for the one being dragged
+  const touchedGrip = useRef(false); // a drag (or a tap on the grip) must not also open the entry
   useEffect(() => {
     live.current = { start: item.start!, dur, dayIdx: item.day };
   });
@@ -418,58 +410,22 @@ function Block({ item, col, n, travel, index, drag, setDrag }: { item: ItemView;
     const m = Math.round(((dy / PX) * 60) / SNAP) * SNAP;
     return Math.max(-s0, Math.min(m, 1440 - d0 - s0));
   };
-  // long press (400 ms) lifts the entry; then it follows the finger and the others make way; release springs it into place
-  const hold = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const active = useRef(false);
-  const origin = useRef({ x: 0, y: 0 });
-  const moved = useRef(false);
   const grip = useMemo(
     () =>
       // the handlers read `live` only when a touch happens, never during render
       // eslint-disable-next-line react-hooks/refs
       PanResponder.create({
-        // capture phase: the Pressable inside would otherwise take the touch first and the hold would never be seen
-        onStartShouldSetPanResponderCapture: () => canDrag,
-        onMoveShouldSetPanResponderCapture: () => active.current,
-        onPanResponderTerminationRequest: () => !active.current,
-        onPanResponderGrant: (e) => {
-          origin.current = { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY };
-          active.current = false;
-          moved.current = false;
-          hold.current = setTimeout(() => {
-            active.current = true;
-            touchedGrip.current = true;
-            setLifted(true);
-            setDrag({ id: item.id, start: live.current.start, end: live.current.start + live.current.dur });
-            Animated.spring(lift, { toValue: 1, useNativeDriver: false, friction: 7, tension: 160 }).start();
-          }, HOLD_MS);
+        onStartShouldSetPanResponder: () => true,
+        onMoveShouldSetPanResponder: () => true,
+        onPanResponderTerminationRequest: () => false,
+        onPanResponderGrant: () => {
+          touchedGrip.current = true;
         },
-        onPanResponderMove: (e, g) => {
-          if (Math.hypot(g.dx, g.dy) > 10) moved.current = true;
-          if (!active.current) {
-            // moved before the hold finished: this is a scroll, not a drag
-            if (hold.current && Math.hypot(e.nativeEvent.pageX - origin.current.x, e.nativeEvent.pageY - origin.current.y) > 10) { clearTimeout(hold.current); hold.current = null; }
-            return;
-          }
-          const m = clamp(g.dy);
-          ty.setValue(Math.max(-live.current.start, Math.min(((g.dy / PX) * 60), 1440 - live.current.dur - live.current.start)) * (PX / 60));
-          setDragMin(m);
-          setDrag({ id: item.id, start: live.current.start + m, end: live.current.start + m + live.current.dur });
-        },
+        onPanResponderMove: (_e, g) => setDragMin(clamp(g.dy)),
         onPanResponderRelease: (_e, g) => {
-          if (hold.current) { clearTimeout(hold.current); hold.current = null; }
-          if (!active.current) { if (!moved.current) openItem(item.id); return; } // a plain tap opens the entry
-          active.current = false;
           const m = clamp(g.dy);
-          const rawPx = Math.max(-live.current.start, Math.min(((g.dy / PX) * 60), 1440 - live.current.dur - live.current.start)) * (PX / 60);
-          const snapPx = m * (PX / 60);
           setDragMin(null);
-          setDrag(null);
-          setLifted(false);
           setTimeout(() => (touchedGrip.current = false), 300);
-          Animated.spring(lift, { toValue: 0, useNativeDriver: false, friction: 8, tension: 140 }).start();
-          ty.setValue(rawPx - snapPx); // the entry now sits at its new time; it settles from where the finger left it
-          Animated.spring(ty, { toValue: 0, useNativeDriver: false, friction: 7, tension: 150 }).start();
           if (m === 0) return;
           const s = live.current.start + m;
           setMovedTo(s);
@@ -479,40 +435,13 @@ function Block({ item, col, n, travel, index, drag, setDrag }: { item: ItemView;
           );
         },
         onPanResponderTerminate: () => {
-          if (hold.current) { clearTimeout(hold.current); hold.current = null; }
-          const was = active.current;
-          active.current = false;
           setDragMin(null);
-          setDrag(null);
-          setLifted(false);
           setTimeout(() => (touchedGrip.current = false), 300);
-          if (was) { Animated.spring(lift, { toValue: 0, useNativeDriver: false }).start(); Animated.spring(ty, { toValue: 0, useNativeDriver: false }).start(); }
         },
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [item.id, days, canDrag],
+    [item.id, days],
   );
-
-  // while a lifted entry is dragged, the page must not scroll under the finger (web)
-  useEffect(() => {
-    if (!lifted || Platform.OS !== 'web') return;
-    const stop = (e: Event) => e.preventDefault();
-    document.addEventListener('touchmove', stop, { passive: false });
-    return () => document.removeEventListener('touchmove', stop);
-  }, [lifted]);
-
-  // make way: an entry that overlaps the dragged one steps aside (180 ms), and comes back when it moves on
-  const myStart = item.start!;
-  const myEnd = item.end!;
-  const aside = (() => {
-    if (!drag || drag.id === item.id || drag.end <= myStart || drag.start >= myEnd) return 0;
-    const down = drag.end - myStart; // minutes to clear below
-    const up = myEnd - drag.start; // minutes to clear above
-    return (down <= up ? down : -up) * (PX / 60);
-  })();
-  useEffect(() => {
-    Animated.timing(push, { toValue: aside, duration: 180, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
-  }, [aside, push]);
 
   const top = start * (PX / 60);
   const h = Math.max(dur * (PX / 60) - 4, 28);
@@ -531,17 +460,9 @@ function Block({ item, col, n, travel, index, drag, setDrag }: { item: ItemView;
         left: `${(col / n) * 100}%`,
         width: `${100 / n}%`,
         paddingLeft: col ? 3 : 0,
-        zIndex: lifted ? 10 : 0,
+        zIndex: dragMin != null ? 10 : 0,
+        opacity: dragMin != null ? 0.9 : 1,
       }}>
-    <Animated.View
-      {...grip.panHandlers}
-      style={{
-        flex: 1,
-        transform: [{ translateY: Animated.add(ty, push) }, { scale: lift.interpolate({ inputRange: [0, 1], outputRange: [1, 1.05] }) }],
-        boxShadow: lift.interpolate({ inputRange: [0, 1], outputRange: ['0px 0px 0px rgba(60,40,20,0)', '0px 14px 28px rgba(60,40,20,0.35)'] }),
-        borderRadius: 12,
-        ...({ touchAction: lifted ? 'none' : 'pan-y', userSelect: 'none' } as object),
-      } as never}>
     <Pressable
       onPress={() => {
         if (!touchedGrip.current) openItem(item.id);
@@ -560,7 +481,7 @@ function Block({ item, col, n, travel, index, drag, setDrag }: { item: ItemView;
           borderWidth: item.confirmed ? 0 : 2,
           borderStyle: item.confirmed ? 'solid' : 'dashed',
           borderColor: c.c,
-          paddingLeft: 10,
+          paddingLeft: canDrag ? 24 : 10,
           paddingRight: 10,
           paddingVertical: short ? 2 : 6,
           flexDirection: short ? 'row' : 'column',
@@ -584,9 +505,18 @@ function Block({ item, col, n, travel, index, drag, setDrag }: { item: ItemView;
           {hasAlone ? <Icon name="ui-dog-warning" size={18} /> : null}
           {hasConflict ? <Icon name="ui-warning" size={18} /> : null}
         </View>
+        {canDrag ? (
+          <View
+            {...grip.panHandlers}
+            accessibilityLabel={t('plan.drag')}
+            style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 26, alignItems: 'center', justifyContent: 'center', touchAction: 'none', cursor: 'grab' } as never}>
+            <Text size={16} weight={800} color="muted" style={{ lineHeight: 18 }}>
+              ⠿
+            </Text>
+          </View>
+        ) : null}
       </View>
     </Pressable>
-    </Animated.View>
     </Reveal>
   );
 }

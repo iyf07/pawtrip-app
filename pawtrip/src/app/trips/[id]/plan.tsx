@@ -17,7 +17,7 @@ import { useLayout } from '@/hooks/use-layout';
 import { useTimeFmt } from '@/hooks/use-prefs';
 import { useCatColors, useTheme } from '@/hooks/use-theme';
 import { FacePile } from '@/features/plan/FacePile';
-import { aloneIssues, conflictsOf, dogMode, layoutDay, realId, timeFields, type ItemView } from '@/features/plan/model';
+import { aloneIssues, conflictsOf, dogMode, catEmoji, layoutDay, realId, timeFields, type ItemView } from '@/features/plan/model';
 import { ItemDetailPanel } from '@/features/plan/ItemDetailSheet';
 import { CatIcon } from '@/features/plan/CatIcon';
 import { useDayMap } from '@/features/plan/useDayMap';
@@ -532,16 +532,12 @@ function Block({ item, col, n, travel, index, y0 }: { y0: number; item: ItemView
           gap: short ? 8 : 1,
         }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1, paddingRight: n > 1 ? 0 : 44 }}>
-          <CatIcon cat={item.cat} size={short ? 20 : 24} />
-          {!item.confirmed ? <Icon name="tab-ideas" size={18} /> : null}
+          <Text plain size={short ? 16 : 18}>{catEmoji(item.cat)}</Text>
           <Text weight={item.confirmed ? 800 : 700} size={15} numberOfLines={short ? 1 : 2} style={{ flexShrink: 1 }}>
             {item.title}
           </Text>
         </View>
-        <Text size={13} weight={700} color="muted" numberOfLines={1}>
-          {short ? fmtMin(start) : fmtRange(start, start + dur)}
-          {travel ? ` · ${t('travel', { n: travel })}` : ''}
-        </Text>
+        {travel ? <Text size={13} weight={700} color="muted" numberOfLines={1}>{t('travel', { n: travel })}</Text> : null}
         {!short ? <FacePile item={item} size={18} /> : null}
         <View style={{ position: 'absolute', top: 4, right: 4, flexDirection: 'row', gap: 4 }}>
           {withDog ? <Icon name="nav-dogs" size={18} /> : null}

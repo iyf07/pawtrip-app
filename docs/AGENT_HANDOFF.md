@@ -1377,3 +1377,6 @@ Redrew stop, stay and idea pins in a matching silhouette. Stop keeps a clear num
 
 ### 2026-12-05 (Codex) — outdoor interest icons
 Regenerated hiking, camping, beaches and wildlife individually, checked alongside the selected lake icon at 24/48px in browser; tsc and ESLint passed. Wildlife uses a deer silhouette distinct from sightseeing binoculars. Claim released.
+
+### later 107 (Claude)
+- Timeline blocks no longer print their time (the left axis says it; only drive minutes remain); the lightbulb on ideas is gone (an unconfirmed block is just dashed); the category emoji replaces the CatIcon in the block. To-do list lines keep their times. Not seen in the browser.

@@ -18,7 +18,7 @@ import { weightIn } from '@/lib/dog-weight';
 import { useTheme } from '@/hooks/use-theme';
 import { DOG_SCALES, dogScales, PERSON_SCALES } from '@/constants/options';
 import { useT, type Key } from '@/i18n';
-import { BENTO_GAP, BentoCard, BentoColumns, PersonHeader } from '@/features/circle/Bento';
+import { BENTO_GAP, BentoAction, BentoCard, BentoColumns, PersonHeader } from '@/features/circle/Bento';
 
 /** Folds its children away: the height and opacity follow `open`. */
 function Fold({ open, children }: { open: boolean; children: ReactNode }) {
@@ -111,7 +111,7 @@ export function FriendSheet({ buddy, onClose, onRemove, headerRef }: { buddy: Bu
           </View>
         </View> : null}
       </BentoCard>
-      {onRemove ? <BentoCard index={5 + dogCount}><Button label={t('bd.removeFriend')} variant="danger" block onPress={() => setConfirm(true)} /></BentoCard> : null}
+      {onRemove ? <View style={{ flexDirection: 'row' }}><BentoAction index={5 + dogCount} danger label={t('bd.removeFriend')} onPress={() => setConfirm(true)} /></View> : null}
         </>}
       />
       <ConfirmSheet visible={confirm} title={t('friend.removeConfirm')} body={t('friend.removeBody', { name: buddy.name })} confirmLabel={t('bd.removeFriend')} danger onConfirm={() => { setConfirm(false); onRemove?.(buddy); onClose(); }} onClose={() => setConfirm(false)} />

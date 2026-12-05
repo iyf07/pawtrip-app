@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { View } from 'react-native';
 
 import { useSettings, useUpdateSettings } from '@/api/profile';
@@ -5,18 +6,25 @@ import { Segmented } from '@/components/ui/Chip';
 import { PageSkeleton } from '@/components/ui/Skeleton';
 import { BackButton, Header, Screen, SectionTitle } from '@/components/ui/Screen';
 import { Reveal } from '@/components/ui/Reveal';
+import { ConfirmSheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
+import { useToast } from '@/components/ui/Toast';
+import { useAuth } from '@/auth/AuthProvider';
+import { BentoAction } from '@/features/circle/Bento';
 import { useLayout } from '@/hooks/use-layout';
 import { useT, type Lang } from '@/i18n';
 import { goBack } from '@/lib/nav';
 
-/** App settings: units and how things are displayed. The account (ID, sign-in, sign out) lives on the profile page. */
+/** App settings: units and how things are displayed. Sign out is at the bottom; the account (ID, password) lives on the profile page. */
 export default function Settings() {
   const { t, setLang } = useT();
   const settings = useSettings();
   const update = useUpdateSettings();
   const s = settings.data;
   const { wide } = useLayout();
+  const { signOut } = useAuth();
+  const toast = useToast();
+  const [askSignOut, setAskSignOut] = useState(false);
 
   let seq = 1; // entrance order: the section title is 0, then each setting in turn
   const row = (label: string, control: React.ReactNode) => (
@@ -100,6 +108,11 @@ export default function Settings() {
       )}
 
       </View>
+      <View style={{ flexDirection: 'row', marginTop: 28 }}>
+        <BentoAction danger label={t('profile.signout')} onPress={() => setAskSignOut(true)} />
+      </View>
+      <ConfirmSheet visible={askSignOut} title={t('profile.signout')} body={t('profile.signoutBody')} confirmLabel={t('profile.signout')} danger
+        onConfirm={() => { setAskSignOut(false); signOut().catch(() => toast(t('auth.signOutFailed'))); }} onClose={() => setAskSignOut(false)} />
     </Screen>
   );
 }

@@ -1203,3 +1203,6 @@ Roles on family/squad detail: no "join with code" in either detail plus menu (jo
 
 ### later 69 (Claude)
 Squads list rows look like friends: bold squad name on the first line, then up to 10 people and up to 10 dogs (28 px faces, wraps to a second line on narrow phones) with `+N`. Friends list shows up to 3 dogs then `+N`. New shared `MoreBubble` in `Avatar.tsx`.
+
+### later 70 (Claude)
+Remove-friend uses the same `BentoAction danger` tile as sign out. Sign out moved from the profile page to the bottom of Settings (with its confirm sheet). Family page: tapping a dog now runs the container transform (key 'dog', the dog's colour) and the dog page's back shrinks onto that tile.

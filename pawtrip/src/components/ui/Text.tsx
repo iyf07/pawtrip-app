@@ -17,7 +17,7 @@ export type TextWeight = keyof typeof FAMILY;
 
 const WEB_STACK = 'Manrope, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif';
 
-// Display face for big titles, names and numerals (22 px and up, extra-bold): Fraunces (Latin) + Noto Serif SC (Chinese),
+// Display face for big titles, names and numerals (18 px and up, extra-bold: page titles and bento box titles share it): Fraunces (Latin) + Noto Serif SC (Chinese),
 // a warm editorial serif pair. Everything smaller stays in the sans pair.
 const DISPLAY_STACK = 'Fraunces, "Noto Serif SC", "Songti SC", "Source Han Serif SC", serif';
 export function displayStyle() {
@@ -43,7 +43,7 @@ export function Text({ weight = 600, size = 16, color = 'text', plain, style, ..
   return (
     <RNText
       {...rest}
-      style={[{ ...(weight === 800 && size >= 22 && !plain ? displayStyle() : fontStyle(weight === 800 ? 700 : weight)), fontSize: size, lineHeight: Math.round(size * 1.4), color: t[color], letterSpacing: weight === 800 && size >= 22 && !plain ? -0.2 : undefined }, style]}
+      style={[{ ...(weight === 800 && size >= 18 && !plain ? displayStyle() : fontStyle(weight === 800 ? 700 : weight)), fontSize: size, lineHeight: Math.round(size * 1.4), color: t[color], letterSpacing: weight === 800 && size >= 18 && !plain ? -0.2 : undefined }, style]}
     />
   );
 }

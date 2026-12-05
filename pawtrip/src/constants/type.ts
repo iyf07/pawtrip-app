@@ -6,3 +6,6 @@ export const TYPE = {
   body: 14, // box contents (a friend's or squad's name, a trip's dates and place)
   meta: 12, // small print (handles, tags, the time of an entry)
 } as const;
+
+/** Longest name a family or squad can be given: fits the circle's row beside its faces on a small phone (about 12 Chinese characters). */
+export const GROUP_NAME_MAX = 12;

@@ -21,8 +21,9 @@ export function useDayBox(day: number) {
     if (prev.current === day) return;
     const dir = day > prev.current ? 1 : -1;
     prev.current = day;
-    x.setValue(dir * width);
-    Animated.timing(x, { toValue: 0, duration: 340, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
+    x.setValue(dir * width * 0.7);
+    // a damped spring: quick off the mark, then eases in and settles with almost no overshoot
+    Animated.spring(x, { toValue: 0, stiffness: 120, damping: 20, mass: 1, useNativeDriver: false }).start();
   }, [day, width, x]);
   useEffect(() => {
     Animated.timing(e, { toValue: open ? 1 : 0, duration: 460, easing: Easing.inOut(Easing.cubic), useNativeDriver: false }).start();
@@ -66,15 +67,15 @@ export function DayHeader({ iso, wx, unit, color, boxRef, open, e, x, width, tog
   );
 }
 
-/** The window onto the day's timeline: one hour while folded (the hour that matters now), the whole day when opened. */
-export function DayWindow({ e, x, width, open, toggle, grid, px, startHour, label, closedH }: { closedH: number; e: Animated.Value; x: Animated.Value; width: number; open: boolean; toggle: () => void; grid: ReactNode; px: number; startHour: number; label: string }) {
+/** The window onto the day: folded it is a to-do list (`list`), opened it becomes the whole-day timeline (`grid`). */
+export function DayWindow({ e, x, width, open, toggle, grid, list, px, label, closedH }: { closedH: number; e: Animated.Value; x: Animated.Value; width: number; open: boolean; toggle: () => void; grid: ReactNode; list: ReactNode; px: number; label: string }) {
   const th = useTheme();
   const height = e.interpolate({ inputRange: [0, 1], outputRange: [closedH, 24 * px + 34] });
-  const shift = e.interpolate({ inputRange: [0, 1], outputRange: [-startHour * px, 0] });
   return (
     <Animated.View style={{ height, overflow: 'hidden', backgroundColor: th.card, paddingHorizontal: 16, paddingTop: 12 }}>
-      <Animated.View style={[{ marginTop: shift }, slideStyle(x, width)]}>{grid}</Animated.View>
-      {open ? null : <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={toggle} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />}
+      <Animated.View pointerEvents={open ? 'auto' : 'none'} style={[{ opacity: e.interpolate({ inputRange: [0.2, 1], outputRange: [0, 1], extrapolate: 'clamp' }) }, slideStyle(x, width)]}>{grid}</Animated.View>
+      <Animated.View pointerEvents={open ? 'none' : 'auto'} style={[{ position: 'absolute', left: 16, right: 16, top: 12, height: closedH - 12, opacity: e.interpolate({ inputRange: [0, 0.5], outputRange: [1, 0], extrapolate: 'clamp' }) }, slideStyle(x, width)]}>{list}</Animated.View>
+      {open ? null : <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={toggle} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 28 }} />}
     </Animated.View>
   );
 }

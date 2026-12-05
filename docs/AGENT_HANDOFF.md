@@ -1223,3 +1223,9 @@ Family/squad detail: each member tile, each dog tile and each interest icon is i
 
 ### 2026-12-05 (Codex) — premium v2 action icons
 User supplied updated AGENTS.md requiring `icon-redesign-v2.md`, no sticker borders. Generated and integrated 10 monoline action icons (`ui-pencil`, `ui-camera`, `ui-copy`, `ui-share`, `ui-clock`, `ui-note`, `ui-chat`, `ui-key`, `ui-zoom`, `ui-trash`), theme tint enabled. Originals `/Users/ivan/workplace/icons/2026-12-05-premium-actions/`. Cut white to transparency without sticker border, normalized canvas; checked 24/32/56px browser preview and passed tsc/ESLint. Continue remaining v2 icons; scales paused. Claim released.
+
+### later 75 (Claude)
+- Trip header faces (`TripFaces`): each opened cell is 72 px wide (whole name); when `count × 72` is more than the room, the opened row is a horizontal `ScrollView` overlay (the animated faces ghost out).
+- Day change slide is a damped spring (stiffness 120, damping 20, from 70 % of the width) instead of a cubic timing.
+- Folded timeline box is a to-do list: icon, time range, title per row, tap opens the item; finished rows (day past, or end ≤ now today) are struck through and dimmed. Tapping the bottom strip unfolds the real timeline (the list fades out as the grid fades in). "Done" is derived from time; there is no completion field.
+- Circle squad rows: name column is as wide as the longest name (estimated per character), so short names leave no gap. Family/squad name input limit `GROUP_NAME_MAX = 12` (constants/type.ts) in the create and rename fields; existing longer names still display (ellipsis).

@@ -71,6 +71,9 @@ export default function Circle() {
   const squads = groups.filter((g) => g.kind === 'squad');
   const SQUAD_ROW = 46;
   const MAX = 5; // at most this many people and this many dogs per row, the rest as +N
+  // the name column is as wide as the longest squad name (capped by the room), so short names leave no gap before the faces
+  const nameW = (n: string) => [...n].reduce((w, ch) => w + (ch.charCodeAt(0) > 0x2e80 ? TYPE.body : TYPE.body * 0.58), 0) + 4;
+  const nameCol = Math.max(0, ...squads.map((sq) => nameW(sq.name)));
   const squadH = Math.max(row, 70 + Math.max(1, squads.length) * SQUAD_ROW);
   // one line of a group: up to two overlapping avatars, a "+N" bubble, the name
   const groupRow = (sq: (typeof groups)[number], from: 'family' | 'squads' = 'family', showName = true) => {
@@ -81,7 +84,7 @@ export default function Circle() {
     const fixed = showName ? slot(cap) : undefined;
     return (
       <Pressable key={sq.id} onPress={() => openFamily(sq.id, from)} accessibilityRole="button" accessibilityLabel={sq.name} style={{ height: SQUAD_ROW - 4, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        {showName ? <Text display weight={800} size={TYPE.body} numberOfLines={1} style={{ flex: 1, minWidth: 0, color: th.onTint }}>{sq.name}</Text> : null}
+        {showName ? <Text display weight={800} size={TYPE.body} numberOfLines={1} style={{ width: nameCol, flexShrink: 1, minWidth: 0, color: th.onTint }}>{sq.name}</Text> : null}
         <View style={{ flexDirection: 'row', alignItems: 'center', width: fixed }}>
           {people.slice(0, cap).map((m, i) => (
             <View key={m.userId} style={{ marginLeft: i === 0 ? 0 : faceOverlap(30) }}><Avatar id={m.userId} name={m.name} url={m.avatar} size={30} /></View>

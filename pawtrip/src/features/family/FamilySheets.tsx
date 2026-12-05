@@ -9,6 +9,7 @@ import { Chip } from '@/components/ui/Chip';
 import { Field } from '@/components/ui/Field';
 import { Sheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
+import { GROUP_NAME_MAX } from '@/constants/type';
 import { useToast } from '@/components/ui/Toast';
 import { useT } from '@/i18n';
 import { FamilyCodeSheet } from './FamilyCodeSheets';
@@ -94,7 +95,7 @@ export function FamilyCreateSheet({ visible, onClose, onCreated, kind: wanted = 
   return (
     <Sheet visible={visible} onClose={onClose}>
       <Text weight={800} size={22} style={{ textAlign: 'center' }}>{t(kind === 'family' ? 'family.createFamily' : 'family.createTitle')}</Text>
-      <Field value={name} onChangeText={setName} placeholder={t(kind === 'family' ? 'family.familyNamePh' : 'family.namePh')} maxLength={40} autoFocus />
+      <Field value={name} onChangeText={setName} placeholder={t(kind === 'family' ? 'family.familyNamePh' : 'family.namePh')} maxLength={GROUP_NAME_MAX} autoFocus />
       <Button label={t('family.create')} block disabled={name.trim().length === 0} loading={create.isPending} onPress={submit} style={{ marginTop: 12 }} />
     </Sheet>
   );

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { TYPE } from '@/constants/type';
 import { PanResponder, Pressable, ScrollView, View } from 'react-native';
 
 import { usePatchItem } from '@/api/items';
@@ -40,7 +41,7 @@ export default function Plan() {
   const { t, locale } = useT();
   const { wide, width } = useLayout();
   const dark = useColorScheme() === 'dark';
-  const { fmtMin, hourLabel } = useTimeFmt();
+  const { fmtMin, fmtRange, hourLabel } = useTimeFmt();
   const th = useTheme();
   const { trip, days, day, setDay, itemsLoading, itemsError, refetchItems, addItem, openItem, openItemId } = useTripCtx();
   // desktop: the map can be folded away; the right half then shows only the open entry's detail, or nothing (calendar fills the width)
@@ -148,7 +149,22 @@ export default function Plan() {
   const timed = [...dayList].sort((a, b) => a.start! - b.start!);
   // today: the entry under way, else the next one; any other day: the earliest
   const focusMin = days[day] === today ? (timed.find((i) => i.end! > nowMin)?.start ?? timed[timed.length - 1]?.start ?? nowMin) : (timed[0]?.start ?? 9 * 60);
-  const startHour = Math.min(22, Math.max(0, Math.floor(focusMin / 60)));
+  const doneBy = (it: ItemView) => days[day] < today || (days[day] === today && (it.end ?? it.start!) <= nowMin); // finished: the day is past, or its time is
+  const todo = (
+    <ScrollView nestedScrollEnabled showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: 4, paddingBottom: 20 }}>
+      {timed.length === 0 ? <View style={{ alignItems: 'center', paddingTop: 24 }}><Icon name="empty-map" size={72} /></View> : null}
+      {timed.map((it) => {
+        const done = doneBy(it);
+        return (
+          <Pressable key={it.id} onPress={() => openItem(it.id)} accessibilityRole="button" accessibilityLabel={it.title} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 }}>
+            <CatIcon cat={it.cat} size={24} />
+            <Text weight={700} size={12} color="muted" style={{ width: 92, textDecorationLine: done ? 'line-through' : 'none' }} numberOfLines={1}>{fmtRange(it.start!, it.end ?? it.start! + 60)}</Text>
+            <Text weight={800} size={TYPE.body} numberOfLines={1} style={{ flex: 1, opacity: done ? 0.5 : 1, textDecorationLine: done ? 'line-through' : 'none' }}>{it.title}</Text>
+          </Pressable>
+        );
+      })}
+    </ScrollView>
+  );
   const toggleBox = () => { box.toggle(); scroller.current?.scrollTo({ y: box.open ? 0 : Math.max(0, (focusMin / 60 - 0.5) * PX), animated: true }); };
   const phone = (
     <View style={{ flex: 1 }}>
@@ -160,7 +176,7 @@ export default function Plan() {
             <Text weight={800}>{t('common.loadFailed')}</Text>
             <Button label={t('common.retry')} small onPress={refetchItems} style={{ marginTop: 8 }} />
           </Card>
-        ) : <DayWindow e={box.e} x={box.x} width={box.width} open={box.open} toggle={toggleBox} grid={grid} px={PX} startHour={startHour} label={t('plan.unfold')} closedH={closedH} />}
+        ) : <DayWindow e={box.e} x={box.x} width={box.width} open={box.open} toggle={toggleBox} grid={grid} list={todo} px={PX} label={t('plan.unfold')} closedH={closedH} />}
         <DayStrip color={tone.color} days={days} day={day} setDay={setDay} weather={weather.data} unit={unit} />
         <PlanBoxes width={width} />
       </RefreshScroll>

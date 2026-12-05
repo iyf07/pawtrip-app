@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Animated, Easing, Pressable, useWindowDimensions, View } from 'react-native';
+import { Animated, Easing, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 
 import { Avatar, DogAvatar } from '@/components/ui/Avatar';
 import { Text } from '@/components/ui/Text';
@@ -54,6 +54,7 @@ export function TripFaces({ trip, size, max, expandable, open, onOpenChange, sid
   return <FaceGroup faces={faces} size={SIZE} open={!!open} onToggle={() => onOpenChange?.(!open)} room={headerWidth ? headerWidth - 2 * sideWidth - 16 : Math.min(width - 32 - sideWidth - 8, 560)} headerWidth={headerWidth} face={face} />;
 }
 
+const CELL = 72; // width of one face with its name
 const STEP_MS = 40; // between one face and the next
 const OPEN_MS = 400; // spreading out is a little slower
 const MOVE_MS = 280; // folding back
@@ -63,7 +64,7 @@ const dur = (v: Animated.Value, to: number, ms: number, delay: number, easing = 
   Animated.timing(v, { toValue: to, duration: ms, delay, easing, useNativeDriver: false }).start();
 
 /** One face of the group: slides between its spot in the folded stack and its spot in the opened row; its name pops in below. */
-function FaceCell({ f, i, count, open, size, cell, foldedLeft, openLeft, face }: { f: Face; i: number; count: number; open: boolean; size: number; cell: number; foldedLeft: number; openLeft: number; face: (f: Face, s: number) => React.ReactNode }) {
+function FaceCell({ f, i, count, open, size, cell, foldedLeft, openLeft, face, ghost }: { ghost: boolean; f: Face; i: number; count: number; open: boolean; size: number; cell: number; foldedLeft: number; openLeft: number; face: (f: Face, s: number) => React.ReactNode }) {
   const [p] = useState(() => new Animated.Value(0)); // 0 folded, 1 opened
   const [n] = useState(() => new Animated.Value(0)); // the name
   useEffect(() => {
@@ -79,7 +80,7 @@ function FaceCell({ f, i, count, open, size, cell, foldedLeft, openLeft, face }:
   return (
     <Animated.View
       pointerEvents={open ? 'auto' : 'none'}
-      style={{ position: 'absolute', top: 0, width: size, height: size, zIndex: i, left: p.interpolate({ inputRange: [0, 1], outputRange: [hidden ? -foldedLeft - 1 : foldedLeft, openLeft] }), opacity: hidden ? p.interpolate({ inputRange: [0, 0.25, 1], outputRange: [0, 1, 1] }) : 1 }}>
+      style={{ position: 'absolute', top: 0, width: size, height: size, zIndex: i, left: p.interpolate({ inputRange: [0, 1], outputRange: [hidden ? -foldedLeft - 1 : foldedLeft, openLeft] }), opacity: ghost ? p.interpolate({ inputRange: [0, 0.3, 1], outputRange: [hidden ? 0 : 1, 0, 0] }) : hidden ? p.interpolate({ inputRange: [0, 0.25, 1], outputRange: [0, 1, 1] }) : 1 }}>
       {face(f, size)}
       <Animated.View pointerEvents="none" style={{ position: 'absolute', top: size + 3, left: -(cell - size) / 2, width: cell, alignItems: 'center', opacity: n, transform: [{ scale: n.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1] }) }, { translateY: n.interpolate({ inputRange: [0, 1], outputRange: [-4, 0] }) }] }}>
         <Text plain weight={700} size={11} numberOfLines={1}>{f.name ?? ''}</Text>
@@ -99,11 +100,17 @@ function FaceGroup({ faces, size, open, onToggle, room, headerWidth, face }: { f
   const overlap = -Math.round(size * 0.28);
   const slots = shown + (more > 0 ? 1 : 0);
   const groupW = slots * size + (slots - 1) * overlap;
-  const cell = Math.max(size, Math.min(68, Math.floor(room / Math.max(count, 1))));
+  const cell = Math.max(size, CELL); // wide enough for a whole name
+  const overflow = count * cell > room; // too many to fit: the opened row scrolls sideways
+  const [o] = useState(() => new Animated.Value(0)); // the scrolling row
   useEffect(() => {
     if (open) dur(q, 0, 140, 0, Easing.in(Easing.quad));
     else dur(q, 1, 200, count * STEP_MS + MOVE_MS * 0.6);
   }, [open, count, q]);
+  useEffect(() => {
+    if (open) dur(o, 1, 220, 180);
+    else dur(o, 0, 100, 0);
+  }, [open, o]);
   const slotLeft = (k: number) => k * (size + overlap);
   return (
     <Pressable
@@ -114,10 +121,22 @@ function FaceGroup({ faces, size, open, onToggle, room, headerWidth, face }: { f
       hitSlop={6}
       style={{ width: groupW, height: size, flexShrink: 0, zIndex: open ? 50 : 0 }}>
       {faces.map((f, i) => (
-        <FaceCell key={f.key} f={f} i={i} count={count} open={open} size={size} cell={cell} face={face}
+        <FaceCell key={f.key} f={f} i={i} count={count} open={open} size={size} cell={cell} face={face} ghost={overflow}
           foldedLeft={i < shown ? slotLeft(i) : -slotLeft(shown) - 1}
           openLeft={(headerWidth ? groupW + 16 - headerWidth / 2 - (count * cell) / 2 : groupW - count * cell) + i * cell + (cell - size) / 2} />
       ))}
+      {overflow ? (
+        <Animated.View pointerEvents={open ? 'auto' : 'none'} style={{ position: 'absolute', top: 0, left: headerWidth ? groupW + 16 - headerWidth / 2 - room / 2 : groupW - room, width: room, height: size + 22, opacity: o, zIndex: 20 }}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 2 }}>
+            {faces.map((f) => (
+              <View key={f.key} style={{ width: cell, alignItems: 'center', gap: 3 }}>
+                {face(f, size)}
+                <Text plain weight={700} size={11} numberOfLines={1} style={{ maxWidth: cell - 4 }}>{f.name ?? ''}</Text>
+              </View>
+            ))}
+          </ScrollView>
+        </Animated.View>
+      ) : null}
       {more > 0 ? (
         <Animated.View pointerEvents="none" style={{ position: 'absolute', top: 0, left: slotLeft(shown), width: size, height: size, borderRadius: size / 2, backgroundColor: th.line, borderWidth: 1.5, borderColor: th.sticker, alignItems: 'center', justifyContent: 'center', zIndex: 9, opacity: q }}>
           <Text plain size={11} weight={800} style={{ lineHeight: 13 }}>+{more}</Text>

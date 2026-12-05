@@ -32,6 +32,7 @@ import { Icon } from '@/components/ui/Icon';
 import { PageSkeleton } from '@/components/ui/Skeleton';
 import { ConfirmSheet, Sheet } from '@/components/ui/Sheet';
 import { Meta, Text } from '@/components/ui/Text';
+import { GROUP_NAME_MAX } from '@/constants/type';
 import { useToast } from '@/components/ui/Toast';
 import { Reveal } from '@/components/ui/Reveal';
 import { useAuth } from '@/auth/AuthProvider';
@@ -186,7 +187,7 @@ export function FamilyPanel({ editMode, familyId, onCreated, onLeft }: { editMod
 
       <Sheet visible={editName !== null} onClose={() => setEditName(null)}>
         <Text weight={800} size={22} style={{ textAlign: 'center' }}>{t(fk('family.edit'))}</Text>
-        <Field accessibilityLabel={t('family.namePh')} value={editName ?? ''} onChangeText={setEditName} placeholder={t('family.namePh')} maxLength={40} autoFocus />
+        <Field accessibilityLabel={t('family.namePh')} value={editName ?? ''} onChangeText={setEditName} placeholder={t('family.namePh')} maxLength={GROUP_NAME_MAX} autoFocus />
         <Button label={t('nav.save')} block disabled={!editName?.trim()} loading={rename.isPending} style={{ marginTop: 12 }}
           onPress={() => run(async () => { const n = (editName ?? '').trim(); if (n && n !== state.family!.name) await rename.mutateAsync({ familyId: state.family!.id, name: n }); setEditName(null); }, t('toast.saved'))} />
         <Button label={t(fk('family.disband'))} variant="danger" block style={{ marginTop: 8 }} onPress={() => { setEditName(null); setAskLeave(true); }} />

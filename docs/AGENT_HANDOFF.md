@@ -1178,3 +1178,6 @@ Redesigned nav-home as a house with a paw-shaped window; original `/Users/ivan/w
 
 ### 2026-12-05 (Codex) — trip ideas icon
 Redrew `tab-ideas` as a golden bulb with a paw filament and removed its monochrome tint. Original `/Users/ivan/workplace/icons/2026-12-05-trip-icons/tab-ideas.png`. Inspected a 24/48/64px browser preview next to trip icons; tsc and ESLint passed. Navigation and trip icons remain the priority, scales stay paused. Claim released.
+
+### 2026-12-05 (Codex) — trip plan icon
+Redrew `tab-plan` as a calendar with a paw-shaped selected date and removed its monochrome tint; original `/Users/ivan/workplace/icons/2026-12-05-trip-icons/tab-plan.png`. Inspected a browser preview at 24/48/64px next to trip icons; tsc and ESLint passed. Continue navigation and trip-page icons; scales remain paused. Claim released.

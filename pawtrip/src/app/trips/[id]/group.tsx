@@ -4,7 +4,9 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 
+import { useFamily } from "@/api/family";
 import {
+  useSetTripGroup,
   useDeleteTrip,
   useLeaveTrip,
   useRemoveDogFromTrip,
@@ -13,9 +15,9 @@ import {
 import { Avatar, DogAvatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
-import { BENTO_GAP, BentoCard, RoundButton } from "@/features/circle/Bento";
+import { BENTO_GAP, BentoAction, BentoCard, RoundButton } from "@/features/circle/Bento";
 import { PressScale } from "@/components/ui/PressScale";
-import { ConfirmSheet } from "@/components/ui/Sheet";
+import { ConfirmSheet, Sheet } from "@/components/ui/Sheet";
 import { Meta, Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
 import { PersonTraits } from "@/components/PersonTraits";
@@ -47,6 +49,11 @@ export default function Group() {
   const [inviteOpen, setInviteOpen] = useState(false);
   const [buddiesOpen, setBuddiesOpen] = useState(false);
   const [dogsOpen, setDogsOpen] = useState(false);
+  const [groupsOpen, setGroupsOpen] = useState(false);
+  const setGroup = useSetTripGroup(trip.id);
+  const myGroups = useFamily().data?.squads ?? [];
+  const free = myGroups.filter((g) => !trip.trip_groups.some((x) => x.family_id === g.id));
+  const groupsOf = (uid: string) => trip.trip_groups.filter((g) => g.user_ids.includes(uid)); // a person in several invited groups is listed once, with every group's mark
 
 
   async function run(p: Promise<unknown>, ok?: string) {
@@ -73,8 +80,32 @@ export default function Group() {
     }
   }
 
+  const groupsBlock = trip.trip_groups.length > 0 || (isLeader && free.length > 0) ? (
+    <BentoCard index={0} tone="periwinkle" title={t("group.groups")} right={isLeader && free.length > 0 ? <RoundButton glass label={t("group.addGroup")} onPress={() => setGroupsOpen(true)} /> : undefined}>
+      {trip.trip_groups.map((g) => {
+        const people = trip.trip_members.filter((m) => g.user_ids.includes(m.user_id));
+        const pets = trip.trip_dogs.filter((d) => g.dog_ids.includes(d.dog_id));
+        return (
+          <View key={g.family_id} style={{ flexDirection: "row", alignItems: "center", gap: 10, minHeight: 48 }}>
+            <Icon name={g.kind === "family" ? "nav-family" : "nav-circle"} size={28} />
+            <Text weight={800} numberOfLines={1} style={{ flex: 1 }}>{g.name}</Text>
+            <View style={{ flexDirection: "row", alignItems: "center" }}>
+              {people.slice(0, 3).map((m, i) => <View key={m.user_id} style={{ marginLeft: i ? -10 : 0 }}><Avatar id={m.user_id} name={m.profiles?.display_name || "?"} url={m.profiles?.avatar_url} size={28} /></View>)}
+              {pets.slice(0, 2).map((d) => <View key={d.dog_id} style={{ marginLeft: -10 }}><DogAvatar url={d.dogs?.photo_url} size={28} border={2} /></View>)}
+            </View>
+            {isLeader ? (
+              <Pressable onPress={() => run(setGroup.mutateAsync({ familyId: g.family_id, on: false }))} accessibilityLabel={t("group.removeGroup")} hitSlop={8} style={{ width: 32, height: 32, alignItems: "center", justifyContent: "center" }}>
+                <Text weight={800} color="muted">✕</Text>
+              </Pressable>
+            ) : null}
+          </View>
+        );
+      })}
+    </BentoCard>
+  ) : null;
+
   const membersBlock = (
-    <BentoCard index={0} tone="aqua" title={t("group.members")} right={
+    <BentoCard index={1} tone="aqua" title={t("group.members")} right={
       <View style={{ flexDirection: "row", gap: 8 }}>
         {isLeader ? <RoundButton glass label={t("bd.addMine")} onPress={() => setBuddiesOpen(true)} /> : null}
         <RoundButton glass icon="ui-invite" label={t("group.inviteBtn")} onPress={() => setInviteOpen(true)} />
@@ -110,6 +141,7 @@ export default function Group() {
                 ) : null}
                 <PersonTraits profile={m.profiles} />
               </View>
+              {groupsOf(m.user_id).map((g) => <Icon key={g.family_id} name={g.kind === "family" ? "nav-family" : "nav-circle"} size={20} />)}
               {m.user_id === trip.creator_id ? (
                 <View
                   style={{
@@ -136,7 +168,7 @@ export default function Group() {
   );
 
   const dogsBlock = (
-    <BentoCard index={1} tone="apricot" title={t("group.dogs")} right={<RoundButton glass label={t("dogs.addMine")} onPress={() => setDogsOpen(true)} />}>
+    <BentoCard index={2} tone="apricot" title={t("group.dogs")} right={<RoundButton glass label={t("dogs.addMine")} onPress={() => setDogsOpen(true)} />}>
       {trip.trip_dogs.map((td) => {
         const dog = td.dogs;
         if (!dog) return null;
@@ -191,17 +223,26 @@ export default function Group() {
         {wide ? (
           // desktop: one centered column, the same width as the other pages
           <View style={{ width: "100%", maxWidth: 560, alignSelf: "center", gap: BENTO_GAP }}>
+            {groupsBlock}
             {membersBlock}
             {dogsBlock}
             {dangerBlock}
           </View>
         ) : (
           <View style={{ gap: BENTO_GAP, marginTop: 16 }}>
+            {groupsBlock}
             {membersBlock}
             {dogsBlock}
             {dangerBlock}
           </View>
         )}
+        <Sheet visible={groupsOpen} onClose={() => setGroupsOpen(false)}>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: BENTO_GAP }}>
+            {free.map((g) => (
+              <BentoAction key={g.id} icon={<Icon name={g.kind === "family" ? "nav-family" : "nav-circle"} size={48} />} label={g.name} onPress={() => { setGroupsOpen(false); run(setGroup.mutateAsync({ familyId: g.id, on: true })); }} />
+            ))}
+          </View>
+        </Sheet>
         <AddDogsSheet visible={dogsOpen} onClose={() => setDogsOpen(false)} trip={trip} />
         <AddBuddiesSheet visible={buddiesOpen} onClose={() => setBuddiesOpen(false)} trip={trip} />
         <InviteSheet visible={inviteOpen} onClose={() => setInviteOpen(false)} trip={trip} isLeader={isLeader} />

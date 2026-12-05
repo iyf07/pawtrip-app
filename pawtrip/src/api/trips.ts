@@ -16,7 +16,10 @@ export type TripListItem = Trip & {
   trip_dogs: { dog_id: string; dogs: { photo_url: string | null } | null }[];
 };
 
+export type TripGroup = { family_id: string; name: string; kind: 'family' | 'squad'; user_ids: string[]; dog_ids: string[] };
+
 export type TripDetail = Trip & {
+  trip_groups: TripGroup[];
   trip_members: { user_id: string; joined_at: string; profiles: PersonLite | null }[];
   trip_dogs: { dog_id: string; added_by: string | null; dogs: (Dog & { profiles: PersonLite | null }) | null }[];
 };
@@ -43,7 +46,7 @@ export function useTrips() {
 async function fetchTrip(id: string): Promise<TripDetail> {
   const { data, error } = await supabase
     .from('trips')
-    .select('*, trip_members(user_id, joined_at, profiles(display_name, avatar_url, handle, morning, noise, walking, temperature, pace, spending)), trip_dogs(dog_id, added_by, dogs(*, profiles(display_name, avatar_url)))')
+    .select('*, trip_members(user_id, joined_at, profiles(display_name, avatar_url, handle, morning, noise, walking, temperature, pace, spending)), trip_dogs(dog_id, added_by, dogs(*, profiles(display_name, avatar_url))), trip_groups(family_id, name, kind, user_ids, dog_ids)')
     .eq('id', id)
     .single();
   if (error) throw error;
@@ -109,12 +112,13 @@ export type NewTrip = {
   dogIds: string[];
   buddyIds?: string[];
   buddyDogs?: boolean;
+  groupIds?: string[]; // the family / squads chosen as a whole: recorded on the trip
 };
 
 export function useCreateTrip() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ dogIds, buddyIds = [], buddyDogs = true, ...trip }: NewTrip): Promise<string> => {
+    mutationFn: async ({ dogIds, buddyIds = [], buddyDogs = true, groupIds = [], ...trip }: NewTrip): Promise<string> => {
       const { data, error } = await supabase.from('trips').insert(trip).select('id').single();
       if (error) throw error;
       if (dogIds.length) {
@@ -122,6 +126,7 @@ export function useCreateTrip() {
         if (e2) throw e2;
       }
       await addBuddiesToTrip(data.id, buddyIds, buddyDogs);
+      for (const family of groupIds) await supabase.rpc('set_trip_group', { p_trip: data.id, p_family: family, p_on: true, p_dogs: buddyDogs });
       return data.id;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ['trips'] }),
@@ -243,3 +248,15 @@ export const useUpdateTrip = () =>
       if (error) throw error;
     },
   );
+
+/** Bring one of my families / squads on the trip, or take it off (what only that group covered leaves with it). */
+export function useSetTripGroup(tripId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ familyId, on }: { familyId: string; on: boolean }) => {
+      const { error } = await supabase.rpc('set_trip_group', { p_trip: tripId, p_family: familyId, p_on: on, p_dogs: true });
+      if (error) throw error;
+    },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['trip', tripId] }); qc.invalidateQueries({ queryKey: ['trips'] }); },
+  });
+}

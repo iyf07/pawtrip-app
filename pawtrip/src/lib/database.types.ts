@@ -770,6 +770,48 @@ export type Database = {
           },
         ]
       }
+      trip_groups: {
+        Row: {
+          added_at: string
+          added_by: string | null
+          dog_ids: string[]
+          family_id: string
+          kind: string
+          name: string
+          trip_id: string
+          user_ids: string[]
+        }
+        ComputedFields: never
+        Insert: {
+          added_at?: string
+          added_by?: string | null
+          dog_ids?: string[]
+          family_id: string
+          kind: string
+          name: string
+          trip_id: string
+          user_ids?: string[]
+        }
+        Update: {
+          added_at?: string
+          added_by?: string | null
+          dog_ids?: string[]
+          family_id?: string
+          kind?: string
+          name?: string
+          trip_id?: string
+          user_ids?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trip_groups_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "trips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       trip_members: {
         Row: {
           joined_at: string
@@ -965,16 +1007,14 @@ export type Database = {
         Args: { p_dogs?: boolean; p_family: string; p_trip: string }
         Returns: number
       }
-      create_family: { Args: { p_name: string }; Returns: string }
       create_squad: {
         Args: { p_kind?: string; p_name: string }
         Returns: string
       }
-      disband_family:
-        | { Args: Record<PropertyKey, never>; Returns: undefined }
-        | { Args: { p_family: string }; Returns: undefined }
+      disband_family: { Args: { p_family: string }; Returns: undefined }
       dismiss_notification: { Args: { p_id: string }; Returns: undefined }
       dog_in_my_squad: { Args: { did: string }; Returns: boolean }
+      ensure_family: { Args: { uid: string }; Returns: string }
       find_buddy: {
         Args: { p_handle: string }
         Returns: {
@@ -998,9 +1038,10 @@ export type Database = {
         }[]
       }
       handle_available: { Args: { p_handle: string }; Returns: boolean }
-      invite_to_family:
-        | { Args: { p_family: string; p_user: string }; Returns: undefined }
-        | { Args: { p_user: string }; Returns: undefined }
+      invite_to_family: {
+        Args: { p_family: string; p_user: string }
+        Returns: undefined
+      }
       is_accepted_buddy: { Args: { uid: string }; Returns: boolean }
       is_buddy_of: { Args: { uid: string }; Returns: boolean }
       is_dog_family_admin: { Args: { fid: string }; Returns: boolean }
@@ -1013,9 +1054,11 @@ export type Database = {
       is_trip_member: { Args: { tid: string }; Returns: boolean }
       join_family: { Args: { p_code: string }; Returns: string }
       join_trip: { Args: { p_code: string }; Returns: string }
-      leave_family:
-        | { Args: Record<PropertyKey, never>; Returns: undefined }
-        | { Args: { p_family: string }; Returns: undefined }
+      leave_family: { Args: { p_family: string }; Returns: undefined }
+      leave_family_core: {
+        Args: { p_family: string; p_uid: string }
+        Returns: undefined
+      }
       make_handle: { Args: { base: string }; Returns: string }
       move_trip: {
         Args: { p_end: string; p_start: string; p_trip: string }
@@ -1034,12 +1077,15 @@ export type Database = {
       }
       peek_family: { Args: { p_code: string }; Returns: Json }
       peek_trip: { Args: { p_code: string }; Returns: Json }
-      remove_family_member:
-        | { Args: { p_family: string; p_user: string }; Returns: undefined }
-        | { Args: { p_user: string }; Returns: undefined }
-      rename_family:
-        | { Args: { p_family: string; p_name: string }; Returns: undefined }
-        | { Args: { p_name: string }; Returns: undefined }
+      prepare_family_join: { Args: { p_target: string }; Returns: undefined }
+      remove_family_member: {
+        Args: { p_family: string; p_user: string }
+        Returns: undefined
+      }
+      rename_family: {
+        Args: { p_family: string; p_name: string }
+        Returns: undefined
+      }
       request_buddy: { Args: { p_handle: string }; Returns: undefined }
       respond_buddy: {
         Args: { p_accept: boolean; p_from: string }
@@ -1053,9 +1099,7 @@ export type Database = {
         Args: { p_accept: boolean; p_family: string }
         Returns: undefined
       }
-      rotate_family_code:
-        | { Args: Record<PropertyKey, never>; Returns: Json }
-        | { Args: { p_family: string }; Returns: Json }
+      rotate_family_code: { Args: { p_family: string }; Returns: Json }
       rotate_invite_code: { Args: { p_trip: string }; Returns: string }
       set_buddy_relation: {
         Args: { p_other: string; p_relation: string }
@@ -1063,6 +1107,15 @@ export type Database = {
       }
       set_squad_dog: {
         Args: { p_dog: string; p_on: boolean; p_squad: string }
+        Returns: undefined
+      }
+      set_trip_group: {
+        Args: {
+          p_dogs?: boolean
+          p_family: string
+          p_on: boolean
+          p_trip: string
+        }
         Returns: undefined
       }
       shares_trip_with: { Args: { uid: string }; Returns: boolean }

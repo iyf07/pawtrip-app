@@ -181,6 +181,7 @@ export default function NewTrip() {
         dogIds: chosenDogs,
         buddyIds,
         buddyDogs,
+        groupIds: (family.data?.squads ?? []).filter((g) => { const ids = squadIds(g.members); return ids.length > 0 && ids.every((x) => buddyIds.includes(x)); }).map((g) => g.id),
       });
       toast(t('toast.tripCreated'));
       router.replace({ pathname: '/trips/[id]/plan', params: { id } });

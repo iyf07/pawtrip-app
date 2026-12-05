@@ -808,3 +808,6 @@ Files: `ui-pencil`, `ui-camera`, `ui-copy`, `ui-share`, `ui-clock`, `ui-note`, `
 
 ### 2026-12-05 — Dog interest icons
 `dog-int-fetch`, `dog-int-swimming`: generated separately using `docs/mascot/character-sheet.png` and existing icons as references. Prompt: same brown-and-white mascot, warm cocoa rounded outlines, flat natural colors, no sticker border; one medium paw integrated into the tennis ball or water. Transparent 1024 px masters and 512 px app assets. Originals: `~/.codex/generated_images/01a1e05e-fe0c-76b2-a836-a350c627f44b/exec-4fb03392-de5b-4cac-b482-6913a6d0d8e8.png` and `exec-9bb0a4b1-d963-48bb-8057-badf223d6a0e.png`.
+
+### 2026-12-05 — dietary icons
+Individually generated `diet-vegetarian`, `diet-vegan`, `diet-glutenfree`, `diet-dairyfree`, `diet-nutallergy`: muted natural colors, cocoa outlines, integrated peach paw, no sticker edge. Transparent 1024px masters and 512px app files. Originals: `~/.codex/generated_images/01a1e05e-fe0c-76b2-a836-a350c627f44b/` files `exec-2419dade-7238-4544-9088-e7e48967929b.png`, `exec-d646d77e-0dc5-4c1c-9a45-cb9cfa3df58b.png`, `exec-15aa85a5-a527-4ad8-aaa4-ca45c89d72cd.png`, `exec-584001b6-5e8d-49e0-a68b-a1c383fbf350.png`, `exec-fd555b33-3880-4890-8a02-af4008c2b0d6.png` respectively.

@@ -214,6 +214,8 @@ All icons are to be redone/checked against `docs/icon-style-rules.md` (rules 1�
 
 ## 6. State of the project (update whenever it changes)
 
+- 2026-12-05: Refreshed five dietary icons (vegetarian, vegan, gluten-free, dairy-free, nut allergy) with integrated paws. Halal and kosher icons remain to review; scale icon redesign remains paused.
+
 - 2026-12-05: Dog-interest fetch and swimming icons regenerated using the approved mascot, with integrated paw in the ball and water respectively. Five-level scales remain paused.
 
 - 2026-12-05: Added six character-sheet-based mascot illustrations to collection and trip empty states, offline errors, and onboarding. The friends illustration was regenerated after the user spotted an extra foreleg; retain anatomically correct poses. Five-level scale icon work remains paused.
@@ -412,7 +414,6 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 |---|---|---|---|---|
 
 
-| 2026-12-05 | Codex | Dietary icon batch | diet-* assets and icon batch documentation | In progress |
 
 ### 8.3 Rules
 - **Pull before you start, push small and often**; if `git push` is rejected, rebase and re-check, never force-push.
@@ -1319,3 +1320,9 @@ Friend page: all of a friend's dogs are ONE butter bento card ("<friend>的狗�
 ### later 93 (Claude)
 - Sign-in screen now opens on ID + password (code login is the text link below); Google button stays (web).
 - Test accounts: `profiles.handle` must be `testingNN` or ID login fails (admin-API recreation had made them `user_NNNN`); handles reset in DB. `scripts/reset-test-accounts.mjs` does not set handles, so re-set them after any reset.
+
+### 2026-12-05 (Codex) — dietary icon batch
+Regenerated vegetarian, vegan, gluten-free, dairy-free and nut-allergy icons individually; checked 24/48px browser preview and passed TypeScript and ESLint. Existing halal and kosher icons remain unchanged. Claim released.
+
+### later 94 (Claude)
+- Bug: family name "<name>的家庭" was fixed at creation and never followed the user's later rename (testing01 → 测试). Backend migration 20261205150000 adds trigger `profile_renames_family` (renames only still-automatic names) plus a one-off catch-up.

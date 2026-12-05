@@ -26,14 +26,14 @@ import { BENTO_GAP, BentoAction, BentoCard, BentoColumns } from '@/features/circ
 import { dogColor } from '@/features/circle/dogColor';
 import { Avatar, DogAvatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
-import { Field } from '@/components/ui/Field';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Icon } from '@/components/ui/Icon';
 import { PageSkeleton } from '@/components/ui/Skeleton';
-import { ConfirmSheet, Sheet } from '@/components/ui/Sheet';
+import { ConfirmSheet } from '@/components/ui/Sheet';
 import { Meta, Text } from '@/components/ui/Text';
 import { GROUP_NAME_MAX } from '@/constants/type';
 import { useToast } from '@/components/ui/Toast';
+import { InlineName } from '@/components/ui/InlineName';
 import { Reveal } from '@/components/ui/Reveal';
 import { useAuth } from '@/auth/AuthProvider';
 import { useTheme } from '@/hooks/use-theme';
@@ -87,8 +87,6 @@ export function FamilyPanel({ editMode, familyId, onCreated, onLeft }: { editMod
   const [creating, setCreating] = useState<GroupKind | null>(params.create === '1' ? 'squad' : null);
   const [joining, setJoining] = useState(false);
   const [inviting, setInviting] = useState(params.invite === '1');
-  // pencil edit mode (admin): rename, remove members, disband
-  const [editName, setEditName] = useState<string | null>(null); // the rename sheet
   const [askLeave, setAskLeave] = useState(false);
   const [askRemove, setAskRemove] = useState<{ id: string; name: string } | null>(null);
 
@@ -137,10 +135,7 @@ export function FamilyPanel({ editMode, familyId, onCreated, onLeft }: { editMod
           <View ref={cardRef} collapsable={false}>
           <BentoCard index={0} tone={state.family.kind === 'family' ? 'apricot' : 'squad'} style={{ gap: 22 }}>
             <Unfold show={!!state.isAdmin && editMode} gap={22}>
-              <Pressable accessibilityRole="button" accessibilityLabel={t('family.rename')} onPress={() => setEditName(state.family!.name)} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-                <Text weight={800} size={32} numberOfLines={1} style={{ flex: 1, color: th.onTint }}>{state.family.name}</Text>
-                <Icon name="ui-pencil" size={28} />
-              </Pressable>
+              <InlineName value={state.family.name} size={32} color={th.onTint} maxLength={GROUP_NAME_MAX} accessibilityLabel={t('family.rename')} onSave={(n) => rename.mutateAsync({ familyId: state.family!.id, name: n })} />
             </Unfold>
             <Text weight={800} size={13} color="muted" style={{ marginBottom: -10 }}>{t('group.members')}</Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 20 }}>
@@ -195,12 +190,6 @@ export function FamilyPanel({ editMode, familyId, onCreated, onLeft }: { editMod
 
       <FamilyInviteSheet visible={inviting} onClose={() => setInviting(false)} familyId={state.family.id} />
 
-      <Sheet visible={editName !== null} onClose={() => setEditName(null)}>
-        <Text weight={800} size={22} style={{ textAlign: 'center' }}>{t(fk('family.edit'))}</Text>
-        <Field accessibilityLabel={t('family.namePh')} value={editName ?? ''} onChangeText={setEditName} placeholder={t('family.namePh')} maxLength={GROUP_NAME_MAX} autoFocus />
-        <Button label={t('nav.save')} block disabled={!editName?.trim()} loading={rename.isPending} style={{ marginTop: 12 }}
-          onPress={() => run(async () => { const n = (editName ?? '').trim(); if (n && n !== state.family!.name) await rename.mutateAsync({ familyId: state.family!.id, name: n }); setEditName(null); }, t('toast.saved'))} />
-      </Sheet>
       <ConfirmSheet
         visible={askLeave}
         title={t(fk(state.isAdmin ? 'family.disbandTitle' : 'family.leaveTitle'))}

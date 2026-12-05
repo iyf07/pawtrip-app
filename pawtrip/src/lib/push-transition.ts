@@ -1,6 +1,6 @@
 import { Animated, Easing } from 'react-native';
 import { isTransforming } from '@/lib/container-transform';
-import { isTabSwitch, slideDirection } from '@/lib/nav';
+import { isTabSwitch, markSlide, slideDirection } from '@/lib/nav';
 import type { StackCardInterpolationProps, StackCardInterpolatedStyle } from 'expo-router/js-stack';
 
 export const PUSH_MS = 380; // the new page slides in
@@ -13,6 +13,7 @@ export const PUSH_DIM = 0.25; // and is pressed down (dimmed) by this much
  */
 export function pushInterpolator({ current, next, layouts }: StackCardInterpolationProps): StackCardInterpolatedStyle {
   if (isTransforming()) return { cardStyle: {}, overlayStyle: { opacity: 0 } }; // a container transform is doing the motion
+  markSlide();
   const dir = slideDirection();
   if (isTabSwitch()) {
     // tabs: a short slide with a crossfade, no dimming and no half-screen travel, so it reads as one smooth move

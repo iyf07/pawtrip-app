@@ -1,6 +1,9 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Animated, Easing, Platform, type StyleProp, type ViewStyle } from 'react-native';
 
+import { slideWait } from '@/lib/nav';
+import { PUSH_MS } from '@/lib/push-transition';
+
 export const REVEAL_STEP = 90;
 export const REVEAL_MS = 560;
 const RISE = 90; // px: boxes come up from below and stack into place
@@ -23,7 +26,7 @@ export function Reveal({ index, children, style }: { index: number; children: Re
   useEffect(() => {
     if (off) return;
     if (epoch > 0) v.setValue(0);
-    const a = Animated.timing(v, { toValue: 1, duration: REVEAL_MS, delay: index * REVEAL_STEP, easing: Easing.out(Easing.back(1.15)), useNativeDriver: Platform.OS !== 'web' });
+    const a = Animated.timing(v, { toValue: 1, duration: REVEAL_MS, delay: slideWait(PUSH_MS) + index * REVEAL_STEP, easing: Easing.out(Easing.back(1.15)), useNativeDriver: Platform.OS !== 'web' });
     a.start(({ finished }) => { if (finished) setDone(true); });
     return () => a.stop();
   }, [v, index, off, epoch]);

@@ -9,7 +9,6 @@ import { FriendSheet } from './FriendSheet';
 import { AddFriendSheet } from './AddFriendSheet';
 import { Avatar, DogAvatar, faceOverlap } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
-import { Icon } from '@/components/ui/Icon';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { PageSkeleton } from '@/components/ui/Skeleton';
 import { BackButton, Header, Screen } from '@/components/ui/Screen';
@@ -22,7 +21,7 @@ import { Reveal } from '@/components/ui/Reveal';
 import { SwipeRow } from '@/components/ui/SwipeRow';
 import { ConfirmSheet } from '@/components/ui/Sheet';
 import { goBackTo } from '@/lib/nav';
-import { BentoAction, BentoCard, RoundButton } from '@/features/circle/Bento';
+import { BentoCard, RoundButton } from '@/features/circle/Bento';
 import { TransformBox, clearContainerOrigin, isTransforming, runContainerReturn, setContainerTransformTarget } from '@/lib/container-transform';
 
 /** 我的伙伴: people you often travel with. Adding one needs their yes. */
@@ -88,7 +87,7 @@ export function BuddiesScreen() {
 
   if (friend && selected) return (
     <Screen nav size={wide ? "wide" : "narrow"} top={<Header title={t('friend.home', { name: selected.name })} titleSize={width < 360 ? 20 : undefined} left={<BackButton label={t('nav.back')} onPress={() => runContainerReturn('friend', () => goBackTo('/friends'))} />} />}>
-      <View ref={setDetailEl} collapsable={false}><FriendSheet buddy={selected} onClose={() => goBackTo('/friends')} onRemove={(b) => remove.mutate(b.userId)} /></View>
+      <FriendSheet buddy={selected} headerRef={setDetailEl} onClose={() => goBackTo('/friends')} onRemove={(b) => remove.mutate(b.userId)} />
       <AddFriendSheet visible={addingVisible} onClose={closeAdd} />
       <ConfirmSheet visible={askRemove !== null} title={t('friend.removeConfirm')} body={t('friend.removeBody', { name: askRemove?.name ?? '' })} confirmLabel={t('bd.removeFriend')} danger
         onConfirm={() => { const b = askRemove; setAskRemove(null); if (b) remove.mutate(b.userId); }} onClose={() => setAskRemove(null)} />
@@ -156,7 +155,6 @@ export function BuddiesScreen() {
               </Pressable>}</TransformBox></View></SwipeRow></Reveal>
             ))}
           </BentoCard> : null}
-          {mine.length === 0 ? <BentoAction icon={<Icon name="tab-members" size={40} />} label={t('bd.addTitle')} onPress={() => setAdding(true)} /> : null}
         </View>
       )}
       <AddFriendSheet visible={addingVisible} onClose={closeAdd} />

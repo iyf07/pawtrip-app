@@ -6,6 +6,7 @@ import { useAuth } from '@/auth/AuthProvider';
 import { useDeleteTrip, useLeaveTrip, useTrips, type TripListItem } from '@/api/trips';
 import { TripFaces } from '@/components/TripFaces';
 import { Button } from '@/components/ui/Button';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { Icon } from '@/components/ui/Icon';
 import { PageSkeleton } from '@/components/ui/Skeleton';
 import { Header, Screen } from '@/components/ui/Screen';
@@ -77,9 +78,7 @@ export default function Trips() {
     <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ gap: BENTO_GAP }}>
       {width > 0 ? (
         list.length === 0 ? (
-          <Tile index={0} width={bigW} height={rowH} dashed onPress={() => router.push('/trips/new')} accessibilityLabel={t('trips.new')}>
-            <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8 }}><Icon name="nav-trips" size={64} /><Text weight={800} size={16} color="link">{t('trips.new')}</Text></View>
-          </Tile>
+          <EmptyState icon="nav-trips" title={t('trips.emptyTitle')} />
         ) : (
           <>
             {wide ? (

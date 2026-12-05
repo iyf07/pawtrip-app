@@ -44,8 +44,13 @@ export function useBuddies() {
       const { data: profs, error: e2 } = await supabase.from('profiles').select('id, display_name, avatar_url, handle, interests, diet, morning, noise, walking, temperature, pace, spending').in('id', others.map((o) => o.other));
       if (e2) throw e2;
       const acceptedIds = others.filter(({ r }) => r.status === 'accepted').map(({ other }) => other);
+      // a friend's page shows the dogs of their whole family (the family shares its dogs), not only the ones they are responsible for
+      const { data: fams, error: famError } = acceptedIds.length ? await supabase.rpc('friend_family_ids') : { data: [], error: null };
+      if (famError) throw famError;
+      const familyOf = new Map((fams ?? []).map((f) => [f.user_id, f.family_id]));
+      const famIds = [...new Set((fams ?? []).map((f) => f.family_id))];
       const { data: dogs, error: dogError } = acceptedIds.length
-        ? await supabase.from('dogs').select('*').in('owner_id', acceptedIds).order('created_at')
+        ? await supabase.from('dogs').select('*').or([`owner_id.in.(${acceptedIds.join(',')})`, ...(famIds.length ? [`family_id.in.(${famIds.join(',')})`] : [])].join(',')).order('created_at')
         : { data: [], error: null };
       if (dogError) throw dogError;
       const byId = new Map(profs.map((p) => [p.id, p]));
@@ -63,7 +68,7 @@ export function useBuddies() {
         traits: personScales(byId.get(other) ?? {}),
         interests: normalizeInterests(byId.get(other)?.interests ?? []),
         diet: byId.get(other)?.diet ?? [],
-        dogs: (dogs ?? []).filter((dog) => dog.owner_id === other),
+        dogs: (dogs ?? []).filter((dog) => (familyOf.has(other) && dog.family_id === familyOf.get(other)) || (!familyOf.has(other) && dog.owner_id === other)),
       }));
     },
   });

@@ -52,3 +52,14 @@ export function setCurrentPath(path: string) { lastPath = path; }
 export function slideDirection() { return slide; }
 /** True while a switch between two tabs is animating (a gentler slide + crossfade than a push into a detail page). */
 export function isTabSwitch() { return tabSwitch; }
+
+let slideAt = 0;
+/** A page slide has just started (called by the stack's interpolator; repeated calls inside one slide are ignored). */
+export function markSlide() {
+  const now = Date.now();
+  if (now - slideAt > 700) slideAt = now;
+}
+/** How long (ms) the boxes of a page that just mounted should still wait so they rise only after its slide has ended. */
+export function slideWait(slideMs: number) {
+  return Math.max(0, slideAt + slideMs - Date.now());
+}

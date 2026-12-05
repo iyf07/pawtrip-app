@@ -122,6 +122,8 @@ export const zhExtra = {
   'interest.group.cafes': '咖啡与甜点',
 
   'bd.emptyTitle': '好友列表空空如也',
+  'squads.emptyTitle': '小队列表空空如也',
+  'trips.emptyTitle': '行程列表空空如也',
   'dogs.emptyTitle': '狗狗档案空空如也',
   'scale.morning': '出发时间',
   'scale.morning.1': '披星戴月追光者',
@@ -757,6 +759,8 @@ export const enExtra: Record<keyof typeof zhExtra, string> = {
   'interest.group.cafes': 'Coffee & dessert',
 
   'bd.emptyTitle': 'No friends yet',
+  'squads.emptyTitle': 'No squads yet',
+  'trips.emptyTitle': 'No trips yet',
   'dogs.emptyTitle': 'No dogs yet',
   'scale.morning': 'Departure time',
   'scale.morning.1': 'Dawn light chaser',

@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ComponentRef, type ReactNode } from 'react';
 import { Animated, Easing, Pressable, View } from 'react-native';
 
 import { RELATIONS, useRespondBuddyRelation, useSetBuddyRelation, useWithdrawBuddyRelation, type Buddy, type FriendDog } from '@/api/buddies';
@@ -55,7 +55,7 @@ function DogCard({ dog, index }: { dog: FriendDog; index: number }) {
   );
 }
 
-export function FriendSheet({ buddy, onClose, onRemove }: { buddy: Buddy | null; onClose: () => void; onRemove?: (b: Buddy) => void }) {
+export function FriendSheet({ buddy, onClose, onRemove, headerRef }: { buddy: Buddy | null; onClose: () => void; onRemove?: (b: Buddy) => void; headerRef?: (el: ComponentRef<typeof View> | null) => void }) {
   const { t, locale } = useT();
   const th = useTheme();
   const setRelation = useSetBuddyRelation();
@@ -68,9 +68,11 @@ export function FriendSheet({ buddy, onClose, onRemove }: { buddy: Buddy | null;
   const dogCount = buddy.dogs.length;
   return (
     <ExpandGroup><View style={{ gap: BENTO_GAP, marginTop: 8 }}>
+      <View ref={headerRef} collapsable={false}>
       <PersonHeader index={0} color={th.periwinkle} avatar={<Avatar id={buddy.userId} name={buddy.name} url={buddy.avatar} size={84} />} title={buddy.name} subtitle={`@${buddy.handle}`}>
         <PersonTraits size={12} profile={buddy.traits} />
       </PersonHeader>
+      </View>
       <BentoColumns
         left={<>
       {buddy.dogs.map((dog, i) => <DogCard key={dog.id} dog={dog} index={1 + i} />)}

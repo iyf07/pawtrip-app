@@ -13,6 +13,7 @@ import { Text } from '@/components/ui/Text';
 import { BENTO_GAP, BentoAction, Tile, TileHeader, bentoUnits } from '@/features/circle/Bento';
 import { PeopleRow } from '@/features/circle/PeopleRow';
 import { AddFriendSheet } from '@/features/buddies/AddFriendSheet';
+import { JoinFamilySheet } from '@/features/family/FamilyCodeSheets';
 import { FamilyCreateSheet, FamilyInviteSheet } from '@/features/family/FamilySheets';
 import { runContainerTransform } from '@/lib/container-transform';
 import { TYPE } from '@/constants/type';
@@ -36,6 +37,8 @@ export default function Circle() {
   const [addMenu, setAddMenu] = useState(false);
   const [creating, setCreating] = useState<GroupKind | null>(null);
   const [addingFriend, setAddingFriend] = useState(false);
+  const [squadMenu, setSquadMenu] = useState(false); // the squads plus: create one, or join with a code
+  const [joining, setJoining] = useState(false);
   const { wide } = useLayout();
   const familyRef = useRef<ComponentRef<typeof View>>(null);
   const squadsRef = useRef<ComponentRef<typeof View>>(null);
@@ -115,7 +118,7 @@ export default function Circle() {
     <View ref={squadsRef} collapsable={false} style={{ width: sideW, height: squadH }}>
             <Tile index={2} width={sideW} height={squadH} tone="squad" onPress={() => openFamily(undefined, 'squads')} accessibilityLabel={t('family.tab')}>
               <View style={pad}>
-                <TileHeader ink={th.onTint} title={t('family.tab')} addTone="squad" addLabel={t('family.createTitle')} onAdd={() => setCreating('squad')} />
+                <TileHeader ink={th.onTint} title={t('family.tab')} addTone="squad" addLabel={t('family.createTitle')} onAdd={() => setSquadMenu(true)} />
                 {squads.length > 0 ? <View style={{ flex: 1, gap: 4 }}>{squads.map((sq) => groupRow(sq, 'squads'))}</View> : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="nav-circle" size={56} /></View>}
               </View>
             </Tile>
@@ -169,6 +172,13 @@ export default function Circle() {
           {home?.isAdmin ? <BentoAction icon={<Icon name="tab-members" size={48} />} label={t('family.addMember')} onPress={() => { setAddMenu(false); setInviting(true); }} /> : null}
         </View>
       </Sheet>
+      <Sheet visible={squadMenu} onClose={() => setSquadMenu(false)}>
+        <View style={{ flexDirection: 'row', gap: BENTO_GAP }}>
+          <BentoAction icon={<Icon name="nav-circle" size={48} />} label={t('family.createTitle')} onPress={() => { setSquadMenu(false); setCreating('squad'); }} />
+          <BentoAction icon={<Icon name="ui-key" size={48} />} label={t('family.joinCode')} onPress={() => { setSquadMenu(false); setJoining(true); }} />
+        </View>
+      </Sheet>
+      <JoinFamilySheet visible={joining} onClose={() => setJoining(false)} />
       <FamilyInviteSheet visible={inviting} onClose={() => setInviting(false)} familyId={home?.id ?? null} />
       <FamilyCreateSheet visible={creating !== null} kind={creating ?? 'squad'} onClose={() => setCreating(null)} />
       <AddFriendSheet visible={addingFriend} onClose={() => setAddingFriend(false)} />

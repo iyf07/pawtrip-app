@@ -1037,6 +1037,14 @@ export type Database = {
           relation: string
         }[]
       }
+      friend_family_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          family_id: string
+          user_id: string
+        }[]
+      }
+      friend_in_family: { Args: { fid: string }; Returns: boolean }
       handle_available: { Args: { p_handle: string }; Returns: boolean }
       invite_to_family: {
         Args: { p_family: string; p_user: string }

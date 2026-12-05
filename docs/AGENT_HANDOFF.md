@@ -409,6 +409,8 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 | Since | Agent | What | Files / area | Status |
 |---|---|---|---|---|
 
+| 2026-12-05 | Codex | Dog-interest icon batch | dog-int-fetch and dog-int-swimming assets, icon batch docs | In progress |
+
 ### 8.3 Rules
 - **Pull before you start, push small and often**; if `git push` is rejected, rebase and re-check, never force-push.
 - **Deploying**: check 8.2 (no one else mid-deploy), pull, verify, deploy, then say so in the log. If two agents change the same area, merge before deploying.
@@ -1287,3 +1289,6 @@ Timeline hours with no entry in them are squeezed to 40 px (busy hours stay 96):
 
 ### 2026-12-05 (Codex) — mascot placements
 Added six transparent mascot scenes for trip/friend/squad empty states, empty plans and ideas, offline errors, and onboarding. Replaced the rejected friends draft with a corrected two-foreleg pose; ideas and offline drafts were likewise corrected. Browser illustration preview, TypeScript and ESLint passed. No backend changes. Claim released.
+
+### later 87 (Claude)
+Day change: the header/timeline slide uses the nav tabs' own motion (500 ms, ease-out cubic) instead of the spring; the folded box's height is an animated value (`ch` in `DayWindow`) that glides to the new to-do list height instead of jumping.

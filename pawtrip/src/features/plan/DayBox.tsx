@@ -22,8 +22,8 @@ export function useDayBox(day: number) {
     const dir = day > prev.current ? 1 : -1;
     prev.current = day;
     x.setValue(dir * width * 0.7);
-    // a damped spring: quick off the mark, then eases in and settles with almost no overshoot
-    Animated.spring(x, { toValue: 0, stiffness: 120, damping: 20, mass: 1, useNativeDriver: false }).start();
+    // the same motion as the navigation bar's tabs (500 ms, strong ease-out), so changing the day feels like changing a tab
+    Animated.timing(x, { toValue: 0, duration: 500, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
   }, [day, width, x]);
   useEffect(() => {
     Animated.timing(e, { toValue: open ? 1 : 0, duration: 460, easing: Easing.inOut(Easing.cubic), useNativeDriver: false }).start();
@@ -70,7 +70,14 @@ export function DayHeader({ iso, wx, unit, color, boxRef, open, e, x, width, tog
 /** The window onto the day: folded it is a to-do list (`list`), opened it becomes the whole-day timeline (`grid`). */
 export function DayWindow({ e, x, width, open, toggle, grid, list, px, label, closedH }: { closedH: number; e: Animated.Value; x: Animated.Value; width: number; open: boolean; toggle: () => void; grid: ReactNode; list: ReactNode; px: number; label: string }) {
   const th = useTheme();
-  const height = e.interpolate({ inputRange: [0, 1], outputRange: [closedH, px + 34] });
+  // the folded height follows the to-do list; when a day with more or fewer lines comes in, it glides there instead of jumping
+  const [ch] = useState(() => new Animated.Value(closedH));
+  useEffect(() => {
+    Animated.timing(ch, { toValue: closedH, duration: 500, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
+  }, [closedH, ch]);
+  const [full] = useState(() => new Animated.Value(px + 34));
+  useEffect(() => { full.setValue(px + 34); }, [px, full]);
+  const height = Animated.add(ch, Animated.multiply(e, Animated.add(full, Animated.multiply(ch, -1))));
   // the timeline is only there while the box is open (and while it folds back): the folded box is the to-do list alone
   const [gridOn, setGridOn] = useState(open);
   const [listOn, setListOn] = useState(!open);
@@ -81,7 +88,7 @@ export function DayWindow({ e, x, width, open, toggle, grid, list, px, label, cl
   return (
     <Animated.View style={{ height, overflow: 'hidden', backgroundColor: th.card, paddingHorizontal: 16, paddingTop: 12 }}>
       <Animated.View pointerEvents={open ? 'auto' : 'none'} style={[{ opacity: e.interpolate({ inputRange: [0.2, 1], outputRange: [0, 1], extrapolate: 'clamp' }) }, slideStyle(x, width)]}>{gridOn || open ? grid : null}</Animated.View>
-      <Animated.View pointerEvents={open ? 'none' : 'auto'} style={[{ position: 'absolute', left: 16, right: 16, top: 12, height: closedH - 12, opacity: e.interpolate({ inputRange: [0, 0.5], outputRange: [1, 0], extrapolate: 'clamp' }) }]}>{listOn && !open ? list : null}</Animated.View>
+      <Animated.View pointerEvents={open ? 'none' : 'auto'} style={[{ position: 'absolute', left: 16, right: 16, top: 12, bottom: 0, opacity: e.interpolate({ inputRange: [0, 0.5], outputRange: [1, 0], extrapolate: 'clamp' }) }]}>{listOn && !open ? list : null}</Animated.View>
       {open ? null : <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={toggle} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 28 }} />}
     </Animated.View>
   );

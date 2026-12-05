@@ -4,6 +4,7 @@ import { Animated, Easing, Pressable, ScrollView, useWindowDimensions, View } fr
 import { Text } from '@/components/ui/Text';
 import { useTabGrow } from '@/components/useTabGrow';
 import { WeatherIcon } from '@/features/plan/WeatherIcon';
+import { TYPE } from '@/constants/type';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
 import { parseIso, weekdayShort } from '@/lib/dates';
@@ -52,7 +53,7 @@ export function DayHeader({ iso, wx, unit, color, boxRef, open, e, x, width, tog
         <Animated.View style={[{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 }, slideStyle(x, width)]}>
           {wx ? <WeatherIcon icon={wx.icon} size={42} /> : null}
           <View>
-            <Text weight={800} size={20} style={{ color: th.onTint }}>{`${weekdayShort(iso, locale)} ${d.getMonth() + 1}/${d.getDate()}`}</Text>
+            <Text weight={800} size={TYPE.box} style={{ color: th.onTint }}>{`${weekdayShort(iso, locale)} ${d.getMonth() + 1}/${d.getDate()}`}</Text>
             {wx ? <Text plain weight={700} size={13} style={{ color: th.onTint, opacity: 0.75 }}>{tempOut(wx.hi, unit)}° / {tempOut(wx.lo, unit)}°</Text> : null}
           </View>
         </Animated.View>

@@ -10,6 +10,7 @@ import { useToast } from '@/components/ui/Toast';
 import { BENTO_GAP, bentoUnits, Tile, type Tone } from '@/features/circle/Bento';
 import { useTripCtx } from '@/features/trip/TripContext';
 import { useTripTone } from '@/features/trip/tone';
+import { TYPE } from '@/constants/type';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
 import { TransformBox } from '@/lib/container-transform';
@@ -46,7 +47,7 @@ export function PlanBoxes({ width }: { width: number }) {
             <Tile index={i} width={w} height={h} tone={b.tone} accessibilityLabel={b.label} onPress={b.transform ? () => open(b.onPress) : b.onPress}>
               <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 8 }}>
                 <Icon name={b.icon} size={40} />
-                <Text weight={800} size={13} numberOfLines={1} style={{ color: th.onTint }}>{b.label}</Text>
+                <Text weight={800} size={TYPE.body} numberOfLines={1} style={{ color: th.onTint }}>{b.label}</Text>
               </View>
             </Tile>
           )}

@@ -15,6 +15,7 @@ import { PeopleRow } from '@/features/circle/PeopleRow';
 import { AddFriendSheet } from '@/features/buddies/AddFriendSheet';
 import { FamilyCreateSheet, FamilyInviteSheet } from '@/features/family/FamilySheets';
 import { runContainerTransform } from '@/lib/container-transform';
+import { TYPE } from '@/constants/type';
 import { useLayout } from '@/hooks/use-layout';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
@@ -95,7 +96,7 @@ export default function Circle() {
             ) : null}
           </View>
         ) : null}
-        {showName ? <Text weight={800} size={16} numberOfLines={1} style={{ flex: 1, color: th.onTint }}>{sq.name}</Text> : null}
+        {showName ? <Text weight={800} size={TYPE.body} numberOfLines={1} style={{ flex: 1, color: th.onTint }}>{sq.name}</Text> : null}
       </Pressable>
     );
   };

@@ -7,6 +7,7 @@ import { PressScale } from '@/components/ui/PressScale';
 import { Text } from '@/components/ui/Text';
 import { Reveal } from '@/components/ui/Reveal';
 import { useLayout } from '@/hooks/use-layout';
+import { TYPE } from '@/constants/type';
 import { useTheme } from '@/hooks/use-theme';
 
 export const BENTO_GAP = 12; // the seam between cards
@@ -52,7 +53,7 @@ export function TileHeader({ title, onAdd, addLabel, ink }: { title: string; onA
   const color = ink ?? th.muted;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 30 }}>
-      <Text weight={800} size={12} numberOfLines={1} style={{ flex: 1, color, letterSpacing: 1.4, textTransform: 'uppercase' }}>{title}</Text>
+      <Text weight={800} size={TYPE.box} numberOfLines={1} style={{ flex: 1, color }}>{title}</Text>
       {onAdd ? (
         <RoundButton glass onPress={onAdd} label={addLabel ?? title} />
       ) : null}
@@ -73,7 +74,7 @@ export function BentoCard({ index = 0, title, right, tone = 'card', children, st
       <View style={[{ borderRadius: BENTO_RADIUS, backgroundColor: bg, padding: 16, gap: 10, boxShadow: `0 10px 24px -14px ${th.shadow}` }, style]}>
         {title || right ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, minHeight: 36 }}>
-            {title ? <Text weight={800} size={12} numberOfLines={1} style={{ flex: 1, color: th.muted, letterSpacing: 1.4, textTransform: 'uppercase' }}>{title}</Text> : <View style={{ flex: 1 }} />}
+            {title ? <Text weight={800} size={TYPE.box} numberOfLines={1} style={{ flex: 1, color: th.onTint }}>{title}</Text> : <View style={{ flex: 1 }} />}
             {right}
           </View>
         ) : null}

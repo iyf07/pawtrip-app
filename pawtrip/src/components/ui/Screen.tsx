@@ -8,6 +8,7 @@ import { NavBar } from '@/components/NavBar';
 import { useInShell, useNavProvided } from '@/components/shell/ShellContext';
 import { COLUMN, type ColumnSize } from '@/constants/theme';
 import { useLayout } from '@/hooks/use-layout';
+import { TYPE } from '@/constants/type';
 import { useTheme } from '@/hooks/use-theme';
 
 import { RevealEpochContext } from './Reveal';
@@ -136,7 +137,7 @@ export function Header({ titleFade, bottomPad = 4, title, titleSize, sideWidth =
       <View style={{ minWidth: sideWidth, alignItems: 'flex-start' }}>{inShell && !showLeftInShell ? null : left}</View>
       <Animated.View pointerEvents={titleFade ? undefined : 'auto'} style={{ flex: 1, alignSelf: 'stretch', opacity: titleFade ?? 1 }}>
         <Pressable onPress={onTitlePress} disabled={!onTitlePress} accessibilityRole={onTitlePress ? 'button' : undefined} accessibilityLabel={titleAccessibilityLabel ?? title} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          {title ? <Text weight={800} size={titleSize ?? (wide ? 32 : 26)} numberOfLines={1}>{title}</Text> : null}
+          {title ? <Text weight={800} size={titleSize ?? (wide ? TYPE.pageWide : TYPE.page)} numberOfLines={1}>{title}</Text> : null}
           {subtitleNode ?? (subtitle ? <Text size={13} color="muted" numberOfLines={1}>{subtitle}</Text> : null)}
         </Pressable>
       </Animated.View>

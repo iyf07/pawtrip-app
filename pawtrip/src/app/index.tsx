@@ -18,6 +18,7 @@ import type { CatKey } from '@/constants/theme';
 import { WeatherIcon } from '@/features/plan/WeatherIcon';
 import { useTimeFmt } from '@/hooks/use-prefs';
 import { useLayout } from '@/hooks/use-layout';
+import { TYPE } from '@/constants/type';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
 import { buildDays, datesLabel, daysBetween, nowMinutesIn, todayIso } from '@/lib/dates';
@@ -72,10 +73,10 @@ export default function Home() {
         </View>
         <View style={{ flex: 1, minWidth: 0, gap: 8 }}>
           <View style={{ gap: 2 }}>
-            <Text weight={800} size={11} numberOfLines={1} style={{ color: th.onTint, opacity: 0.8, letterSpacing: 1.3, textTransform: 'uppercase' }}>{datesLabel(trip.start_date, trip.end_date, locale)}</Text>
-            {cityState(trip.place) ? <Text weight={800} size={11} numberOfLines={2} style={{ color: th.onTint, opacity: 0.8, letterSpacing: 1.3, textTransform: 'uppercase' }}>{cityState(trip.place)}</Text> : null}
+            <Text weight={700} size={TYPE.body} numberOfLines={1} style={{ color: th.onTint }}>{datesLabel(trip.start_date, trip.end_date, locale)}</Text>
+            {cityState(trip.place) ? <Text weight={700} size={TYPE.body} numberOfLines={2} style={{ color: th.onTint }}>{cityState(trip.place)}</Text> : null}
           </View>
-          <Text weight={800} size={22} numberOfLines={2} style={{ color: th.onTint, lineHeight: 26 }}>{trip.name}</Text>
+          <Text weight={800} size={TYPE.box} numberOfLines={2} style={{ color: th.onTint, lineHeight: 22 }}>{trip.name}</Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <AvatarStack people={people} max={5} size={28} />
             <View style={{ flexDirection: 'row', gap: 4 }}>
@@ -126,8 +127,8 @@ export default function Home() {
               <View key={it.id} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
                 <View style={{ width: 8, height: 8, borderRadius: 4, marginTop: 5, backgroundColor: it === currentIt ? th.danger : th.line }} />
                 <View style={{ flex: 1, minWidth: 0 }}>
-                  <Text weight={800} size={11} numberOfLines={1} style={{ color: th.onTint, opacity: 0.7 }}>{whenOf(it)}</Text>
-                  <Text weight={800} size={14} numberOfLines={2} style={{ color: th.onTint, lineHeight: 17 }}>{it.title}</Text>
+                  <Text weight={800} size={TYPE.meta} numberOfLines={1} style={{ color: th.onTint, opacity: 0.7 }}>{whenOf(it)}</Text>
+                  <Text weight={800} size={TYPE.body} numberOfLines={2} style={{ color: th.onTint, lineHeight: 17 }}>{it.title}</Text>
                 </View>
               </View>
             ))}
@@ -159,9 +160,9 @@ export default function Home() {
         <View key={s.title} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, borderTopWidth: i ? 1.5 : 0, borderStyle: 'dashed', borderColor: th.line, opacity: rec.refresh.isPending ? 0.5 : 1 }}>
           <CatIcon cat={s.cat as CatKey} size={28} />
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text weight={800} size={15} numberOfLines={1} style={{ color: th.onTint }}>{s.title}</Text>
-            <Text weight={700} size={12} numberOfLines={1} color="muted">{s.place}</Text>
-            <Text size={13} numberOfLines={2} color="muted">{s.why}</Text>
+            <Text weight={800} size={TYPE.body} numberOfLines={1} style={{ color: th.onTint }}>{s.title}</Text>
+            <Text weight={700} size={TYPE.meta} numberOfLines={1} color="muted">{s.place}</Text>
+            <Text size={TYPE.meta} numberOfLines={2} color="muted">{s.why}</Text>
           </View>
           {added.includes(s.title) ? <Text weight={800} size={16} color="muted">✓</Text> : <AddButton label={t('add.newIdea')} onPress={() => addIdea(s)} />}
         </View>

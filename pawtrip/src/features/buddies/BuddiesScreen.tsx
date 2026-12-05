@@ -15,6 +15,7 @@ import { PageSkeleton } from '@/components/ui/Skeleton';
 import { BackButton, Header, Screen } from '@/components/ui/Screen';
 import { Meta, Text } from '@/components/ui/Text';
 import { useToast } from '@/components/ui/Toast';
+import { TYPE } from '@/constants/type';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
 import { Reveal } from '@/components/ui/Reveal';
@@ -110,7 +111,7 @@ export function BuddiesScreen() {
               <Pressable onPress={() => openBuddy(b)} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                 <Avatar id={b.userId} name={b.name} url={b.avatar} size={44} />
                 <View style={{ flex: 1, minWidth: 0 }}>
-                  <Text weight={800} size={16}>
+                  <Text weight={800} size={TYPE.body}>
                     {t('bd.wants', { who: b.name })}
                   </Text>
                   <Meta size={12} numberOfLines={1}>@{b.handle}</Meta>
@@ -135,7 +136,7 @@ export function BuddiesScreen() {
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderTopWidth: i ? 1.5 : 0, borderStyle: 'dashed', borderColor: th.line }}>
                 <Avatar id={b.userId} name={b.name} url={b.avatar} size={44} />
                 <View style={{ flex: 1, minWidth: 0 }}>
-                  <Text weight={800} size={16} numberOfLines={1}>
+                  <Text weight={800} size={TYPE.body} numberOfLines={1}>
                     {b.name}
                   </Text>
                   <Meta size={12} numberOfLines={1}>@{b.handle}</Meta>

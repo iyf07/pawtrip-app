@@ -13,6 +13,7 @@ import { ConfirmSheet, Sheet } from '@/components/ui/Sheet';
 import { SwipeRow } from '@/components/ui/SwipeRow';
 import { Text } from '@/components/ui/Text';
 import { BENTO_GAP, BENTO_RADIUS, BentoAction, RoundButton, Tile, type Tone } from '@/features/circle/Bento';
+import { TYPE } from '@/constants/type';
 import { useTheme } from '@/hooks/use-theme';
 import { useLayout } from '@/hooks/use-layout';
 import { useT } from '@/i18n';
@@ -51,10 +52,10 @@ export default function Trips() {
           {(open) => (
         <Tile index={i} width={w} height={h} tone={tone(trip.status)} onPress={() => open(() => router.push({ pathname: '/trips/[id]/plan', params: { id: trip.id } }))} accessibilityLabel={trip.name}>
           <View style={{ flex: 1, padding: 16, justifyContent: 'space-between', opacity: done ? 0.75 : 1 }}>
-            <Text weight={800} size={11} numberOfLines={1} style={{ color: th.onTint, letterSpacing: 1.3, textTransform: 'uppercase' }}>{datesLabel(trip.start_date, trip.end_date, locale)}</Text>
+            <Text weight={700} size={TYPE.body} numberOfLines={1} style={{ color: th.onTint }}>{datesLabel(trip.start_date, trip.end_date, locale)}</Text>
             <View style={{ gap: 4 }}>
-              <Text weight={800} size={22} numberOfLines={2} style={{ color: th.onTint }}>{trip.name}</Text>
-              {cityState(trip.place) ? <Text weight={700} size={12} numberOfLines={1} style={{ color: th.onTint, opacity: 0.7 }}>{cityState(trip.place)}</Text> : null}
+              <Text weight={800} size={TYPE.box} numberOfLines={2} style={{ color: th.onTint }}>{trip.name}</Text>
+              {cityState(trip.place) ? <Text weight={700} size={TYPE.body} numberOfLines={1} style={{ color: th.onTint, opacity: 0.7 }}>{cityState(trip.place)}</Text> : null}
             </View>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <TripFaces trip={trip} size={26} max={4} />
@@ -124,7 +125,7 @@ export default function Trips() {
           {list.map((x, i) => (
             <Pressable key={x.id} onPress={() => { setAll(false); router.push({ pathname: '/trips/[id]/plan', params: { id: x.id } }); }} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderTopWidth: i ? 1.5 : 0, borderStyle: 'dashed', borderColor: th.line }}>
               <View style={{ flex: 1, minWidth: 0 }}>
-                <Text weight={800} size={16} numberOfLines={1}>{x.name}</Text>
+                <Text weight={800} size={TYPE.body} numberOfLines={1}>{x.name}</Text>
                 <Text weight={700} size={12} color="muted" numberOfLines={1}>{datesLabel(x.start_date, x.end_date, locale)}</Text>
               </View>
               <Text plain size={22} color="muted" weight={800}>›</Text>

@@ -12,6 +12,7 @@ import { Text } from '@/components/ui/Text';
 import { BENTO_GAP, BentoAction, BentoCard, RoundButton } from '@/features/circle/Bento';
 import { Icon } from '@/components/ui/Icon';
 import { Sheet } from '@/components/ui/Sheet';
+import { TYPE } from '@/constants/type';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
 import { TransformBox, isTransforming, runContainerReturn, setContainerTransformTarget } from '@/lib/container-transform';
@@ -64,7 +65,7 @@ export function SquadsScreen() {
                           {people.slice(0, 3).map((m, i) => <View key={m.userId} style={{ marginLeft: i ? -12 : 0 }}><Avatar id={m.userId} name={m.name} url={m.avatar} size={36} /></View>)}
                           {pets.slice(0, 2).map((d) => <View key={d.id} style={{ marginLeft: -12 }}><DogAvatar url={d.photo_url} size={36} border={2} /></View>)}
                         </View>
-                        <Text weight={800} size={17} numberOfLines={1} style={{ flex: 1, color: th.onTint }}>{sq.name}</Text>
+                        <Text weight={800} size={TYPE.body} numberOfLines={1} style={{ flex: 1, color: th.onTint }}>{sq.name}</Text>
                         <Text plain color="muted" size={22} weight={800}>›</Text>
                       </Pressable>
                     )}

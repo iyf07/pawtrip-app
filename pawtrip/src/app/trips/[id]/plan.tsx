@@ -422,17 +422,20 @@ function Block({ item, col, n, travel, index, drag, setDrag }: { item: ItemView;
   const hold = useRef<ReturnType<typeof setTimeout> | null>(null);
   const active = useRef(false);
   const origin = useRef({ x: 0, y: 0 });
+  const moved = useRef(false);
   const grip = useMemo(
     () =>
       // the handlers read `live` only when a touch happens, never during render
       // eslint-disable-next-line react-hooks/refs
       PanResponder.create({
-        onStartShouldSetPanResponder: () => canDrag,
-        onMoveShouldSetPanResponder: () => active.current,
+        // capture phase: the Pressable inside would otherwise take the touch first and the hold would never be seen
+        onStartShouldSetPanResponderCapture: () => canDrag,
+        onMoveShouldSetPanResponderCapture: () => active.current,
         onPanResponderTerminationRequest: () => !active.current,
         onPanResponderGrant: (e) => {
           origin.current = { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY };
           active.current = false;
+          moved.current = false;
           hold.current = setTimeout(() => {
             active.current = true;
             touchedGrip.current = true;
@@ -442,6 +445,7 @@ function Block({ item, col, n, travel, index, drag, setDrag }: { item: ItemView;
           }, HOLD_MS);
         },
         onPanResponderMove: (e, g) => {
+          if (Math.hypot(g.dx, g.dy) > 10) moved.current = true;
           if (!active.current) {
             // moved before the hold finished: this is a scroll, not a drag
             if (hold.current && Math.hypot(e.nativeEvent.pageX - origin.current.x, e.nativeEvent.pageY - origin.current.y) > 10) { clearTimeout(hold.current); hold.current = null; }
@@ -454,7 +458,7 @@ function Block({ item, col, n, travel, index, drag, setDrag }: { item: ItemView;
         },
         onPanResponderRelease: (_e, g) => {
           if (hold.current) { clearTimeout(hold.current); hold.current = null; }
-          if (!active.current) return; // a plain tap: the press handler opens the entry
+          if (!active.current) { if (!moved.current) openItem(item.id); return; } // a plain tap opens the entry
           active.current = false;
           const m = clamp(g.dy);
           const rawPx = Math.max(-live.current.start, Math.min(((g.dy / PX) * 60), 1440 - live.current.dur - live.current.start)) * (PX / 60);

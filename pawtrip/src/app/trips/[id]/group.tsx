@@ -105,7 +105,7 @@ export default function Group() {
   ) : null;
 
   const membersBlock = (
-    <BentoCard index={1} tone="aqua" title={t("group.members")} right={
+    <BentoCard index={1} tone="squad" title={t("group.members")} right={
       <View style={{ flexDirection: "row", gap: 8 }}>
         {isLeader ? <RoundButton glass label={t("bd.addMine")} onPress={() => setBuddiesOpen(true)} /> : null}
         <RoundButton glass icon="ui-invite" label={t("group.inviteBtn")} onPress={() => setInviteOpen(true)} />

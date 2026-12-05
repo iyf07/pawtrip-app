@@ -14,6 +14,7 @@ const light = {
   softLavender: '#EDE6F8',
   peach: '#FDE6DC', // actions: new, join, edit, notifications
   aqua: '#DDF1F0', // preferences, interests, dietary needs
+  squad: '#F8E3EC', // squads (never shares a colour with anything else)
   apricot: '#FFE7C7', // family
   periwinkle: '#E4E9F7', // friends
   sand: '#F2EBE0', // finished trips
@@ -55,6 +56,7 @@ const dark: typeof light = {
   softLavender: '#2E2940',
   peach: '#4A2E26',
   aqua: '#1F3A3A',
+  squad: '#432A38',
   apricot: '#4A3519',
   periwinkle: '#28304A',
   sand: '#3A3128',

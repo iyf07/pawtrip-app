@@ -17,6 +17,7 @@ import { useCatColors, useTheme } from '@/hooks/use-theme';
 import { FacePile } from '@/features/plan/FacePile';
 import { hasTime, isIdea, isLive, type ItemView } from '@/features/plan/model';
 import { TabBody, useTripCtx } from '@/features/trip/TripContext';
+import { TYPE } from '@/constants/type';
 import { useT, type Key } from '@/i18n';
 import { weekdayShort } from '@/lib/dates';
 import { relTime } from '@/lib/format';
@@ -119,7 +120,7 @@ function IdeaCard({ item, index, tone }: { item: ItemView; index: number; tone: 
         <CatIcon cat={item.cat} size={30} />
       </View>
       <View style={{ flex: 1, gap: 4 }}>
-        <Text weight={800} size={16} numberOfLines={2}>
+        <Text weight={800} size={TYPE.body} numberOfLines={2}>
           {item.title}
         </Text>
         <Meta numberOfLines={1}>

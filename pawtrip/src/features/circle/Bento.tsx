@@ -19,11 +19,11 @@ export function bentoUnits(width: number) {
   return { col, row: Math.round(col * 0.85) };
 }
 
-export type Tone = 'card' | 'gold' | 'tint' | 'mint' | 'butter' | 'lavender' | 'peach' | 'aqua' | 'apricot' | 'periwinkle' | 'sand' | 'lime';
+export type Tone = 'card' | 'gold' | 'tint' | 'mint' | 'butter' | 'lavender' | 'peach' | 'aqua' | 'squad' | 'apricot' | 'periwinkle' | 'sand' | 'lime';
 
 /** The card colour of a tone. */
 export function toneBg(th: ReturnType<typeof useTheme>, tone: Tone) {
-  const map = { card: th.card, gold: th.goldBg, tint: th.softBlue, mint: th.softMint, butter: th.softButter, lavender: th.softLavender, peach: th.peach, aqua: th.aqua, apricot: th.apricot, periwinkle: th.periwinkle, sand: th.sand, lime: th.lime } as const;
+  const map = { card: th.card, gold: th.goldBg, tint: th.softBlue, mint: th.softMint, butter: th.softButter, lavender: th.softLavender, peach: th.peach, aqua: th.aqua, squad: th.squad, apricot: th.apricot, periwinkle: th.periwinkle, sand: th.sand, lime: th.lime } as const;
   return map[tone]; // calm tints, never a loud fill
 }
 

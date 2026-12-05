@@ -46,6 +46,7 @@ export function FamilyScreen() {
           </View>
         ) : (
         <View style={{ flexDirection: 'row', gap: BENTO_GAP }}>
+          {fam.data?.isAdmin ? <BentoAction icon={<Icon name="tab-members" size={48} />} label={t('family.addMember')} onPress={() => { setMenu(false); setInviting(true); }} /> : null}
           {fam.data?.home ? null : <BentoAction icon={<Icon name="nav-family" size={48} />} label={t('family.createFamily')} onPress={() => { setMenu(false); setCreating('family'); }} />}
           <BentoAction icon={<Icon name="nav-circle" size={48} />} label={t('family.createTitle')} onPress={() => { setMenu(false); setCreating('squad'); }} />
           <BentoAction icon={<Icon name="ui-key" size={48} />} label={t('family.joinCode')} onPress={() => { setMenu(false); setJoining(true); }} />

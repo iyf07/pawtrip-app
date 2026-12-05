@@ -133,7 +133,7 @@ export function FamilyPanel({ editMode, familyId, onCreated, onLeft }: { editMod
       <BentoColumns
         left={<>
           <View ref={cardRef} collapsable={false}>
-          <BentoCard index={0} tone="apricot" style={{ gap: 22 }}>
+          <BentoCard index={0} tone={state.family.kind === 'family' ? 'apricot' : 'squad'} style={{ gap: 22 }}>
             {state.isAdmin && editMode ? (
               <Pressable accessibilityRole="button" accessibilityLabel={t('family.rename')} onPress={() => setEditName(state.family!.name)} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
                 <Text weight={800} size={32} numberOfLines={1} style={{ flex: 1, color: th.onTint }}>{state.family.name}</Text>
@@ -178,14 +178,8 @@ export function FamilyPanel({ editMode, familyId, onCreated, onLeft }: { editMod
             ) : null}
           </BentoCard>
           </View>
-          {state.isAdmin ? (
-            // a family's members are invited from the plus (page or circle); a squad keeps its invite box
-            state.family.kind === 'squad' ? (
-              <View style={{ flexDirection: 'row', gap: BENTO_GAP }}>
-                <BentoAction index={1} icon={<Icon name="tab-members" size={56} />} label={t('family.invite')} onPress={() => setInviting(true)} />
-              </View>
-            ) : null
-          ) : (
+          {state.isAdmin ? null : (
+            // members are invited from the plus on the page header, never from a box here
             <View style={{ flexDirection: 'row' }}>
               <BentoAction index={1} danger label={t('family.leave')} onPress={() => setAskLeave(true)} />
             </View>

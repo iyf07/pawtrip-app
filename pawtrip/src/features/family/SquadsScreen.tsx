@@ -53,12 +53,12 @@ export function SquadsScreen() {
         <View ref={listRef} collapsable={false} style={{ gap: BENTO_GAP, marginTop: 8 }}>
           {squads.length === 0 ? <EmptyState icon="nav-circle" title={t('family.tab')} /> : null}
           {squads.length > 0 ? (
-            <BentoCard tone="aqua">
+            <BentoCard tone="squad">
               {squads.map((sq, n) => {
                 const people = sq.members.filter((m) => m.status === 'accepted');
                 const pets = dogsOf(sq);
                 return (
-                  <TransformBox key={sq.id} tkey="squad" color={th.aqua}>
+                  <TransformBox key={sq.id} tkey="squad" color={th.squad}>
                     {(open) => (
                       <Pressable onPress={() => open(() => router.push({ pathname: '/family', params: { id: sq.id } }))} accessibilityRole="button" accessibilityLabel={sq.name} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderTopWidth: n ? 1.5 : 0, borderStyle: 'dashed', borderColor: th.line }}>
                         <View style={{ flexDirection: 'row', alignItems: 'center' }}>

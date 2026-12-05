@@ -31,18 +31,20 @@ import {
   dogMode,
   hasTime,
   overlapMin,
-  readiness,
   timeFields,
   typeOfCat,
   type DogMode,
   type ItemView,
   type Mood,
   type Rsvp,
+  CHECK_IN,
+  CHECK_LEN,
+  CHECK_OUT,
 } from './model';
 import { Icon, type IconName } from '@/components/ui/Icon';
 
 import { CatIcon } from './CatIcon';
-import { CHECK_IN, CHECK_OUT, WhenFields, type When } from './TimeFields';
+import { WhenFields, type When } from './TimeFields';
 import { InfoTip } from '@/components/ui/InfoTip';
 
 /** Item detail: fields save when you leave them; RSVP, dog arrangements, comments; the leader confirms. */
@@ -117,13 +119,15 @@ function Detail({ item }: { item: ItemView }) {
     stayTo: item.stayTo,
     checkIn: item.checkIn ?? CHECK_IN,
     checkOut: item.checkOut ?? CHECK_OUT,
+    checkInEnd: item.checkInEnd ?? (item.checkIn ?? CHECK_IN) + CHECK_LEN,
+    checkOutEnd: item.checkOutEnd ?? (item.checkOut ?? CHECK_OUT) + CHECK_LEN,
   };
   const timeSet = hasTime(item);
 
   function changeWhen(w: When) {
     if (w.day == null) return;
-    if (stay) save({ stay_from: days[w.day], stay_to: days[w.stayTo ?? w.day], check_in_min: w.checkIn, check_out_min: w.checkOut, date: null, start_min: null, end_min: null });
-    else save({ ...timeFields(days, w.day, w.start, w.end), stay_from: null, stay_to: null, check_in_min: null, check_out_min: null });
+    if (stay) save({ stay_from: days[w.day], stay_to: days[w.stayTo ?? w.day], check_in_min: w.checkIn, check_out_min: w.checkOut, check_in_end_min: w.checkInEnd, check_out_end_min: w.checkOutEnd, date: null, start_min: null, end_min: null });
+    else save({ ...timeFields(days, w.day, w.start, w.end), stay_from: null, stay_to: null, check_in_min: null, check_out_min: null, check_in_end_min: null, check_out_end_min: null });
   }
 
   function changeCat(c: CatKey) {
@@ -131,10 +135,10 @@ function Detail({ item }: { item: ItemView }) {
     const type = typeOfCat(c);
     const p: Parameters<typeof save>[0] = { cat: c, type, emoji: catEmoji(c) };
     if (type === 'stay' && item.type !== 'stay' && item.day != null) {
-      Object.assign(p, { date: null, start_min: null, end_min: null, stay_from: days[item.day], stay_to: days[Math.min(item.day + 1, days.length - 1)], check_in_min: CHECK_IN, check_out_min: CHECK_OUT });
+      Object.assign(p, { date: null, start_min: null, end_min: null, stay_from: days[item.day], stay_to: days[Math.min(item.day + 1, days.length - 1)], check_in_min: CHECK_IN, check_out_min: CHECK_OUT, check_in_end_min: CHECK_IN + CHECK_LEN, check_out_end_min: CHECK_OUT + CHECK_LEN });
     }
     if (type !== 'stay' && item.type === 'stay' && item.stayFrom != null) {
-      Object.assign(p, { stay_from: null, stay_to: null, check_in_min: null, check_out_min: null }, timeFields(days, item.stayFrom, 600, 660));
+      Object.assign(p, { stay_from: null, stay_to: null, check_in_min: null, check_out_min: null, check_in_end_min: null, check_out_end_min: null }, timeFields(days, item.stayFrom, 600, 660));
     }
     save(p);
   }
@@ -274,7 +278,7 @@ function Detail({ item }: { item: ItemView }) {
                 label={t('item.addTime')}
                 small
                 variant="ghost"
-                onPress={() => changeWhen({ day, start: 600, end: 660, stayTo: Math.min(day + 1, days.length - 1), checkIn: CHECK_IN, checkOut: CHECK_OUT })}
+                onPress={() => changeWhen({ day, start: 600, end: 660, stayTo: Math.min(day + 1, days.length - 1), checkIn: CHECK_IN, checkInEnd: CHECK_IN + CHECK_LEN, checkOut: CHECK_OUT, checkOutEnd: CHECK_OUT + CHECK_LEN })}
               />
           </View>
         ),

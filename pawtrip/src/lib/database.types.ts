@@ -413,7 +413,9 @@ export type Database = {
           ai: Json | null
           ai_key: string | null
           cat: string | null
+          check_in_end_min: number | null
           check_in_min: number | null
+          check_out_end_min: number | null
           check_out_min: number | null
           confirmed: boolean
           created_at: string
@@ -445,7 +447,9 @@ export type Database = {
           ai?: Json | null
           ai_key?: string | null
           cat?: string | null
+          check_in_end_min?: number | null
           check_in_min?: number | null
+          check_out_end_min?: number | null
           check_out_min?: number | null
           confirmed?: boolean
           created_at?: string
@@ -476,7 +480,9 @@ export type Database = {
           ai?: Json | null
           ai_key?: string | null
           cat?: string | null
+          check_in_end_min?: number | null
           check_in_min?: number | null
+          check_out_end_min?: number | null
           check_out_min?: number | null
           confirmed?: boolean
           created_at?: string

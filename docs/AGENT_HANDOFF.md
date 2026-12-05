@@ -418,6 +418,8 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 
 
 
+| 2026-12-05 | Codex | Outdoor interest icons | int-hiking, int-camping, int-beaches, int-wildlife assets and docs | In progress |
+
 ### 8.3 Rules
 - **Pull before you start, push small and often**; if `git push` is rejected, rebase and re-check, never force-push.
 - **Deploying**: check 8.2 (no one else mid-deploy), pull, verify, deploy, then say so in the log. If two agents change the same area, merge before deploying.
@@ -1361,3 +1363,6 @@ Redrew stop, stay and idea pins in a matching silhouette. Stop keeps a clear num
 - Address search: Search Box now lists businesses by name (types poi,address,street,place,locality, limit 10, 2-char minimum, scrollable list).
 - Stays have check-in / check-out times (new `items.check_in_min`/`check_out_min`, defaults 15:00 / 11:00; migration 20261205160000), edited in the add sheet and item detail.
 - Approval system removed: migration 20261205170000 drops the leader rules in `items_guard`; the app no longer locks confirmed items or hides confirm / back-to-idea / delete / AI / clear-plan / drag for non-leaders. "Add to plan" only needs a time. Trip-level leader powers (members, groups, invite, move trip dates) are unchanged. Not seen in the browser.
+
+### later 104 (Claude)
+- A stay is now two calendar blocks: check-in (first day) and check-out (last day), each 30 min by default and editable (start + end) in the add sheet / item detail. Columns `check_in_end_min` / `check_out_end_min` (migration 20261205180000). `stayBlocks()` in `model.ts` builds virtual items with ids `<stay>#in` / `#out` that `useDayMap().dayList` appends; `realId()` maps them back when opened; they are not draggable and not in route/conflict logic. Not seen in the browser.

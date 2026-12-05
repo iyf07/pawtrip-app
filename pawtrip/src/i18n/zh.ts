@@ -451,6 +451,8 @@ export const zh = {
   "add.setTime": "设定时间",
   "add.setNights": "设定入住",
   "add.checkIn": "入住时间",
+  "stay.in": "入住",
+  "stay.out": "退房",
   "add.checkOut": "退房时间",
   "add.day": "日期",
   "add.stayHint": "会从当晚到第二天早上显示为横幅。",

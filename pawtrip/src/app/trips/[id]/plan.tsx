@@ -17,7 +17,7 @@ import { useLayout } from '@/hooks/use-layout';
 import { useTimeFmt } from '@/hooks/use-prefs';
 import { useCatColors, useTheme } from '@/hooks/use-theme';
 import { FacePile } from '@/features/plan/FacePile';
-import { aloneIssues, conflictsOf, dogMode, layoutDay, timeFields, type ItemView } from '@/features/plan/model';
+import { aloneIssues, conflictsOf, dogMode, layoutDay, realId, timeFields, type ItemView } from '@/features/plan/model';
 import { ItemDetailPanel } from '@/features/plan/ItemDetailSheet';
 import { CatIcon } from '@/features/plan/CatIcon';
 import { useDayMap } from '@/features/plan/useDayMap';
@@ -438,7 +438,7 @@ function Block({ item, col, n, travel, index, y0 }: { y0: number; item: ItemView
   const patch = usePatchItem(trip.id);
 
   // drag the grip on the right edge to move the entry in time (confirmed entries: leader only)
-  const canDrag = true;
+  const canDrag = !item.id.includes('#'); // check-in / check-out blocks are set in the stay's own sheet
   const [dragMin, setDragMin] = useState<number | null>(null); // minutes moved while dragging
   const [movedTo, setMovedTo] = useState<number | null>(null); // new start, kept until the saved value arrives
   const dur = item.end! - item.start!;
@@ -489,7 +489,7 @@ function Block({ item, col, n, travel, index, y0 }: { y0: number; item: ItemView
   const top = y0 + (start - item.start!) * (PX / 60); // its busy hours are PX tall, so a drag still moves it by minutes × PX/60
   const h = Math.max(dur * (PX / 60) - 4, 28);
   const short = h < 52;
-  const hasConflict = conflictsOf(item, items).length > 0;
+  const hasConflict = !item.id.includes('#') && conflictsOf(item, items).length > 0;
   const hasAlone = aloneIssues(item, dogs).length > 0;
   const withDog = dogs.some((d) => dogMode(item, d.id) === 'with');
 
@@ -508,7 +508,7 @@ function Block({ item, col, n, travel, index, y0 }: { y0: number; item: ItemView
       }}>
     <Pressable
       onPress={() => {
-        if (!touchedGrip.current) openItem(item.id);
+        if (!touchedGrip.current) openItem(realId(item.id));
       }}
       accessibilityRole="button"
       accessibilityLabel={`${item.title} ${fmtRange(item.start!, item.end!)}`}

@@ -49,6 +49,8 @@ export type ItemRow = {
   stay_to: string | null;
   check_in_min: number | null;
   check_out_min: number | null;
+  check_in_end_min: number | null;
+  check_out_end_min: number | null;
   place: string;
   addr: string;
   notes: string;
@@ -82,6 +84,8 @@ export type ItemView = {
   /** a stay's check-in / check-out time of day (minutes), when set */
   checkIn: number | null;
   checkOut: number | null;
+  checkInEnd: number | null;
+  checkOutEnd: number | null;
   addr: string;
   notes: string;
   travel: number | null;
@@ -124,6 +128,8 @@ export function buildItems(rows: ItemRow[], days: string[]): ItemView[] {
         stayTo: stayFrom == null ? null : (idx(r.stay_to) ?? days.length - 1),
         checkIn: stayFrom == null ? null : r.check_in_min,
         checkOut: stayFrom == null ? null : r.check_out_min,
+        checkInEnd: stayFrom == null ? null : r.check_in_end_min,
+        checkOutEnd: stayFrom == null ? null : r.check_out_end_min,
         addr: r.addr,
         notes: r.notes,
         travel: r.travel_min,
@@ -148,6 +154,19 @@ export const isLive = (i: ItemView) => i.deletedAt == null;
 /** A dog with no explicit arrangement goes along once the item is confirmed, otherwise it is undecided. */
 export const dogMode = (i: ItemView, dogId: string): DogMode => i.dogs[dogId] ?? (i.confirmed ? 'with' : 'tbd');
 
+/** A stay is two blocks on the calendar: the check-in on its first day, the check-out on its last (30 min unless the user set it). Ids are `<stay>#in` / `#out`. */
+export const CHECK_IN = 15 * 60;
+export const CHECK_OUT = 11 * 60;
+export const CHECK_LEN = 30;
+export const realId = (id: string) => id.split('#')[0];
+export const stayBlocks = (items: ItemView[], day: number, tag: (part: 'in' | 'out') => string): ItemView[] =>
+  items.flatMap((s) => {
+    if (!isLive(s) || s.type !== 'stay' || s.stayFrom == null) return [];
+    const out: ItemView[] = [];
+    if (s.stayFrom === day) { const a = s.checkIn ?? CHECK_IN; out.push({ ...s, id: `${s.id}#in`, title: `${tag('in')} · ${s.title}`, day, start: a, end: Math.min(1440, Math.max(a + 15, s.checkInEnd ?? a + CHECK_LEN)) }); }
+    if ((s.stayTo ?? s.stayFrom) === day) { const a = s.checkOut ?? CHECK_OUT; out.push({ ...s, id: `${s.id}#out`, title: `${tag('out')} · ${s.title}`, day, start: a, end: Math.min(1440, Math.max(a + 15, s.checkOutEnd ?? a + CHECK_LEN)) }); }
+    return out;
+  });
 /** Timed, non-stay items of a day (stays render as a banner). */
 export const dayItems = (items: ItemView[], day: number) => items.filter((i) => isLive(i) && i.day === day && i.start != null && i.type !== 'stay');
 

@@ -9,6 +9,7 @@ import { useT } from '@/i18n';
 import { parseIso, weekdayShort } from '@/lib/dates';
 import { useTimeFmt } from '@/hooks/use-prefs';
 import { HALF_HOURS } from '@/lib/time';
+import { CHECK_LEN } from './model';
 
 /** One time of day; tap to pick from half-hour steps. */
 export function TimeField({ label, value, onChange, disabled }: { label: string; value: number; onChange: (min: number) => void; disabled?: boolean }) {
@@ -63,9 +64,7 @@ export function DayChips({ days, value, onChange, disabled }: { days: string[]; 
   );
 }
 
-export type When = { day: number | null; start: number; end: number; stayTo: number | null; /** a stay's check-in and check-out time of day */ checkIn: number; checkOut: number };
-export const CHECK_IN = 15 * 60;
-export const CHECK_OUT = 11 * 60;
+export type When = { day: number | null; start: number; end: number; stayTo: number | null; /** a stay's check-in and check-out time of day */ checkIn: number; checkInEnd: number; checkOut: number; checkOutEnd: number };
 
 /** Day + start/end for a normal item, or check-in / check-out days for a stay. */
 export function WhenFields({ days, when, stay, onChange, disabled }: { days: string[]; when: When; stay: boolean; onChange: (w: When) => void; disabled?: boolean }) {
@@ -82,9 +81,15 @@ export function WhenFields({ days, when, stay, onChange, disabled }: { days: str
           →
         </Text>
         <DayChips days={days} value={when.stayTo} disabled={disabled} onChange={(i) => onChange({ ...when, stayTo: Math.max(i, from) })} />
+        <Text weight={800} size={13}>{t('add.checkIn')}</Text>
         <View style={{ flexDirection: 'row', gap: 10 }}>
-          <TimeField label={t('add.checkIn')} value={when.checkIn} disabled={disabled} onChange={(m) => onChange({ ...when, checkIn: m })} />
-          <TimeField label={t('add.checkOut')} value={when.checkOut} disabled={disabled} onChange={(m) => onChange({ ...when, checkOut: m })} />
+          <TimeField label={t('add.start')} value={when.checkIn} disabled={disabled} onChange={(m) => onChange({ ...when, checkIn: m, checkInEnd: Math.min(m + CHECK_LEN, 1440) })} />
+          <TimeField label={t('add.end')} value={when.checkInEnd} disabled={disabled} onChange={(m) => onChange({ ...when, checkInEnd: m })} />
+        </View>
+        <Text weight={800} size={13}>{t('add.checkOut')}</Text>
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <TimeField label={t('add.start')} value={when.checkOut} disabled={disabled} onChange={(m) => onChange({ ...when, checkOut: m, checkOutEnd: Math.min(m + CHECK_LEN, 1440) })} />
+          <TimeField label={t('add.end')} value={when.checkOutEnd} disabled={disabled} onChange={(m) => onChange({ ...when, checkOutEnd: m })} />
         </View>
       </View>
     );

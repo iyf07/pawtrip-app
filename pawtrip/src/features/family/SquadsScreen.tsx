@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 
 import { useGroupDogs } from '@/api/dogs';
 import { useFamily } from '@/api/family';
-import { Avatar, DogAvatar, faceOverlap } from '@/components/ui/Avatar';
+import { Avatar, DogAvatar, MoreBubble, faceOverlap } from '@/components/ui/Avatar';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { BackButton, Header, Screen } from '@/components/ui/Screen';
 import { PageSkeleton } from '@/components/ui/Skeleton';
@@ -20,6 +20,9 @@ import { goBackTo } from '@/lib/nav';
 
 import { JoinFamilySheet } from './FamilyCodeSheets';
 import { FamilyCreateSheet } from './FamilySheets';
+
+const MAX = 10; // faces per row (people, dogs); the rest as +N
+const FACE = 28;
 
 /** /squads: my squads, one row each (like the friends list). A row grows into that squad's page. */
 export function SquadsScreen() {
@@ -61,11 +64,21 @@ export function SquadsScreen() {
                   <TransformBox key={sq.id} tkey="squad" color={th.squad}>
                     {(open) => (
                       <Pressable onPress={() => open(() => router.push({ pathname: '/family', params: { id: sq.id } }))} accessibilityRole="button" accessibilityLabel={sq.name} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderTopWidth: n ? 1.5 : 0, borderStyle: 'dashed', borderColor: th.line }}>
-                        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                          {people.slice(0, 3).map((m, i) => <View key={m.userId} style={{ marginLeft: i ? faceOverlap(36) : 0 }}><Avatar id={m.userId} name={m.name} url={m.avatar} size={36} /></View>)}
-                          {pets.slice(0, 2).map((d) => <View key={d.id} style={{ marginLeft: faceOverlap(36) }}><DogAvatar url={d.photo_url} size={36} border={2} /></View>)}
+                        <View style={{ flex: 1, minWidth: 0, gap: 8 }}>
+                          <Text display weight={800} size={TYPE.body} numberOfLines={1} style={{ color: th.onTint }}>{sq.name}</Text>
+                          <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 10, rowGap: 6 }}>
+                            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                              {people.slice(0, MAX).map((m, i) => <View key={m.userId} style={{ marginLeft: i ? faceOverlap(FACE) : 0 }}><Avatar id={m.userId} name={m.name} url={m.avatar} size={FACE} /></View>)}
+                              {people.length > MAX ? <MoreBubble n={people.length - MAX} size={FACE} border={th.squad} /> : null}
+                            </View>
+                            {pets.length > 0 ? (
+                              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                                {pets.slice(0, MAX).map((d, i) => <View key={d.id} style={{ marginLeft: i ? faceOverlap(FACE) : 0 }}><DogAvatar url={d.photo_url} size={FACE} border={2} /></View>)}
+                                {pets.length > MAX ? <MoreBubble n={pets.length - MAX} size={FACE} border={th.squad} /> : null}
+                              </View>
+                            ) : null}
+                          </View>
                         </View>
-                        <Text display weight={800} size={TYPE.body} numberOfLines={1} style={{ flex: 1, color: th.onTint }}>{sq.name}</Text>
                         <Text plain color="muted" size={22} weight={800}>›</Text>
                       </Pressable>
                     )}

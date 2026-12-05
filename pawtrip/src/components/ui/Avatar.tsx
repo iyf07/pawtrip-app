@@ -80,3 +80,12 @@ export function DogAvatar({ url, size = 44, border = 3 }: { url?: string | null;
     </View>
   );
 }
+
+/** The "+N" bubble that ends a row of faces. */
+export function MoreBubble({ n, size, border }: { n: number; size: number; border: string }) {
+  return (
+    <View style={{ marginLeft: faceOverlap(size), minWidth: size, height: size, borderRadius: size / 2, paddingHorizontal: 5, backgroundColor: 'rgba(255,255,255,0.75)', borderWidth: 2, borderColor: border, alignItems: 'center', justifyContent: 'center' }}>
+      <Text plain weight={800} size={Math.max(11, Math.round(size * 0.44))} style={{ color: '#2B2118' }}>+{n}</Text>
+    </View>
+  );
+}

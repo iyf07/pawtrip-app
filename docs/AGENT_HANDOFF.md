@@ -1200,3 +1200,6 @@ Redrew `cat-outdoors`, `cat-coffee`, `cat-drinks`, `cat-fun`, `cat-stay`, `cat-t
 
 ### later 68 (Claude)
 Roles on family/squad detail: no "join with code" in either detail plus menu (joining is from the circle plus). Family plus: non-admin goes straight to add-dog, admin gets add-dog + add-member. Squad plus: admin only (add member, add my dogs); non-admin squad members can only leave. Leave button ("退出家庭"/"退出小队" by kind) is the last element of the page, below the interests. Backend `20261205140000_squad_brings_family_dogs.sql`: joining a squad (accepted) adds all dogs of the joiner's own family to `squad_dogs`; a new dog joins the squads its family members are in; existing squads backfilled (188 rows). Non-admin family members already may edit family dogs (RLS `is_dog_family_member`).
+
+### later 69 (Claude)
+Squads list rows look like friends: bold squad name on the first line, then up to 10 people and up to 10 dogs (28 px faces, wraps to a second line on narrow phones) with `+N`. Friends list shows up to 3 dogs then `+N`. New shared `MoreBubble` in `Avatar.tsx`.

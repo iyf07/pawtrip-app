@@ -1269,3 +1269,6 @@ After the user praised the character study and said continue, saved it as `docs/
 
 ### 2026-12-05 (Codex) — mascot placement review
 User responded positively to the trip mascot illustration and asked where else mascots could appear. Identified current trip/friend/squad empty states, empty day/ideas, offline errors, onboarding and optional low-frequency success moments. No app assets or code changed.
+
+### later 83 (Claude)
+Folded plan box height follows its to-do list (measured via `onContentSizeChange`, min 120, max the old 2×3 height); opened, the list is unmounted so only the timeline shows.

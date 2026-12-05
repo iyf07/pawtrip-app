@@ -135,7 +135,9 @@ export default function Plan() {
   const tone = useTripTone(trip.status);
   // the timeline box is 2 wide × 3 tall of the same bento unit; its header and the day strip take what they need, the window gets the rest
   const boxH = 3 * bentoUnits(width - 32).row + 2 * BENTO_GAP;
-  const closedH = Math.max(PX / 2, boxH - 70 - 96);
+  const closedMax = Math.max(PX / 2, boxH - 70 - 96);
+  const [listH, setListH] = useState(0); // the to-do list's own height: the folded box is only as tall as its lines (up to the 2×3 box)
+  const closedH = listH > 0 ? Math.min(closedMax, Math.max(120, listH + 32)) : closedMax;
   const [boxEl, setBoxEl] = useState<ComponentRef<typeof View> | null>(null);
   useEffect(() => {
     if (!boxEl || !isTransforming()) return; // arrived through the trip card's colour: it settles onto this box
@@ -152,7 +154,7 @@ export default function Plan() {
   const toggleBox = () => { box.toggle(); scroller.current?.scrollTo({ y: box.open ? 0 : Math.max(0, (focusMin / 60 - 0.5) * PX), animated: true }); };
   const doneBy = (it: ItemView) => days[day] < today || (days[day] === today && (it.end ?? it.start!) <= nowMin); // finished: the day is past, or its time is
   const todo = (
-    <ScrollView nestedScrollEnabled showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingBottom: 20 }}>
+    <ScrollView nestedScrollEnabled showsVerticalScrollIndicator={false} onContentSizeChange={(_, h) => setListH(h)} contentContainerStyle={{ gap: 12, paddingBottom: 8 }}>
       {timed.length === 0 ? <View style={{ alignItems: 'center', paddingTop: 24 }}><Icon name="empty-day" size={72} /></View> : null}
       {timed.map((it) => {
         const done = doneBy(it);

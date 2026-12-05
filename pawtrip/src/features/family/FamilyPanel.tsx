@@ -13,6 +13,7 @@ import {
   type FamilyMember,
   type GroupKind,
 } from '@/api/family';
+import { Unfold } from '@/components/ui/Unfold';
 import { JoinFamilySheet } from './FamilyCodeSheets';
 import { FamilyCreateSheet, FamilyInviteSheet } from './FamilySheets';
 import { SquadDogsSheet } from './SquadDogsSheet';
@@ -134,30 +135,30 @@ export function FamilyPanel({ editMode, familyId, onCreated, onLeft }: { editMod
         left={<>
           <View ref={cardRef} collapsable={false}>
           <BentoCard index={0} tone={state.family.kind === 'family' ? 'apricot' : 'squad'} style={{ gap: 22 }}>
-            {state.isAdmin && editMode ? (
+            <Unfold show={!!state.isAdmin && editMode} gap={22}>
               <Pressable accessibilityRole="button" accessibilityLabel={t('family.rename')} onPress={() => setEditName(state.family!.name)} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
                 <Text weight={800} size={32} numberOfLines={1} style={{ flex: 1, color: th.onTint }}>{state.family.name}</Text>
                 <Icon name="ui-pencil" size={28} />
               </Pressable>
-            ) : null}
+            </Unfold>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 20 }}>
               {state.members.map((m) => (
                 <View key={m.userId} style={{ width: 88, alignItems: 'center', gap: 6 }}>
                   <View>
                     <Avatar id={m.userId} name={m.name} url={m.avatar} size={76} />
                     {m.role === 'admin' ? <View accessible accessibilityLabel={t('family.adminBadge')} style={{ position: 'absolute', top: -8, right: -6 }}><Icon name="nav-admin" size={30} /></View> : null}
-                    {state.isAdmin && editMode && m.userId !== userId ? (
-                      <Pressable accessibilityRole="button" accessibilityLabel={t(fk('family.remove'))} hitSlop={8} onPress={() => setAskRemove({ id: m.userId, name: m.name })} style={{ position: 'absolute', top: -6, right: -6, width: 26, height: 26, borderRadius: 13, backgroundColor: th.danger, borderWidth: 2, borderColor: th.card, alignItems: 'center', justifyContent: 'center' }}>
+                    <Unfold show={!!state.isAdmin && editMode && m.userId !== userId} mode="pop" style={{ position: 'absolute', top: -6, right: -6 }}>
+                      <Pressable accessibilityRole="button" accessibilityLabel={t(fk('family.remove'))} hitSlop={8} onPress={() => setAskRemove({ id: m.userId, name: m.name })} style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: th.danger, borderWidth: 2, borderColor: th.card, alignItems: 'center', justifyContent: 'center' }}>
                         <Text plain weight={800} size={14} style={{ color: '#FFFFFF', lineHeight: 16 }}>✕</Text>
                       </Pressable>
-                    ) : null}
+                    </Unfold>
                   </View>
                   <Text weight={700} size={14} numberOfLines={1} style={{ maxWidth: 88, textAlign: 'center' }}>{m.name}</Text>
                   {m.status === 'pending' ? <Meta weight={700} size={11}>{t('family.pending')}</Meta> : null}
                 </View>
               ))}
             </View>
-            {shownDogs.length > 0 || (canAddDog && editMode) ? (
+            <Unfold show={shownDogs.length > 0 || (canAddDog && editMode)} gap={22}>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 20, paddingTop: 22, borderTopWidth: 1.5, borderStyle: 'dashed', borderColor: th.line }}>
                 {shownDogs.map((d) => (
                   <Pressable key={d.id} onPress={() => router.push({ pathname: '/dogs/[id]', params: { id: d.id } })} accessibilityRole="button" accessibilityLabel={d.name} style={{ width: 88, alignItems: 'center', gap: 6 }}>
@@ -167,15 +168,15 @@ export function FamilyPanel({ editMode, familyId, onCreated, onLeft }: { editMod
                     <Text weight={700} size={14} numberOfLines={1} style={{ maxWidth: 88, textAlign: 'center' }}>{d.name}</Text>
                   </Pressable>
                 ))}
-                {canAddDog && editMode ? (
+                <Unfold show={canAddDog && editMode} mode="pop">
                   <Pressable onPress={() => (state.family!.kind === 'family' ? router.push({ pathname: '/dogs/[id]', params: { id: 'new' } }) : setPickDogs(true))} accessibilityRole="button" accessibilityLabel={t(state.family!.kind === 'family' ? 'family.addDog' : 'family.addMyDogs')} style={{ width: 88, alignItems: 'center' }}>
                     <View style={{ width: 76, height: 76, borderRadius: 38, borderWidth: 2.5, borderStyle: 'dashed', borderColor: th.onTint, alignItems: 'center', justifyContent: 'center' }}>
                       <Text plain size={30} weight={800} style={{ color: th.onTint, lineHeight: 34 }}>+</Text>
                     </View>
                   </Pressable>
-                ) : null}
+                </Unfold>
               </View>
-            ) : null}
+            </Unfold>
           </BentoCard>
           </View>
           {state.isAdmin ? null : (

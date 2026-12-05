@@ -36,6 +36,7 @@ import { useToast } from '@/components/ui/Toast';
 import { InlineName } from '@/components/ui/InlineName';
 import { Reveal } from '@/components/ui/Reveal';
 import { useAuth } from '@/auth/AuthProvider';
+import { useBuddies } from '@/api/buddies';
 import { useTheme } from '@/hooks/use-theme';
 import { useT, type Key } from '@/i18n';
 
@@ -61,6 +62,9 @@ export function FamilyPanel({ editMode, familyId, onCreated, onLeft }: { editMod
   const th = useTheme();
   const toast = useToast();
   const { userId } = useAuth();
+  const buddies = useBuddies().data;
+  // a member's page: mine is the profile, a friend's is their friend page; others have none
+  const memberPage = (id: string) => (id === userId ? ('/profile' as const) : buddies?.some((b) => b.userId === id && b.status === 'accepted') ? ({ pathname: '/friends', params: { friend: id } } as const) : null);
   const fam = useFamily(familyId);
   const dogs = useMyDogs();
   const squadDogs = useSquadDogs(fam.data?.family?.kind === 'squad' ? fam.data.family.id : null);
@@ -141,6 +145,7 @@ export function FamilyPanel({ editMode, familyId, onCreated, onLeft }: { editMod
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 20 }}>
               {state.members.map((m, mi) => (
                 <Reveal key={m.userId} index={1 + mi} style={{ width: 88, alignItems: 'center', gap: 6 }}>
+                  <Pressable disabled={!memberPage(m.userId)} onPress={() => { const pg = memberPage(m.userId); if (pg) router.push(pg); }} accessibilityRole="button" accessibilityLabel={m.name} style={{ alignItems: 'center', gap: 6 }}>
                   <View>
                     <Avatar id={m.userId} name={m.name} url={m.avatar} size={76} />
                     {m.role === 'admin' ? <View accessible accessibilityLabel={t('family.adminBadge')} style={{ position: 'absolute', top: -8, right: -6 }}><Icon name="nav-admin" size={30} /></View> : null}
@@ -152,6 +157,7 @@ export function FamilyPanel({ editMode, familyId, onCreated, onLeft }: { editMod
                   </View>
                   <Text weight={700} size={14} numberOfLines={1} style={{ maxWidth: 88, textAlign: 'center' }}>{m.name}</Text>
                   {m.status === 'pending' ? <Meta weight={700} size={11}>{t('family.pending')}</Meta> : null}
+                  </Pressable>
                 </Reveal>
               ))}
             </View>

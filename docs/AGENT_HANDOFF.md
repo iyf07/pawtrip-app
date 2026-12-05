@@ -1332,3 +1332,6 @@ Regenerated vegetarian, vegan, gluten-free, dairy-free, nut-allergy, halal and k
 
 ### later 96 (Claude)
 - Map (`TripMap.web.tsx`) refit on every pins/line change with an instant jump, so the view lurched on each date switch. Now it refits only when the places really change (signature of coordinates) and glides 700 ms (first fit instant). Not seen in the browser (not logged in).
+
+### later 97 (Claude)
+- Family/squad members are tappable: me → /profile, an accepted friend → their friend page; other members (not friends) have no page yet (needs a profile RPC for non-friends). Not seen in the browser.

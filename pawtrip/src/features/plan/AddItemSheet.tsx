@@ -15,7 +15,7 @@ import { useT, type Key } from '@/i18n';
 
 import { ITEM_CATS, catEmoji, typeOfCat } from './model';
 import { CatIcon } from './CatIcon';
-import { WhenFields, type When } from './TimeFields';
+import { CHECK_IN, CHECK_OUT, WhenFields, type When } from './TimeFields';
 import { useTripCtx, type AddRequest } from '../trip/TripContext';
 import { InfoTip } from '@/components/ui/InfoTip';
 
@@ -45,7 +45,7 @@ function AddForm({ req }: { req: AddRequest }) {
   const [coords, setCoords] = useState<{ lat: number; lon: number } | null>(null);
   const [notes, setNotes] = useState('');
   const [timed, setTimed] = useState(fromPlan);
-  const [when, setWhen] = useState<When>({ day: req.day ?? day, start: Number.isFinite(req.start) ? req.start! : 600, end: Number.isFinite(req.end) ? req.end! : 660, stayTo: Math.min((req.day ?? day) + 1, days.length - 1) });
+  const [when, setWhen] = useState<When>({ day: req.day ?? day, start: Number.isFinite(req.start) ? req.start! : 600, end: Number.isFinite(req.end) ? req.end! : 660, stayTo: Math.min((req.day ?? day) + 1, days.length - 1), checkIn: CHECK_IN, checkOut: CHECK_OUT });
   const [errs, setErrs] = useState<{ cat?: string; title?: string; time?: string }>({});
 
   const stay = cat === 'stay';
@@ -69,7 +69,7 @@ function AddForm({ req }: { req: AddRequest }) {
       notes: notes.trim().slice(0, 2000),
       ...(timed && when.day != null
         ? stay
-          ? { stay_from: days[when.day], stay_to: days[when.stayTo ?? when.day] }
+          ? { stay_from: days[when.day], stay_to: days[when.stayTo ?? when.day], check_in_min: when.checkIn, check_out_min: when.checkOut }
           : { date: days[when.day], start_min: when.start, end_min: when.end }
         : {}),
     };

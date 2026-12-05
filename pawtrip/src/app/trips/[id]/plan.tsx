@@ -434,11 +434,11 @@ function Block({ item, col, n, travel, index, y0 }: { y0: number; item: ItemView
   const th = useTheme();
   const toast = useToast();
   const c = useCatColors(item.cat);
-  const { trip, days, items, dogs, openItem, isLeader } = useTripCtx();
+  const { trip, days, items, dogs, openItem } = useTripCtx();
   const patch = usePatchItem(trip.id);
 
   // drag the grip on the right edge to move the entry in time (confirmed entries: leader only)
-  const canDrag = !item.confirmed || isLeader;
+  const canDrag = true;
   const [dragMin, setDragMin] = useState<number | null>(null); // minutes moved while dragging
   const [movedTo, setMovedTo] = useState<number | null>(null); // new start, kept until the saved value arrives
   const dur = item.end! - item.start!;

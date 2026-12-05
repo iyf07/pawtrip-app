@@ -450,6 +450,8 @@ export const en: Partial<Dict> = {
   "add.noTime": "No time yet",
   "add.setTime": "Set a time",
   "add.setNights": "Set nights",
+  "add.checkIn": "Check-in time",
+  "add.checkOut": "Check-out time",
   "add.day": "Day",
   "add.stayHint": "Shows as a banner from this night to the next morning.",
   "add.start": "Start",

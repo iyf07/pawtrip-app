@@ -47,6 +47,8 @@ export type ItemRow = {
   end_min: number | null;
   stay_from: string | null;
   stay_to: string | null;
+  check_in_min: number | null;
+  check_out_min: number | null;
   place: string;
   addr: string;
   notes: string;
@@ -77,6 +79,9 @@ export type ItemView = {
   end: number | null;
   stayFrom: number | null;
   stayTo: number | null;
+  /** a stay's check-in / check-out time of day (minutes), when set */
+  checkIn: number | null;
+  checkOut: number | null;
   addr: string;
   notes: string;
   travel: number | null;
@@ -117,6 +122,8 @@ export function buildItems(rows: ItemRow[], days: string[]): ItemView[] {
         end: timed ? r.end_min : null,
         stayFrom,
         stayTo: stayFrom == null ? null : (idx(r.stay_to) ?? days.length - 1),
+        checkIn: stayFrom == null ? null : r.check_in_min,
+        checkOut: stayFrom == null ? null : r.check_out_min,
         addr: r.addr,
         notes: r.notes,
         travel: r.travel_min,

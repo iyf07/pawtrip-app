@@ -39,6 +39,8 @@ export type NewItem = {
   end_min?: number | null;
   stay_from?: string | null;
   stay_to?: string | null;
+  check_in_min?: number | null;
+  check_out_min?: number | null;
   lat?: number | null;
   lon?: number | null;
 };

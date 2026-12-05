@@ -58,7 +58,7 @@ type Near = { lat: number | null; lon: number | null };
 /** Address / place typeahead for plan items, biased to the trip destination. */
 export async function searchAddresses(query: string, near: Near, _lang: string, signal?: AbortSignal): Promise<AddressHit[]> {
   const q = query.trim();
-  if (q.length < 3 || !TOKEN) return [];
+  if (q.length < 2 || !TOKEN) return [];
   const prox = near.lat != null && near.lon != null ? `&proximity=${near.lon},${near.lat}` : '';
   const pick = (f: any): AddressHit => {
     const p = f.properties;
@@ -70,14 +70,15 @@ export async function searchAddresses(query: string, near: Near, _lang: string, 
       lon: p.coordinates.longitude,
     };
   };
-  // 1. Search Box: places (restaurants, trails, sights) and addresses
+  // 1. Search Box: businesses by name (a merchant such as "Starbucks" lists the nearest branches), trails, sights and addresses
   const sb =
-    `https://api.mapbox.com/search/searchbox/v1/forward?q=${encodeURIComponent(q)}&limit=5&autocomplete=true${prox}` +
+    `https://api.mapbox.com/search/searchbox/v1/forward?q=${encodeURIComponent(q)}&limit=10&autocomplete=true&types=poi,address,street,place,locality${prox}` +
     `&country=${COUNTRY}&language=${LANGUAGE}&access_token=${TOKEN}`;
   const res = await fetch(sb, { signal });
   if (res.ok) {
     const json = await res.json();
-    const hits = (json.features ?? []).map(pick);
+    const seen = new Set<string>();
+    const hits = (json.features ?? []).map(pick).filter((h: AddressHit) => !seen.has(h.id) && !!seen.add(h.id));
     if (hits.length) return hits;
   }
   // 2. Geocoding: street addresses and towns (long free-text addresses that Search Box does not match)

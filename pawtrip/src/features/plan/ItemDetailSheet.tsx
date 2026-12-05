@@ -42,7 +42,7 @@ import {
 import { Icon, type IconName } from '@/components/ui/Icon';
 
 import { CatIcon } from './CatIcon';
-import { WhenFields, type When } from './TimeFields';
+import { CHECK_IN, CHECK_OUT, WhenFields, type When } from './TimeFields';
 import { InfoTip } from '@/components/ui/InfoTip';
 
 /** Item detail: fields save when you leave them; RSVP, dog arrangements, comments; the leader confirms. */
@@ -92,7 +92,7 @@ function Detail({ item }: { item: ItemView }) {
   const toast = useToast();
   const scheme = useColorScheme();
   const colors = CAT_COLORS[scheme === 'dark' ? 'dark' : 'light'];
-  const { trip, days, day, items, members, dogs, userId, isLeader, person, openItem, setDay } = useTripCtx();
+  const { trip, days, day, items, members, dogs, userId, person, openItem, setDay } = useTripCtx();
 
   const patch = usePatchItem(trip.id);
   const del = useSetDeleted(trip.id);
@@ -101,7 +101,6 @@ function Detail({ item }: { item: ItemView }) {
   const moodM = useSetMood(trip.id);
   const comment = useAddComment(trip.id);
 
-  const locked = item.confirmed && !isLeader;
   const [title, setTitle] = useState(item.title);
   const [addr, setAddr] = useState(item.addr);
   const [notes, setNotes] = useState(item.notes);
@@ -116,13 +115,15 @@ function Detail({ item }: { item: ItemView }) {
     start: item.start ?? 600,
     end: item.end ?? 660,
     stayTo: item.stayTo,
+    checkIn: item.checkIn ?? CHECK_IN,
+    checkOut: item.checkOut ?? CHECK_OUT,
   };
   const timeSet = hasTime(item);
 
   function changeWhen(w: When) {
     if (w.day == null) return;
-    if (stay) save({ stay_from: days[w.day], stay_to: days[w.stayTo ?? w.day], date: null, start_min: null, end_min: null });
-    else save({ ...timeFields(days, w.day, w.start, w.end), stay_from: null, stay_to: null });
+    if (stay) save({ stay_from: days[w.day], stay_to: days[w.stayTo ?? w.day], check_in_min: w.checkIn, check_out_min: w.checkOut, date: null, start_min: null, end_min: null });
+    else save({ ...timeFields(days, w.day, w.start, w.end), stay_from: null, stay_to: null, check_in_min: null, check_out_min: null });
   }
 
   function changeCat(c: CatKey) {
@@ -130,22 +131,20 @@ function Detail({ item }: { item: ItemView }) {
     const type = typeOfCat(c);
     const p: Parameters<typeof save>[0] = { cat: c, type, emoji: catEmoji(c) };
     if (type === 'stay' && item.type !== 'stay' && item.day != null) {
-      Object.assign(p, { date: null, start_min: null, end_min: null, stay_from: days[item.day], stay_to: days[Math.min(item.day + 1, days.length - 1)] });
+      Object.assign(p, { date: null, start_min: null, end_min: null, stay_from: days[item.day], stay_to: days[Math.min(item.day + 1, days.length - 1)], check_in_min: CHECK_IN, check_out_min: CHECK_OUT });
     }
     if (type !== 'stay' && item.type === 'stay' && item.stayFrom != null) {
-      Object.assign(p, { stay_from: null, stay_to: null }, timeFields(days, item.stayFrom, 600, 660));
+      Object.assign(p, { stay_from: null, stay_to: null, check_in_min: null, check_out_min: null }, timeFields(days, item.stayFrom, 600, 660));
     }
     save(p);
   }
 
   const conflicts = conflictsOf(item, items);
   const alone = aloneIssues(item, dogs);
-  const ready = readiness(item, members.map((m) => m.id), dogs.map((d) => d.id));
 
   const went = dogs.filter((d) => dogMode(item, d.id) === 'with');
   const now = nowIn(trip.tz);
   const ended = item.day != null && item.end != null && (days[item.day] < now.date || (days[item.day] === now.date && item.end <= now.min));
-  const leaderName = person(trip.creator_id)?.name ?? '';
 
   async function confirmIt(value: boolean) {
     try {
@@ -211,7 +210,7 @@ function Detail({ item }: { item: ItemView }) {
       <Field
         value={title}
         onChangeText={setTitle}
-        editable={!locked}
+        
         maxLength={120}
         onBlur={() => {
           const v = title.trim();
@@ -228,9 +227,9 @@ function Detail({ item }: { item: ItemView }) {
             icon={<CatIcon cat={c} size={24} />}
             label={t(`cat.${c}` as Key)}
             on={item.cat === c}
-            onPress={locked ? undefined : () => changeCat(c)}
+            onPress={() => changeCat(c)}
             textColor="text"
-            style={item.cat === c ? { backgroundColor: colors[c].tint, borderColor: colors[c].c } : { borderLeftWidth: 5, borderLeftColor: colors[c].c, opacity: locked ? 0.6 : 1 }}
+            style={item.cat === c ? { backgroundColor: colors[c].tint, borderColor: colors[c].c } : { borderLeftWidth: 5, borderLeftColor: colors[c].c, opacity: 1 }}
           />
         ))}
       </View>
@@ -258,7 +257,7 @@ function Detail({ item }: { item: ItemView }) {
         t('add.time'),
         timeSet ? (
           <View style={{ gap: 10 }}>
-            <WhenFields days={days} when={when} stay={stay} onChange={changeWhen} disabled={locked} />
+            <WhenFields days={days} when={when} stay={stay} onChange={changeWhen} />
             {!item.confirmed ? (
               <Button
                 label={t('add.noTime')}
@@ -271,14 +270,12 @@ function Detail({ item }: { item: ItemView }) {
         ) : (
           <View style={{ alignItems: 'flex-start', gap: 6 }}>
             <Meta>{t('item.noTime')}</Meta>
-            {!locked ? (
-              <Button
+            <Button
                 label={t('item.addTime')}
                 small
                 variant="ghost"
-                onPress={() => changeWhen({ day, start: 600, end: 660, stayTo: Math.min(day + 1, days.length - 1) })}
+                onPress={() => changeWhen({ day, start: 600, end: 660, stayTo: Math.min(day + 1, days.length - 1), checkIn: CHECK_IN, checkOut: CHECK_OUT })}
               />
-            ) : null}
           </View>
         ),
       )}
@@ -290,7 +287,7 @@ function Detail({ item }: { item: ItemView }) {
           <AddressField
             value={addr}
             onChangeText={setAddr}
-            editable={!locked}
+            
             near={{ lat: trip.lat, lon: trip.lon }}
             placeholder={t('add.addrPh')}
             flush
@@ -320,7 +317,7 @@ function Detail({ item }: { item: ItemView }) {
                 <Text weight={700} style={{ flex: 1, minWidth: 80 }} numberOfLines={1}>
                   {m.id === userId ? t('group.meTag', { name: m.name }) : m.name}
                 </Text>
-                {m.id === userId || isLeader ? (
+                {true ? (
                   <Segmented<Rsvp | ''>
                     value={r ?? ''}
                     onChange={(v) => rsvp.mutate({ itemId: item.id, rsvp: v === '' || v === r ? null : v, as: m.id })}
@@ -411,7 +408,7 @@ function Detail({ item }: { item: ItemView }) {
         <Field
           value={notes}
           onChangeText={setNotes}
-          editable={!locked}
+          
           multiline
           placeholder={t('add.notesPh')}
           maxLength={2000}
@@ -422,22 +419,16 @@ function Detail({ item }: { item: ItemView }) {
 
       <View style={{ marginTop: 16 }}>
         {!item.confirmed ? (
-          isLeader ? (
-            <View>
-              <Button label={t('item.confirm')} block disabled={!ready.ok} loading={patch.isPending} onPress={() => confirmIt(true)} />
-            </View>
-          ) : (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Icon name="ui-crown" size={26} /><Text weight={800}>{leaderName}</Text><InfoTip align="left" tip={t('item.leaderDecides', { name: leaderName })} /></View>
-          )
-        ) : isLeader ? (
+          <Button label={t('item.confirm')} block disabled={!hasTime(item)} loading={patch.isPending} onPress={() => confirmIt(true)} />
+        ) : (
           <Button label={t('item.toIdea')} variant="ghost" block onPress={() => confirmIt(false)} />
-        ) : null}
+        )}
       </View>
 
       <Meta style={{ textAlign: 'center', marginTop: 18 }}>
         {t('item.lastEdited', { name: person(item.editedBy)?.name ?? '?', ago: relTime(item.editedAt, t) })}
       </Meta>
-      {!locked ? <View style={{ flexDirection: 'row', marginTop: 12 }}><BentoAction danger label={t('item.remove')} onPress={remove} /></View> : null}
+      <View style={{ flexDirection: 'row', marginTop: 12 }}><BentoAction danger label={t('item.remove')} onPress={remove} /></View>
     </View>
   );
 }

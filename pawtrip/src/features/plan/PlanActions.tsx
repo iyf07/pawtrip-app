@@ -15,12 +15,11 @@ import { isLive } from './model';
 export function PlanActions() {
   const { t } = useT();
   const toast = useToast();
-  const { trip, isLeader, items } = useTripCtx();
+  const { trip, items } = useTripCtx();
   const clear = useClearPlan(trip.id);
   const [ask, setAsk] = useState(false);
   const [ai, setAi] = useState(false);
   const planned = items.filter((i) => isLive(i) && i.confirmed).length;
-  if (!isLeader) return null;
 
   return (
     <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 8, paddingTop: 8 }}>

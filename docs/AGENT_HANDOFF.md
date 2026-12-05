@@ -1356,3 +1356,8 @@ Redrew stop, stay and idea pins in a matching silhouette. Stop keeps a clear num
 
 ### later 102 (Claude)
 - Plan page: the day-change scroll effect also scrolled the OUTER page to the first entry's pixel offset while the box was folded, which pushed the to-do list's first line out of view. Folded → outer scroll stays at 0; only the open timeline scrolls to the first entry. Moved the effect below `useDayBox`. Not seen in the browser (no trip data on the test accounts).
+
+### later 103 (Claude)
+- Address search: Search Box now lists businesses by name (types poi,address,street,place,locality, limit 10, 2-char minimum, scrollable list).
+- Stays have check-in / check-out times (new `items.check_in_min`/`check_out_min`, defaults 15:00 / 11:00; migration 20261205160000), edited in the add sheet and item detail.
+- Approval system removed: migration 20261205170000 drops the leader rules in `items_guard`; the app no longer locks confirmed items or hides confirm / back-to-idea / delete / AI / clear-plan / drag for non-leaders. "Add to plan" only needs a time. Trip-level leader powers (members, groups, invite, move trip dates) are unchanged. Not seen in the browser.

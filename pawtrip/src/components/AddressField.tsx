@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
 import { Field } from '@/components/ui/Field';
 import { Meta, Text } from '@/components/ui/Text';
@@ -30,7 +30,7 @@ export function AddressField({ label, value, onChangeText, onPick, near, placeho
   const [typed, setTyped] = useState(false); // only suggest while the user is typing, not for a saved value
 
   useEffect(() => {
-    if (!typed || value.trim().length < 3) return;
+    if (!typed || value.trim().length < 2) return;
     const ctl = new AbortController();
     const id = setTimeout(() => {
       searchAddresses(value, { lat: near.lat, lon: near.lon }, lang, ctl.signal)
@@ -61,7 +61,7 @@ export function AddressField({ label, value, onChangeText, onPick, near, placeho
         onBlur={onBlur}
       />
       {shown.length > 0 ? (
-        <View style={{ marginTop: 6, borderRadius: 12, overflow: 'hidden', borderWidth: 2, borderColor: th.line }}>
+        <View style={{ marginTop: 6, borderRadius: 12, overflow: 'hidden', borderWidth: 2, borderColor: th.line, maxHeight: 340 }}><ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled">
           {shown.map((h, i) => (
             <Pressable
               key={h.id}
@@ -78,7 +78,7 @@ export function AddressField({ label, value, onChangeText, onPick, near, placeho
               <Meta numberOfLines={1}>{h.label}</Meta>
             </Pressable>
           ))}
-        </View>
+        </ScrollView></View>
       ) : null}
     </View>
   );

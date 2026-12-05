@@ -23,7 +23,7 @@ export function PlanBoxes({ width }: { width: number }) {
   const { t } = useT();
   const th = useTheme();
   const toast = useToast();
-  const { trip, isLeader, items } = useTripCtx();
+  const { trip, items } = useTripCtx();
   const clear = useClearPlan(trip.id);
   const [ai, setAi] = useState(false);
   const [ask, setAsk] = useState(false);
@@ -35,8 +35,8 @@ export function PlanBoxes({ width }: { width: number }) {
   const boxes: { key: string; icon: IconName; label: string; tone: Tone; color: string; transform?: boolean; onPress: () => void }[] = [
     { key: 'map', icon: 'pin-stop', label: t('tab.map'), tone: 'mint', color: th.softMint, transform: true, onPress: () => go('map') },
     { key: 'group', icon: 'tab-members', label: t('tab.group'), tone: 'squad', color: th.squad, transform: true, onPress: () => go('group') },
-    ...(isLeader ? [{ key: 'ai', icon: 'tab-plan' as IconName, label: t('plan.ai.title'), tone: 'peach' as Tone, color: th.peach, onPress: () => setAi(true) }] : []),
-    ...(isLeader && planned > 0 ? [{ key: 'clear', icon: 'tab-ideas' as IconName, label: t('plan.clearAll'), tone: 'peach' as Tone, color: th.peach, onPress: () => setAsk(true) }] : []),
+    ...(true ? [{ key: 'ai', icon: 'tab-plan' as IconName, label: t('plan.ai.title'), tone: 'peach' as Tone, color: th.peach, onPress: () => setAi(true) }] : []),
+    ...(planned > 0 ? [{ key: 'clear', icon: 'tab-ideas' as IconName, label: t('plan.clearAll'), tone: 'peach' as Tone, color: th.peach, onPress: () => setAsk(true) }] : []),
   ];
   const { col: w, row: h } = bentoUnits(width - 32); // the same 1×1 as the circle and home pages
   return (

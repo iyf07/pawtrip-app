@@ -63,7 +63,9 @@ export function DayChips({ days, value, onChange, disabled }: { days: string[]; 
   );
 }
 
-export type When = { day: number | null; start: number; end: number; stayTo: number | null };
+export type When = { day: number | null; start: number; end: number; stayTo: number | null; /** a stay's check-in and check-out time of day */ checkIn: number; checkOut: number };
+export const CHECK_IN = 15 * 60;
+export const CHECK_OUT = 11 * 60;
 
 /** Day + start/end for a normal item, or check-in / check-out days for a stay. */
 export function WhenFields({ days, when, stay, onChange, disabled }: { days: string[]; when: When; stay: boolean; onChange: (w: When) => void; disabled?: boolean }) {
@@ -80,6 +82,10 @@ export function WhenFields({ days, when, stay, onChange, disabled }: { days: str
           →
         </Text>
         <DayChips days={days} value={when.stayTo} disabled={disabled} onChange={(i) => onChange({ ...when, stayTo: Math.max(i, from) })} />
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <TimeField label={t('add.checkIn')} value={when.checkIn} disabled={disabled} onChange={(m) => onChange({ ...when, checkIn: m })} />
+          <TimeField label={t('add.checkOut')} value={when.checkOut} disabled={disabled} onChange={(m) => onChange({ ...when, checkOut: m })} />
+        </View>
       </View>
     );
   }

@@ -404,7 +404,6 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 ### 8.2 Active work (claims) — add a row when you start, delete it when you finish
 | Since | Agent | What | Files / area | Status |
 |---|---|---|---|---|
-| 2026-12-05 | Codex | Circle navigation icon refresh | nav-circle assets | In progress |
 
 ### 8.3 Rules
 - **Pull before you start, push small and often**; if `git push` is rejected, rebase and re-check, never force-push.
@@ -1185,3 +1184,6 @@ Redrew `tab-plan` as a calendar with a paw-shaped selected date and removed its 
 
 ### 2026-12-05 (Codex) — trip members icon
 Redrew `tab-members` with the paw integrated into a shirt and removed monochrome tint; original `/Users/ivan/workplace/icons/2026-12-05-trip-icons/tab-members.png`. Browser preview at 24/48/64px and tsc/ESLint passed. Continue navigation and trip-page icons; scales paused. Claim released.
+
+### 2026-12-05 (Codex) — circle navigation icon
+Refreshed `nav-circle` as a group around a table with an integrated paw; original `/Users/ivan/workplace/icons/2026-12-05-nav/nav-circle.png`. Compared with navigation icons in browser at 24/48/64px; tsc and ESLint passed. Continue navigation and trip icons; scales paused. Claim released.

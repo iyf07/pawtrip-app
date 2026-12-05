@@ -22,7 +22,7 @@ import { SwipeRow } from '@/components/ui/SwipeRow';
 import { ConfirmSheet } from '@/components/ui/Sheet';
 import { goBackTo } from '@/lib/nav';
 import { BentoAction, BentoCard, RoundButton } from '@/features/circle/Bento';
-import { isTransforming, runContainerReturn, setContainerTransformTarget } from '@/lib/container-transform';
+import { TransformBox, clearContainerOrigin, isTransforming, runContainerReturn, setContainerTransformTarget } from '@/lib/container-transform';
 
 /** 我的伙伴: people you often travel with. Adding one needs their yes. */
 export function BuddiesScreen() {
@@ -41,6 +41,17 @@ export function BuddiesScreen() {
   const remove = useRemoveBuddy();
   const [askRemove, setAskRemove] = useState<Buddy | null>(null);
   const listRef = useRef<ComponentRef<typeof View>>(null);
+  const [detailEl, setDetailEl] = useState<ComponentRef<typeof View> | null>(null);
+  const detailOpen = !!friend && !!selected;
+  // the friend's page: the row's colour settles onto the page body (or, reached another way, forgets the row)
+  useEffect(() => {
+    if (!detailOpen) return;
+    if (!isTransforming()) { clearContainerOrigin('friend'); return; }
+    const id = setInterval(() => {
+      detailEl?.measureInWindow((x, y, w, h) => { if (w > 0 && h > 0) { setContainerTransformTarget({ x, y, width: w, height: h }); clearInterval(id); } });
+    }, 40);
+    return () => clearInterval(id);
+  }, [detailOpen, detailEl]);
 
   useEffect(() => {
     if (friend || buddies.isPending || !isTransforming()) return;
@@ -75,8 +86,8 @@ export function BuddiesScreen() {
   );
 
   if (friend && selected) return (
-    <Screen nav size={wide ? "wide" : "narrow"} top={<Header title={t('friend.home', { name: selected.name })} titleSize={width < 360 ? 20 : undefined} left={<BackButton label={t('nav.back')} onPress={() => goBackTo('/friends')} />} />}>
-      <FriendSheet buddy={selected} onClose={() => goBackTo('/friends')} onRemove={(b) => remove.mutate(b.userId)} />
+    <Screen nav size={wide ? "wide" : "narrow"} top={<Header title={t('friend.home', { name: selected.name })} titleSize={width < 360 ? 20 : undefined} left={<BackButton label={t('nav.back')} onPress={() => runContainerReturn('friend', () => goBackTo('/friends'))} />} />}>
+      <View ref={setDetailEl} collapsable={false}><FriendSheet buddy={selected} onClose={() => goBackTo('/friends')} onRemove={(b) => remove.mutate(b.userId)} /></View>
       <AddFriendSheet visible={addingVisible} onClose={closeAdd} />
       <ConfirmSheet visible={askRemove !== null} title={t('friend.removeConfirm')} body={t('friend.removeBody', { name: askRemove?.name ?? '' })} confirmLabel={t('bd.removeFriend')} danger
         onConfirm={() => { const b = askRemove; setAskRemove(null); if (b) remove.mutate(b.userId); }} onClose={() => setAskRemove(null)} />
@@ -118,8 +129,8 @@ export function BuddiesScreen() {
           ) : null}
           {mine.length > 0 ? <BentoCard index={incoming.length} tone="periwinkle">
             {mine.map((b, i) => (
-              <Reveal key={b.userId} index={incoming.length + i}><SwipeRow enabled={b.status === 'accepted'} radius={0} onTrigger={() => setAskRemove(b)}><View style={{ backgroundColor: th.periwinkle }}><Pressable
-                onPress={() => openBuddy(b)}
+              <Reveal key={b.userId} index={incoming.length + i}><SwipeRow enabled={b.status === 'accepted'} radius={0} onTrigger={() => setAskRemove(b)}><View style={{ backgroundColor: th.periwinkle }}><TransformBox tkey="friend" color={th.periwinkle}>{(open) => <Pressable
+                onPress={() => open(() => openBuddy(b))}
                 accessibilityRole="button"
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderTopWidth: i ? 1.5 : 0, borderStyle: 'dashed', borderColor: th.line }}>
                 <Avatar id={b.userId} name={b.name} url={b.avatar} size={44} />
@@ -141,7 +152,7 @@ export function BuddiesScreen() {
                   </View>
                 ) : null}
                 <Text plain color="muted" size={22} weight={800}>›</Text>
-              </Pressable></View></SwipeRow></Reveal>
+              </Pressable>}</TransformBox></View></SwipeRow></Reveal>
             ))}
           </BentoCard> : null}
           {mine.length === 0 ? <BentoAction icon={<Icon name="tab-members" size={40} />} label={t('bd.addTitle')} onPress={() => setAdding(true)} /> : null}

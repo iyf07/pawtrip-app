@@ -7,7 +7,7 @@ type Rect = { x: number; y: number; width: number; height: number; color: string
 let listener: ((r: Rect, go: () => void) => void) | null = null;
 let active = false;
 let target: { x: number; y: number; width: number; height: number } | null = null;
-export type TransformKey = 'family' | 'friends' | 'dog' | 'trip' | 'map' | 'ideas' | 'group';
+export type TransformKey = 'family' | 'friends' | 'friend' | 'dog' | 'trip' | 'map' | 'ideas' | 'group';
 const origins: Partial<Record<TransformKey, Rect>> = {};
 const destinations: Partial<Record<TransformKey, Rect>> = {};
 let currentKey: TransformKey | undefined;

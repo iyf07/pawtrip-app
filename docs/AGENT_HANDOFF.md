@@ -1263,3 +1263,6 @@ Plan page box: folded it is only a to-do list (home-style lines: dot, time range
 
 ### 2026-12-05 (Codex) — mascot reference and trip study
 After the user praised the character study and said continue, saved it as `docs/mascot/character-sheet.png`, recorded a character lock in `docs/mascot-brief.md`, and generated a trip empty-state concept `docs/mascot/empty-trips-study.png`. Relative size is artistic interpretation, not a user-provided fact. No app integration or mascot deployment yet. Other agents had unrelated ongoing edits; do not disturb them. Claim released.
+
+### later 82 (Claude)
+`DayWindow` only mounts the timeline grid while the box is open or animating (it follows the unfold value), so the folded box is the to-do list alone.

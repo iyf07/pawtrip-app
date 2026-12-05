@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { PageSkeleton } from '@/components/ui/Skeleton';
 import { Card } from '@/components/ui/Card';
-import { BentoCard } from '@/features/circle/Bento';
+import { BentoCard, RoundButton } from '@/features/circle/Bento';
 import { useTripTone } from '@/features/trip/tone';
 import { useTransformTarget } from '@/lib/container-transform';
 import { Meta, Text } from '@/components/ui/Text';
@@ -27,7 +27,7 @@ export default function Ideas() {
   const { t } = useT();
   const th = useTheme();
   const toast = useToast();
-  const { trip, items, itemsLoading, itemsError, refetchItems } = useTripCtx();
+  const { trip, items, itemsLoading, itemsError, refetchItems, addItem } = useTripCtx();
   const setDeleted = useSetDeleted(trip.id);
   const [deletedOpen, setDeletedOpen] = useState(false);
   const tone = useTripTone(trip.status);
@@ -69,6 +69,7 @@ export default function Ideas() {
           <Text weight={800} size={20} style={{ marginTop: 18 }}>
             {t('ideas.empty.title')}
           </Text>
+          <View style={{ marginTop: 18 }}><RoundButton tone={tone.tone} label={t('add.newIdea')} onPress={() => addItem({ origin: 'idea' })} /></View>
         </View>
       ) : (
         null

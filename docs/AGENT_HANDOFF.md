@@ -1386,3 +1386,6 @@ Regenerated hiking, camping, beaches and wildlife individually, checked alongsid
 
 ### later 109 (Claude)
 - Item detail: "xxx 最后编辑于" line removed; button "确定加入计划" → "加入计划" (en "Add to plan").
+
+### later 110 (Claude)
+- Empty ideas page now has a plus (add idea) under the mascot, so it is not a dead end. Note for QA: `npm run web` points at local Supabase (`.env.development.local`) and the cloud `id-login` function only allows the pawtrip.expo.app origin (CORS), so cloud test accounts cannot sign in from localhost.

@@ -1187,3 +1187,6 @@ Redrew `tab-members` with the paw integrated into a shirt and removed monochrome
 
 ### 2026-12-05 (Codex) — circle navigation icon
 Refreshed `nav-circle` as a group around a table with an integrated paw; original `/Users/ivan/workplace/icons/2026-12-05-nav/nav-circle.png`. Compared with navigation icons in browser at 24/48/64px; tsc and ESLint passed. Continue navigation and trip icons; scales paused. Claim released.
+
+### later 66 (Claude)
+Circle squad rows: at most 2 people + 2 dogs then "+N", each in a fixed-width slot (even with no dogs) so every squad name starts at the same x. The family tile keeps 5 + 5.

@@ -76,26 +76,29 @@ export default function Circle() {
   const groupRow = (sq: (typeof groups)[number], from: 'family' | 'squads' = 'family', showName = true) => {
     const people = sq.members.filter((m) => m.status === 'accepted');
     const pets = dogsOf(sq);
+    const cap = showName ? 2 : MAX; // a squad row is narrow: two faces and a +N, every row the same width so the names line up
+    const slot = (n: number) => 30 + n * (30 + faceOverlap(30)); // width of n+1 overlapping faces
+    const fixed = showName ? slot(cap) : undefined;
     return (
       <Pressable key={sq.id} onPress={() => openFamily(sq.id, from)} accessibilityRole="button" accessibilityLabel={sq.name} style={{ height: SQUAD_ROW - 4, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          {people.slice(0, MAX).map((m, i) => (
+        <View style={{ flexDirection: 'row', alignItems: 'center', width: fixed }}>
+          {people.slice(0, cap).map((m, i) => (
             <View key={m.userId} style={{ marginLeft: i === 0 ? 0 : faceOverlap(30) }}><Avatar id={m.userId} name={m.name} url={m.avatar} size={30} /></View>
           ))}
-          {people.length > MAX ? (
+          {people.length > cap ? (
             <View style={{ marginLeft: faceOverlap(30), minWidth: 30, height: 30, borderRadius: 15, paddingHorizontal: 6, backgroundColor: 'rgba(255,255,255,0.75)', borderWidth: 2, borderColor: th.card, alignItems: 'center', justifyContent: 'center' }}>
-              <Text plain weight={800} size={13} style={{ color: th.onTint }}>+{people.length - MAX}</Text>
+              <Text plain weight={800} size={13} style={{ color: th.onTint }}>+{people.length - cap}</Text>
             </View>
           ) : null}
         </View>
-        {pets.length > 0 ? (
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            {pets.slice(0, MAX).map((d, i) => (
+        {pets.length > 0 || showName ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', width: fixed }}>
+            {pets.slice(0, cap).map((d, i) => (
               <View key={d.id} style={{ marginLeft: i === 0 ? 0 : faceOverlap(30) }}><DogAvatar url={d.photo_url} size={30} border={2} /></View>
             ))}
-            {pets.length > MAX ? (
+            {pets.length > cap ? (
               <View style={{ marginLeft: faceOverlap(30), minWidth: 30, height: 30, borderRadius: 15, paddingHorizontal: 6, backgroundColor: 'rgba(255,255,255,0.75)', borderWidth: 2, borderColor: th.card, alignItems: 'center', justifyContent: 'center' }}>
-                <Text plain weight={800} size={13} style={{ color: th.onTint }}>+{pets.length - MAX}</Text>
+                <Text plain weight={800} size={13} style={{ color: th.onTint }}>+{pets.length - cap}</Text>
               </View>
             ) : null}
           </View>

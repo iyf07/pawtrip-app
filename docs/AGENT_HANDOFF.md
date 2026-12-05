@@ -1335,3 +1335,6 @@ Regenerated vegetarian, vegan, gluten-free, dairy-free, nut-allergy, halal and k
 
 ### later 97 (Claude)
 - Family/squad members are tappable: me → /profile, an accepted friend → their friend page; other members (not friends) have no page yet (needs a profile RPC for non-friends). Not seen in the browser.
+
+### later 98 (Claude)
+- Item detail: removed the status caption ("还是想法，大家商量好再确定") and the ready-checklist (定好时间/填好地址…, the confirm button stays disabled until ready); delete is a `BentoAction danger` like sign-out; emoji removed from "确定加入计划". Not seen in the browser.

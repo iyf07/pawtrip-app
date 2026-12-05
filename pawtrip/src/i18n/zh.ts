@@ -201,7 +201,7 @@ export const zh = {
   "st.idea": "想法",
   "item.isPlanned": "已确定，在计划里",
   "item.isIdea": "还是想法，大家商量好再确定",
-  "item.confirm": "✅ 确定加入计划",
+  "item.confirm": "确定加入计划",
   "item.toIdea": "改回想法",
   "toast.confirmed": "「{name}」已确定",
   "toast.toIdea": "已改回想法",

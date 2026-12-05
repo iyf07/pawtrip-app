@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/Button';
 import { Chip, Segmented } from '@/components/ui/Chip';
 import { Field } from '@/components/ui/Field';
 import { Sheet } from '@/components/ui/Sheet';
+import { BentoAction } from '@/features/circle/Bento';
 import { Meta, Text, fontStyle } from '@/components/ui/Text';
 import { useToast } from '@/components/ui/Toast';
 import { CAT_COLORS, type CatKey } from '@/constants/theme';
@@ -240,7 +241,6 @@ function Detail({ item }: { item: ItemView }) {
             {t(item.confirmed ? 'st.planned' : 'st.idea')}
           </Text>
         </View>
-        <Meta style={{ flex: 1 }}>{t(item.confirmed ? 'item.isPlanned' : 'item.isIdea')}</Meta>
       </View>
 
       {conflicts.map((o) => alert(th.dangerBg, t('item.overlap', { name: o.title, min: overlapMin(item, o) }), 'ui-warning'))}
@@ -424,14 +424,6 @@ function Detail({ item }: { item: ItemView }) {
         {!item.confirmed ? (
           isLeader ? (
             <View>
-              {!ready.ok ? (
-                <View style={{ marginBottom: 10 }}>
-                  {ready.time ? <Meta>• {t('chk.time')}</Meta> : null}
-                  {ready.addr ? <Meta>• {t('chk.addr')}</Meta> : null}
-                  {ready.peoplePending ? <Meta>• {t('chk.people', { n: ready.peoplePending })}</Meta> : null}
-                  {ready.dogsPending ? <Meta>• {t('chk.dogs', { n: ready.dogsPending })}</Meta> : null}
-                </View>
-              ) : null}
               <Button label={t('item.confirm')} block disabled={!ready.ok} loading={patch.isPending} onPress={() => confirmIt(true)} />
             </View>
           ) : (
@@ -445,7 +437,7 @@ function Detail({ item }: { item: ItemView }) {
       <Meta style={{ textAlign: 'center', marginTop: 18 }}>
         {t('item.lastEdited', { name: person(item.editedBy)?.name ?? '?', ago: relTime(item.editedAt, t) })}
       </Meta>
-      {!locked ? <Button label={t('item.remove')} variant="danger" block loading={del.isPending} onPress={remove} style={{ marginTop: 12 }} /> : null}
+      {!locked ? <View style={{ flexDirection: 'row', marginTop: 12 }}><BentoAction danger label={t('item.remove')} onPress={remove} /></View> : null}
     </View>
   );
 }

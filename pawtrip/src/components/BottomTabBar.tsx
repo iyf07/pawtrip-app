@@ -4,7 +4,6 @@ import { PressScale } from '@/components/ui/PressScale';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, type IconName } from '@/components/ui/Icon';
-import { Text } from '@/components/ui/Text';
 import { useTabGrow } from '@/components/useTabGrow';
 import { MAX_WIDTH } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -34,12 +33,9 @@ function BottomTabItem({ tab, on, onPress, memoryKey }: { tab: BottomTab; on: bo
   const { flex, scale } = useTabGrow(on, memoryKey);
   return (
     <Animated.View style={{ flex, minWidth: 0, transform: [{ scale }] }}>
-      <PressScale onPress={onPress} accessibilityRole="tab" accessibilityState={{ selected: on }}
+      <PressScale onPress={onPress} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={tab.label}
         style={{ minHeight: 54, borderRadius: 18, alignItems: 'center', justifyContent: 'center', gap: 2, backgroundColor: on ? th.gold : 'transparent' }}>
-        <Icon name={tab.icon} size={26} />
-        <Text weight={800} size={12} color={on ? 'onGold' : 'muted'} numberOfLines={1}>
-          {tab.label}
-        </Text>
+        <Icon name={tab.icon} size={30} />
       </PressScale>
     </Animated.View>
   );

@@ -25,6 +25,8 @@ const INTEREST_ICONS: Record<string, IconName> = {
   viewpoints: 'int-viewpoints', food: 'cat-food', cafes: 'cat-coffee',
   dessert: 'int-dessert', breweries: 'int-breweries', wineries: 'cat-drinks',
   shopping: 'cat-shopping', fun: 'cat-fun',
+  outdoors: 'cat-outdoors', sights: 'cat-sights', coffee: 'cat-coffee', drinks: 'cat-drinks', // legacy broad picks
+
 };
 
 export function InterestIcon({ interest, size = 24 }: { interest: string; size?: number }) {

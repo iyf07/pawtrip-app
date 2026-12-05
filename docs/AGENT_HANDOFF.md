@@ -404,6 +404,7 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 ### 8.2 Active work (claims) — add a row when you start, delete it when you finish
 | Since | Agent | What | Files / area | Status |
 |---|---|---|---|---|
+| 2026-12-05 | Codex | Ten activity and outdoor icons | cat-outdoors/coffee/drinks/fun/stay/transit/food and int-beaches/camping/hiking assets | In progress |
 
 ### 8.3 Rules
 - **Pull before you start, push small and often**; if `git push` is rejected, rebase and re-check, never force-push.
@@ -1190,3 +1191,6 @@ Refreshed `nav-circle` as a group around a table with an integrated paw; origina
 
 ### later 66 (Claude)
 Circle squad rows: at most 2 people + 2 dogs then "+N", each in a fixed-width slot (even with no dogs) so every squad name starts at the same x. The family tile keeps 5 + 5.
+
+### later 67 (Claude)
+Nav bars (phone `NavBar`, `BottomTabBar`) are icon-only (labels stay as accessibility labels; icons 30 px). Family interest tiles were blank for legacy codes (outdoors, sights, coffee, drinks): added to `InterestIcon`. Family/squad detail header: title "家庭"/"小队" plus the name as a smaller subtitle. Edit mode no longer has an add-dog tile; squads' "add my dogs" moved into the squad plus menu (`SquadDogsSheet` now lives in `FamilyScreen`).

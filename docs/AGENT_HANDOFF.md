@@ -112,6 +112,10 @@ Collections are plural, one item adds `[id]`: `/` (trip list), `/trips/new`, `/t
 
 ## 5. Decisions (append; never silently rewrite — mark old ones "superseded by …")
 
+- 2026-12-05: User selected the lake icon with a mint paw and ripples (`exec-f7d9e1b0-4cbe-4a97-9123-1fe73c107009.png`); use this exact image.
+
+- 2026-12-05: User paused all five-level scale icon redesigns; continue non-scale icons first.
+
 - 2026-12-03: User selected pizza `exec-ca778d23-ab98-4fdc-8dcd-5d087ce76938.png` and pasta `exec-cb35c6cf-96aa-44cf-a727-359f1b606cf1.png` explicitly; those images supersede later variants.
 
 - 2026-12-03: User rejected isolated red pizza dots and requested burger height between prior versions and more natural spaghetti sauce; paw size stays medium.
@@ -398,19 +402,6 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 ### 8.2 Active work (claims) — add a row when you start, delete it when you finish
 | Since | Agent | What | Files / area | Status |
 |---|---|---|---|---|
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 ### 8.3 Rules
 - **Pull before you start, push small and often**; if `git push` is rejected, rebase and re-check, never force-push.
@@ -1171,3 +1162,9 @@ Redrew shopping bag, sightseeing camera and viewpoints binoculars in natural col
 
 ### 2026-12-04 (Codex) — walking preference icons and header repair
 Redrew all five walking levels sequentially as natural tan footwear, with a car cue for level 1 and increasingly rugged shoes; original images `/Users/ivan/workplace/icons/2026-12-04-walking/` and refined level 1 in `2026-12-04-walking-refined/`. Compared them in browser at 24/64px. The prior lint cleanup in `734e85c` accidentally removed `Header`'s still-needed theme variable due to concurrent changes; restored it in `c193dbd`, and reran tsc and eslint successfully. Deployed Expo `zfrpy9zbst`, verified production bundle and sign-in page load. Existing local Metro server still reported unknown module; no unrelated service restarted. Claim released; other non-mascot icon groups remain.
+
+### 2026-12-05 (Codex) — pause scale icon redesign
+User asked to pause five-level scale icons. Existing noise icons had already been committed and deployed by another agent (377ae99); no further scale changes were made. Explored a lake interest icon, but generated variants did not meet the integrated-paw and scale requirements, so no assets were replaced or deployed. Next: continue non-scale icons with an integrated medium paw. Claim released.
+
+### 2026-12-05 (Codex) — user-selected lake icon
+Installed the lake icon explicitly chosen by the user; original saved in `/Users/ivan/workplace/icons/2026-12-05-lake-approved/`. Cleaned 512/1024 assets, inspected 24/48/64px browser preview alongside nearby interests; tsc and ESLint passed. Scale redesign remains paused. Claim released.

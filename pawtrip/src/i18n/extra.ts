@@ -85,6 +85,9 @@ export const zhExtra = {
   'dog.home': '{name}的主页',
   'dog.basic': '基本资料',
   'dog.preferences': '{name}的旅行偏好',
+  'friend.travelStyle': '{name}的旅行偏好',
+  'friend.interestsOf': '{name}的兴趣',
+  'friend.dietOf': '{name}的忌口',
 
   'pf.tab.style': '偏好',
   'pf.tab.interests': '兴趣',
@@ -722,6 +725,9 @@ export const enExtra: Record<keyof typeof zhExtra, string> = {
   'dog.home': '{name}’s profile',
   'dog.basic': 'Basic details',
   'dog.preferences': '{name}’s travel preferences',
+  'friend.travelStyle': '{name}’s travel preferences',
+  'friend.interestsOf': '{name}’s interests',
+  'friend.dietOf': '{name}’s dietary needs',
 
   'pf.tab.style': 'Preferences',
   'pf.tab.interests': 'Interests',

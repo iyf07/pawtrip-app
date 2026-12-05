@@ -404,6 +404,7 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 ### 8.2 Active work (claims) — add a row when you start, delete it when you finish
 | Since | Agent | What | Files / area | Status |
 |---|---|---|---|---|
+| 2026-12-05 | Codex | Premium v2 ten action icons | ui-pencil/camera/copy/share/clock/note/chat/key/zoom/trash assets | In progress |
 
 ### 8.3 Rules
 - **Pull before you start, push small and often**; if `git push` is rejected, rebase and re-check, never force-push.
@@ -1211,3 +1212,6 @@ Test data: each testing family trimmed to at most 4 dogs (26 extra dogs deleted;
 
 ### 2026-12-05 (Codex) — ten navigation and interest icons
 Redrew `nav-notifications`, `int-breweries`, `int-museums`, `int-markets`, `int-wildlife`, `int-water_sports`, `int-workshops`, `int-spa`, `int-live_music`, and `int-amusement`; removed notification icon tint. Originals `/Users/ivan/workplace/icons/2026-12-05-interest-ten/`. These files were swept into concurrent commit `bd0cb42`. Inspected a 24/48/64px browser preview; tsc and ESLint passed. Continue remaining icons; scales paused. Claim released.
+
+### later 72 (Claude)
+Friend page: card titles are "<name>的旅行偏好 / 兴趣 / 忌口" (`friend.travelStyle`, `friend.interestsOf`, `friend.dietOf`); the friendship/relationship card (since, days, relation chips and proposals) is removed from the UI. The relation API hooks and DB stay, unused by this page.

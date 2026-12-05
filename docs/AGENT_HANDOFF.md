@@ -206,6 +206,8 @@ All icons are to be redone/checked against `docs/icon-style-rules.md` (rules 1�
 
 ## 6. State of the project (update whenever it changes)
 
+- 2026-12-04: Zoom, warning and crown icons were redrawn and deployed to Expo `5s2rsewzxf`, app commit `74b8c8a`. The deployment URL serves the expected bundle; production domain returned a different bundle after promotion, so production sync is unverified.
+
 - 2026-12-04: Key, note and chat action icons redrawn and rendered in colour; deployed to Expo `pbcri6ip0j`, app commit `b37b100`, production served the exported bundle. Remaining action icons still need work.
 
 - 2026-12-04: Camera, clock and trash action icons redrawn and rendered without monochrome tint; deployed to Expo `tn92w5t94u`, app commit `f76616c`, production served the exported bundle. Remaining action icons still need work.
@@ -390,7 +392,7 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 ### 8.2 Active work (claims) — add a row when you start, delete it when you finish
 | Since | Agent | What | Files / area | Status |
 |---|---|---|---|---|
-| 2026-12-04 | Codex | Redesign zoom/warning/crown action icons | ui icon assets, Icon.tsx | In progress |
+| 2026-12-04 | Codex | Redesign save/discard/invite action icons | ui icon assets, Icon.tsx | In progress |
 
 
 
@@ -1148,4 +1150,8 @@ Regenerated camera, clock and trash sequentially with integrated peach paws; ori
 ### 2026-12-04 (Codex) — action icons batch 3
 Generated key, note and chat one by one with integrated peach paws; originals `/Users/ivan/workplace/icons/2026-12-04-actions-3/`. Removed monochrome tint for these three, checked local app, tsc and ESLint passed. Deployed Expo `pbcri6ip0j`, app commit `b37b100`; verified production bundle. Continuing action icons.
 - later 37: trip sections (plan/map/ideas/group) switch with a 260 ms fade (`animation: 'fade'` + timing spec on the trip `Tabs`), like the main tabs. The bottom bar on phone is unchanged (hidden on the plan page).
+- later 39 (user): tapping a trip card (trips list) or the 地图/想法/成员 boxes (plan page) grows that card's colour over the screen first (`TransformBox` in `lib/container-transform.tsx`); no shrink-back on return yet.
 - later 38 (user): the phone's bottom tab bar on trip pages is gone; sections are reached from the plan page's boxes (desktop: the shell column). `BottomTabBar` is now unused by the trip layout.
+
+### 2026-12-04 (Codex) — action icons batch 4
+Generated zoom, warning and crown one by one with integrated peach paws; originals `/Users/ivan/workplace/icons/2026-12-04-actions-4/`. Removed their monochrome tint; local app inspected, tsc and ESLint passed. Deployed Expo `5s2rsewzxf`, app commit `74b8c8a`; deployment URL served the expected bundle but production domain returned a different bundle. Continuing action icons.

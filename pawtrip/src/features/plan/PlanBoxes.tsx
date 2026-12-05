@@ -11,6 +11,7 @@ import { BENTO_GAP, bentoUnits, Tile, type Tone } from '@/features/circle/Bento'
 import { useTripCtx } from '@/features/trip/TripContext';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
+import { TransformBox } from '@/lib/container-transform';
 
 import { PlanAISheet } from './PlanAISheet';
 import { isLive } from './model';
@@ -27,24 +28,28 @@ export function PlanBoxes({ width }: { width: number }) {
   const planned = items.filter((i) => isLive(i) && i.confirmed).length;
   const go = (name: 'map' | 'ideas' | 'group') => router.navigate({ pathname: `/trips/[id]/${name}`, params: { id: trip.id } });
 
-  const boxes: { key: string; icon: IconName; label: string; tone: Tone; onPress: () => void }[] = [
-    { key: 'add', icon: 'tab-plan', label: t('add.title'), tone: 'peach', onPress: () => addItem({ origin: 'plan', day, start: 600, end: 660 }) },
-    { key: 'map', icon: 'pin-stop', label: t('tab.map'), tone: 'mint', onPress: () => go('map') },
-    { key: 'ideas', icon: 'tab-ideas', label: t('tab.ideas'), tone: 'lime', onPress: () => go('ideas') },
-    { key: 'group', icon: 'tab-members', label: t('tab.group'), tone: 'apricot', onPress: () => go('group') },
-    ...(isLeader ? [{ key: 'ai', icon: 'tab-plan' as IconName, label: t('plan.ai.title'), tone: 'peach' as Tone, onPress: () => setAi(true) }] : []),
-    ...(isLeader && planned > 0 ? [{ key: 'clear', icon: 'tab-ideas' as IconName, label: t('plan.clearAll'), tone: 'peach' as Tone, onPress: () => setAsk(true) }] : []),
+  const boxes: { key: string; icon: IconName; label: string; tone: Tone; color: string; transform?: boolean; onPress: () => void }[] = [
+    { key: 'add', icon: 'tab-plan', label: t('add.title'), tone: 'peach', color: th.peach, onPress: () => addItem({ origin: 'plan', day, start: 600, end: 660 }) },
+    { key: 'map', icon: 'pin-stop', label: t('tab.map'), tone: 'mint', color: th.softMint, transform: true, onPress: () => go('map') },
+    { key: 'ideas', icon: 'tab-ideas', label: t('tab.ideas'), tone: 'lime', color: th.lime, transform: true, onPress: () => go('ideas') },
+    { key: 'group', icon: 'tab-members', label: t('tab.group'), tone: 'apricot', color: th.apricot, transform: true, onPress: () => go('group') },
+    ...(isLeader ? [{ key: 'ai', icon: 'tab-plan' as IconName, label: t('plan.ai.title'), tone: 'peach' as Tone, color: th.peach, onPress: () => setAi(true) }] : []),
+    ...(isLeader && planned > 0 ? [{ key: 'clear', icon: 'tab-ideas' as IconName, label: t('plan.clearAll'), tone: 'peach' as Tone, color: th.peach, onPress: () => setAsk(true) }] : []),
   ];
   const { col: w, row: h } = bentoUnits(width - 32); // the same 1×1 as the circle and home pages
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: BENTO_GAP, marginTop: 20 }}>
       {boxes.map((b, i) => (
-        <Tile key={b.key} index={i} width={w} height={h} tone={b.tone} accessibilityLabel={b.label} onPress={b.onPress}>
-          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 8 }}>
-            <Icon name={b.icon} size={40} />
-            <Text weight={800} size={13} numberOfLines={1} style={{ color: th.onTint }}>{b.label}</Text>
-          </View>
-        </Tile>
+        <TransformBox key={b.key} color={b.color} width={w} height={h}>
+          {(open) => (
+            <Tile index={i} width={w} height={h} tone={b.tone} accessibilityLabel={b.label} onPress={b.transform ? () => open(b.onPress) : b.onPress}>
+              <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 8 }}>
+                <Icon name={b.icon} size={40} />
+                <Text weight={800} size={13} numberOfLines={1} style={{ color: th.onTint }}>{b.label}</Text>
+              </View>
+            </Tile>
+          )}
+        </TransformBox>
       ))}
       <PlanAISheet visible={ai} onClose={() => setAi(false)} />
       <ConfirmSheet visible={ask} title={t('plan.clear.title')} body={t('plan.clear.body', { n: planned })} confirmLabel={t('plan.clear.yes')} danger busy={clear.isPending}

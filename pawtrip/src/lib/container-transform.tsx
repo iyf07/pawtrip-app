@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Animated, Easing, useWindowDimensions } from 'react-native';
+import { useEffect, useState, type ComponentRef, type ReactNode } from 'react';
+import { Animated, Easing, View, useWindowDimensions } from 'react-native';
 
 import { PUSH_MS } from '@/lib/push-transition';
 
@@ -115,4 +115,22 @@ export function ContainerTransformHost() {
     ? { left: shrink(0, settle.x), top: shrink(0, settle.y), width: shrink(width, settle.width), height: shrink(height, settle.height), borderRadius: shrink(0, rect.radius) }
     : { left: grow(rect.x, 0), top: grow(rect.y, 0), width: grow(rect.width, width), height: grow(rect.height, height), borderRadius: grow(rect.radius, 0) };
   return <Animated.View pointerEvents="none" style={[{ position: 'absolute', zIndex: 1000, backgroundColor: rect.color, opacity: fade }, style]} />;
+}
+
+/** Wraps a card: `children(open)` gets an `open(go)` that grows the card's colour over the screen, then runs `go`. */
+export function TransformBox({ color, width, height, children }: { color: string; width?: number; height?: number; children: (open: (go: () => void) => void) => ReactNode }) {
+  const [el, setEl] = useState<ComponentRef<typeof View> | null>(null);
+  const open = (go: () => void) => {
+    if (!el) return go();
+    let answered = false;
+    const fallback = setTimeout(() => { if (!answered) { answered = true; go(); } }, 250);
+    el.measureInWindow((x, y, w, h) => {
+      if (answered) return;
+      answered = true;
+      clearTimeout(fallback);
+      if (!w || !h) return go();
+      runContainerTransform({ x, y, width: w, height: h, color, radius: 24 }, go);
+    });
+  };
+  return <View ref={setEl} collapsable={false} style={width ? { width, height } : undefined}>{children(open)}</View>;
 }

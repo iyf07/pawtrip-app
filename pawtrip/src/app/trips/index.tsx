@@ -17,6 +17,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useLayout } from '@/hooks/use-layout';
 import { useT } from '@/i18n';
 import { datesLabel } from '@/lib/dates';
+import { TransformBox } from '@/lib/container-transform';
 import { cityState } from '@/lib/place';
 
 const tone = (status: string): Tone => (status === 'active' ? 'butter' : status === 'completed' ? 'sand' : 'lavender');
@@ -41,11 +42,14 @@ export default function Trips() {
   const rowH = wide ? Math.round(col * 0.9) : Math.round(col * 0.95);
   const bigW = wide ? col * 2 + BENTO_GAP : width;
 
+  const tripColor = (status: string) => (status === 'active' ? th.softButter : status === 'completed' ? th.sand : th.softLavender);
   const card = (trip: TripListItem, i: number, w: number, h: number) => {
     const done = trip.status === 'completed';
     return (
       <SwipeRow key={trip.id} radius={BENTO_RADIUS} onTrigger={() => setAskTrip(trip)}>
-        <Tile index={i} width={w} height={h} tone={tone(trip.status)} onPress={() => router.push({ pathname: '/trips/[id]/plan', params: { id: trip.id } })} accessibilityLabel={trip.name}>
+        <TransformBox color={tripColor(trip.status)}>
+          {(open) => (
+        <Tile index={i} width={w} height={h} tone={tone(trip.status)} onPress={() => open(() => router.push({ pathname: '/trips/[id]/plan', params: { id: trip.id } }))} accessibilityLabel={trip.name}>
           <View style={{ flex: 1, padding: 16, justifyContent: 'space-between', opacity: done ? 0.75 : 1 }}>
             <Text weight={800} size={11} numberOfLines={1} style={{ color: th.onTint, letterSpacing: 1.3, textTransform: 'uppercase' }}>{datesLabel(trip.start_date, trip.end_date, locale)}</Text>
             <View style={{ gap: 4 }}>
@@ -57,6 +61,8 @@ export default function Trips() {
             </View>
           </View>
         </Tile>
+          )}
+        </TransformBox>
       </SwipeRow>
     );
   };

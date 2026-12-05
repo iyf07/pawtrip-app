@@ -1,3 +1,4 @@
+import { useState, type ComponentRef } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
 import { TripMap } from '@/components/TripMap';
@@ -8,6 +9,7 @@ import { useDayMap } from '@/features/plan/useDayMap';
 import { useTripCtx } from '@/features/trip/TripContext';
 import { useT } from '@/i18n';
 import { parseIso, weekdayShort } from '@/lib/dates';
+import { useTransformTarget } from '@/lib/container-transform';
 
 /** Phone map tab: the selected day's stops on a full-height map, with the day strip above. */
 export default function MapTab() {
@@ -16,6 +18,8 @@ export default function MapTab() {
   const dark = useColorScheme() === 'dark';
   const { days, day, setDay, openItem } = useTripCtx();
   const { pins, line, center } = useDayMap();
+  const [mapEl, setMapEl] = useState<ComponentRef<typeof View> | null>(null);
+  useTransformTarget(mapEl, 'map'); // the mint shape settles onto the map card
 
   return (
     <View style={{ flex: 1 }}>
@@ -36,7 +40,7 @@ export default function MapTab() {
           );
         })}
       </ScrollView>
-      <View style={{ flex: 1, marginHorizontal: 16, marginBottom: 12, borderRadius: 18, overflow: 'hidden' }}>
+      <View ref={setMapEl} collapsable={false} style={{ flex: 1, marginHorizontal: 16, marginBottom: 12, borderRadius: 18, overflow: 'hidden' }}>
         <TripMap pins={pins} line={line} center={center} dark={dark} onPin={openItem} height="100%" />
       </View>
     </View>

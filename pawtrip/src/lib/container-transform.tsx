@@ -134,3 +134,21 @@ export function TransformBox({ color, width, height, tkey, children }: { color: 
   };
   return <View ref={setEl} collapsable={false} style={width ? { width, height } : undefined}>{children(open)}</View>;
 }
+
+/**
+ * The page we arrived at through a colour expansion reports the block that matches the colour (give it the element; pass `key` so a
+ * return from an unrelated visit is forgotten). The shape then settles onto that block, never onto the whole screen.
+ */
+export function useTransformTarget(el: ComponentRef<typeof View> | null, key?: TransformKey) {
+  useEffect(() => {
+    if (!isTransforming()) { if (key) clearContainerOrigin(key); return; }
+    if (!el) return;
+    let tries = 0;
+    const id = setInterval(() => {
+      tries += 1;
+      el.measureInWindow((x, y, w, h) => { if (w > 0 && h > 0) { setContainerTransformTarget({ x, y, width: w, height: h }); clearInterval(id); } });
+      if (tries > 10) clearInterval(id);
+    }, 50);
+    return () => clearInterval(id);
+  }, [el, key]);
+}

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ComponentRef } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { useSetDeleted } from '@/api/items';
@@ -8,6 +8,7 @@ import { PageSkeleton } from '@/components/ui/Skeleton';
 import { Card } from '@/components/ui/Card';
 import { BentoCard } from '@/features/circle/Bento';
 import { useTripTone } from '@/features/trip/tone';
+import { useTransformTarget } from '@/lib/container-transform';
 import { Meta, Text } from '@/components/ui/Text';
 import { useToast } from '@/components/ui/Toast';
 import { useTimeFmt } from '@/hooks/use-prefs';
@@ -30,6 +31,8 @@ export default function Ideas() {
   const setDeleted = useSetDeleted(trip.id);
   const [deletedOpen, setDeletedOpen] = useState(false);
   const tone = useTripTone(trip.status);
+  const [cardEl, setCardEl] = useState<ComponentRef<typeof View> | null>(null);
+  useTransformTarget(cardEl, 'ideas'); // the trip-coloured shape settles onto the ideas card
 
   const ideas = items.filter((i) => isLive(i) && isIdea(i));
   const deleted = items.filter((i) => !isLive(i)).sort((a, b) => (b.deletedAt ?? 0) - (a.deletedAt ?? 0));
@@ -46,9 +49,11 @@ export default function Ideas() {
   return (
     <TabBody max={1100}>
       {!itemsLoading && !itemsError && ideas.length > 0 ? (
-        <BentoCard tone={tone.tone} style={{ marginTop: 16 }}>
-          {ideas.map((i, n) => <IdeaRow key={i.id} item={i} first={n === 0} />)}
-        </BentoCard>
+        <View ref={setCardEl} collapsable={false} style={{ marginTop: 16 }}>
+          <BentoCard tone={tone.tone}>
+            {ideas.map((i, n) => <IdeaRow key={i.id} item={i} first={n === 0} />)}
+          </BentoCard>
+        </View>
       ) : null}
       {itemsLoading ? (
         <PageSkeleton cards={2} />

@@ -1,5 +1,5 @@
 import { Tabs, router, useLocalSearchParams, usePathname } from 'expo-router';
-import { useEffect, useState, type ComponentRef } from 'react';
+import { useEffect, useState } from 'react';
 import { Animated, Easing, View } from 'react-native';
 
 import { useTrip, useTripRealtime } from '@/api/trips';
@@ -18,7 +18,7 @@ import { useTripTone } from '@/features/trip/tone';
 import { RoundButton } from '@/features/circle/Bento';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
-import { clearContainerOrigin, isTransforming, runContainerReturn, setContainerTransformTarget, type TransformKey } from '@/lib/container-transform';
+import { clearContainerOrigin, isTransforming, runContainerReturn, type TransformKey } from '@/lib/container-transform';
 import { goBack } from '@/lib/nav';
 import { datesLabel } from '@/lib/dates';
 import { cityState } from '@/lib/place';
@@ -46,16 +46,8 @@ export default function TripLayout() {
   const pathname = usePathname();
     const last = pathname.split('/').filter(Boolean).pop();
   const section: TransformKey = last === 'map' || last === 'ideas' || last === 'group' ? last : 'trip';
-  const [body, setBody] = useState<ComponentRef<typeof View> | null>(null);
-  // arriving through a colour expansion: the shape settles onto the page body (and a return grows from it)
-  useEffect(() => {
-    if (!isTransforming()) { clearContainerOrigin(section); return; }
-    if (section === 'trip') return; // the plan page reports its own timeline box as the target
-    const id = setInterval(() => {
-      body?.measureInWindow((x, y, w, h) => { if (w > 0 && h > 0) { setContainerTransformTarget({ x, y, width: w, height: h }); clearInterval(id); } });
-    }, 40);
-    return () => clearInterval(id);
-  }, [section, body]);
+  // the pages report their own matching box (members card, ideas card, map) for the colour shape to settle onto
+  useEffect(() => { if (!isTransforming()) clearContainerOrigin(section); }, [section]);
   const faceCount = (q.data?.trip_members.length ?? 0) + (q.data?.trip_dogs.length ?? 0);
   useEffect(() => {
     // out at once when the faces open; back in only after the last face has folded into the stack
@@ -117,7 +109,7 @@ export default function TripLayout() {
             }
           /></View>
         }>
-        <View ref={setBody} collapsable={false} style={{ flex: 1 }}>
+        <View style={{ flex: 1 }}>
         <Tabs tabBar={() => null} screenOptions={{ headerShown: false, tabBarPosition: wide ? 'top' : 'bottom', sceneStyle: { backgroundColor: th.bg }, animation: 'fade', transitionSpec: { animation: 'timing', config: { duration: 260, easing: Easing.bezier(0.22, 1, 0.36, 1) } } }}>
           <Tabs.Screen name="plan" />
           <Tabs.Screen name="map" />

@@ -1,7 +1,7 @@
 import { useBuddies } from '@/api/buddies';
 import { FriendDetails } from '@/features/buddies/FriendDetails';
 import { router } from "expo-router";
-import { useState } from "react";
+import { useState, type ComponentRef } from "react";
 import { Pressable, View } from "react-native";
 
 import { useFamily } from "@/api/family";
@@ -30,6 +30,7 @@ import { useLayout } from "@/hooks/use-layout";
 import { useTheme } from "@/hooks/use-theme";
 import { useT } from "@/i18n";
 import { Reveal } from '@/components/ui/Reveal';
+import { useTransformTarget } from '@/lib/container-transform';
 import { Unfold } from '@/components/ui/Unfold';
 
 type TripMemberRow = ReturnType<typeof useTripCtx>["trip"]["trip_members"][number];
@@ -87,6 +88,8 @@ export default function Group() {
   const [buddiesOpen, setBuddiesOpen] = useState(false);
   const [dogsOpen, setDogsOpen] = useState(false);
   const [groupsOpen, setGroupsOpen] = useState(false);
+  const [membersEl, setMembersEl] = useState<ComponentRef<typeof View> | null>(null);
+  useTransformTarget(membersEl, 'group'); // the squad-coloured shape settles onto the members card
   const setGroup = useSetTripGroup(trip.id);
   const myGroups = useFamily().data?.squads ?? [];
   const free = myGroups.filter((g) => !trip.trip_groups.some((x) => x.family_id === g.id));
@@ -141,14 +144,14 @@ export default function Group() {
   ) : null;
 
   const membersBlock = (
-    <BentoCard index={0} tone="squad" title={t("group.members")} right={
+    <View ref={setMembersEl} collapsable={false}><BentoCard index={0} tone="squad" title={t("group.members")} right={
       <View style={{ flexDirection: "row", gap: 8 }}>
         {isLeader ? <RoundButton tone="periwinkle" label={t("bd.addMine")} onPress={() => setBuddiesOpen(true)} /> : null}
         <RoundButton tone="squad" icon="ui-invite" label={t("group.inviteBtn")} onPress={() => setInviteOpen(true)} />
       </View>
     } style={{ paddingVertical: 8 }}>
         {trip.trip_members.map((m, i) => <MemberRow key={m.user_id} m={m} i={i} />)}
-    </BentoCard>
+    </BentoCard></View>
   );
 
   const dogsBlock = (

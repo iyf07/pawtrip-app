@@ -214,6 +214,8 @@ All icons are to be redone/checked against `docs/icon-style-rules.md` (rules 1�
 
 ## 6. State of the project (update whenever it changes)
 
+- 2026-12-05: Refreshed map stop, stay and idea pins with integrated paws. Stop uses a blank cream circle for its numbered overlay and adjusted vertical alignment in TripMap.web; five-level scale work remains paused.
+
 - 2026-12-05: Refreshed all seven dietary icons with integrated paws; scale icon redesign remains paused.
 
 - 2026-12-05: Dog-interest fetch and swimming icons regenerated using the approved mascot, with integrated paw in the ball and water respectively. Five-level scales remain paused.
@@ -415,7 +417,6 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 
 
 
-| 2026-12-05 | Codex | Map marker icons | pin-stop, pin-stay, pin-idea assets and documentation | In progress |
 
 ### 8.3 Rules
 - **Pull before you start, push small and often**; if `git push` is rejected, rebase and re-check, never force-push.
@@ -1349,3 +1350,6 @@ Regenerated vegetarian, vegan, gluten-free, dairy-free, nut-allergy, halal and k
 
 ### later 101 (Claude)
 - Folded plan box now has one fixed height (the 2×3 box) on every date; it no longer follows the to-do list length (reverses the "closedH from measured listH" part of later 8x). Not seen in the browser.
+
+### 2026-12-05 (Codex) — map marker icons
+Redrew stop, stay and idea pins in a matching silhouette. Stop keeps a clear number area and paw below; adjusted number placement. Checked 1, 8 and 12 in a 38×46 browser mock and the other pins at 36×44, plus TypeScript and ESLint. Claim released.

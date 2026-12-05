@@ -82,7 +82,7 @@ export function TripMap({ pins, line, center, dark, onPin, height }: TripMapProp
       const base = 'display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;border:0;background-color:transparent;background-repeat:no-repeat;background-size:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));';
       if (p.kind === 'stop') {
         // the numbered stop sits in the empty circle of the pin
-        el.style.cssText = `${base}width:38px;height:46px;background-image:url(${pinUrl('pin-stop')});padding-bottom:10px;font:800 13px Nunito,system-ui,sans-serif;color:#4A3628;`;
+        el.style.cssText = `${base}width:38px;height:46px;background-image:url(${pinUrl('pin-stop')});padding-bottom:16px;font:800 13px Nunito,system-ui,sans-serif;color:#4A3628;`;
         el.textContent = p.label;
       } else if (p.kind === 'stay') {
         el.style.cssText = `${base}width:36px;height:44px;background-image:url(${pinUrl('pin-stay')});`;

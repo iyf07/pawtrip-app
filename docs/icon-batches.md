@@ -813,3 +813,6 @@ Files: `ui-pencil`, `ui-camera`, `ui-copy`, `ui-share`, `ui-clock`, `ui-note`, `
 Individually generated `diet-vegetarian`, `diet-vegan`, `diet-glutenfree`, `diet-dairyfree`, `diet-nutallergy`: muted natural colors, cocoa outlines, integrated peach paw, no sticker edge. Transparent 1024px masters and 512px app files. Originals: `~/.codex/generated_images/01a1e05e-fe0c-76b2-a836-a350c627f44b/` files `exec-2419dade-7238-4544-9088-e7e48967929b.png`, `exec-d646d77e-0dc5-4c1c-9a45-cb9cfa3df58b.png`, `exec-15aa85a5-a527-4ad8-aaa4-ca45c89d72cd.png`, `exec-584001b6-5e8d-49e0-a68b-a1c383fbf350.png`, `exec-fd555b33-3880-4890-8a02-af4008c2b0d6.png` respectively.
 
 Halal and kosher: `exec-46599a95-cfe7-4e3d-a874-aa3700c1e8c3.png`, `exec-85ae9f53-79f9-4fe1-adcd-b931b0e15025.png`, preserving existing crescent/star and star/plate concepts.
+
+### 2026-12-05 — Map pins
+`pin-stop`, `pin-stay`, `pin-idea`: individually generated matched cocoa-outline markers, integrated paw and distinct fill. Stop leaves an empty circular number area, with a paw below. 1024px masters and 512px UI assets; browser checked at map size. Original images in `~/.codex/generated_images/01a1e05e-fe0c-76b2-a836-a350c627f44b/`: `exec-d72fabd9-8d8e-4322-ac82-aec174562996.png`, `exec-a9ee575e-e08d-4b17-82d8-5ec13c82c271.png`, `exec-3bacab9e-74ba-40bb-9701-d7b3d2c027a9.png`.

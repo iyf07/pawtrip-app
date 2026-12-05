@@ -4,6 +4,13 @@
 
 **Status: TODO.** The user is making ("捏") a physical dog mascot and will give ChatGPT **photos of it**. ChatGPT turns the photos into a flat, calm, premium-but-cute character that matches `docs/icon-redesign-v2.md`. The mascot then appears in empty states, loading, success moments, onboarding, the logo and the dog icons, so it is the brand's face.
 
+
+## 2026-12-05 — character reference
+
+The user supplied photographs of both dogs and praised the initial study. Reference: `docs/mascot/character-sheet.png`; first trip empty-state study: `docs/mascot/empty-trips-study.png`. These are artwork references; the depicted relative sizes are an artistic interpretation, not measurements supplied by the user.
+
+**Character lock (illustration):** warm cocoa outlines; brown-and-white dog has caramel on both sides of the face, a central white blaze and muzzle, sideways triangular ears and a brown-pink nose; black-and-white dog has upright dark ears, an asymmetric dark patch around one eye, a white muzzle and a dark nose. Both have dark expressive eyes, cream-white coats and consistent rounded proportions. Keep the markings and ear shapes stable between poses. Names and measured sizes have not been provided.
+
 ## What the user will provide
 - 4–6 photos of the finished mascot on a plain background, same lighting: front, 3/4 left, 3/4 right, side, back, close-up of the face. Plus one photo showing the true colours.
 - Notes: the name (TBD), personality in 3 words (TBD), anything that must not change (markings, ear shape, nose colour, tail).

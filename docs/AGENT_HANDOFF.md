@@ -406,7 +406,6 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 ### 8.2 Active work (claims) — add a row when you start, delete it when you finish
 | Since | Agent | What | Files / area | Status |
 |---|---|---|---|---|
-| 2026-12-05 | Codex | Mascot character reference and trip pose | docs/mascot, mascot brief | In progress |
 
 ### 8.3 Rules
 - **Pull before you start, push small and often**; if `git push` is rejected, rebase and re-check, never force-push.
@@ -1261,3 +1260,6 @@ User supplied photos of the two real dogs (larger brown-and-white dog with white
 
 ### later 81 (Claude)
 Plan page box: folded it is only a to-do list (home-style lines: dot, time range, title; the running one has a red dot; finished ones struck through and dimmed) with no timeline at all; a tap on a line (or the header / bottom strip) unfolds the box into the whole-day timeline, where entries open as before.
+
+### 2026-12-05 (Codex) — mascot reference and trip study
+After the user praised the character study and said continue, saved it as `docs/mascot/character-sheet.png`, recorded a character lock in `docs/mascot-brief.md`, and generated a trip empty-state concept `docs/mascot/empty-trips-study.png`. Relative size is artistic interpretation, not a user-provided fact. No app integration or mascot deployment yet. Other agents had unrelated ongoing edits; do not disturb them. Claim released.

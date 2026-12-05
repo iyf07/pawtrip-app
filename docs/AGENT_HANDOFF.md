@@ -1389,3 +1389,6 @@ Regenerated hiking, camping, beaches and wildlife individually, checked alongsid
 
 ### later 110 (Claude)
 - Empty ideas page now has a plus (add idea) under the mascot, so it is not a dead end. Note for QA: `npm run web` points at local Supabase (`.env.development.local`) and the cloud `id-login` function only allows the pawtrip.expo.app origin (CORS), so cloud test accounts cannot sign in from localhost.
+
+### later 111 (Claude)
+- Plan page ideas box with no ideas shows the same `mascot-ideas` as the ideas page empty state (instead of blank space). Not seen in the browser.

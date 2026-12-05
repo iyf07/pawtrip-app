@@ -50,14 +50,14 @@ export function PlanBoxes({ width }: { width: number }) {
                 <Icon name="tab-ideas" size={40} />
                 <Text weight={800} size={TYPE.meta} numberOfLines={1} style={{ color: th.onTint }}>{t('tab.ideas')}</Text>
               </View>
-              <ScrollView nestedScrollEnabled showsVerticalScrollIndicator={false} style={{ flex: 1, maxHeight: h - 24 }} contentContainerStyle={{ gap: 6, paddingVertical: 2 }}>
+              {ideas.length === 0 ? <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="mascot-ideas" size={Math.min(88, h - 24)} /></View> : <ScrollView nestedScrollEnabled showsVerticalScrollIndicator={false} style={{ flex: 1, maxHeight: h - 24 }} contentContainerStyle={{ gap: 6, paddingVertical: 2 }}>
                 {ideas.map((i) => (
                   <View key={i.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                     <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: th.line }} />
                     <Text weight={800} size={TYPE.body} numberOfLines={1} style={{ flex: 1, color: th.onTint }}>{i.title}</Text>
                   </View>
                 ))}
-              </ScrollView>
+              </ScrollView>}
             </View>
           </Tile>
         )}

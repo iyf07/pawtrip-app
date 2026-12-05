@@ -157,7 +157,7 @@ export function FamilyPanel({ editMode, familyId, onCreated, onLeft }: { editMod
                 </View>
               ))}
             </View>
-            {shownDogs.length > 0 || canAddDog ? (
+            {shownDogs.length > 0 || (canAddDog && editMode) ? (
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 20, paddingTop: 22, borderTopWidth: 1.5, borderStyle: 'dashed', borderColor: th.line }}>
                 {shownDogs.map((d) => (
                   <Pressable key={d.id} onPress={() => router.push({ pathname: '/dogs/[id]', params: { id: d.id } })} accessibilityRole="button" accessibilityLabel={d.name} style={{ width: 88, alignItems: 'center', gap: 6 }}>
@@ -167,7 +167,7 @@ export function FamilyPanel({ editMode, familyId, onCreated, onLeft }: { editMod
                     <Text weight={700} size={14} numberOfLines={1} style={{ maxWidth: 88, textAlign: 'center' }}>{d.name}</Text>
                   </Pressable>
                 ))}
-                {canAddDog ? (
+                {canAddDog && editMode ? (
                   <Pressable onPress={() => (state.family!.kind === 'family' ? router.push({ pathname: '/dogs/[id]', params: { id: 'new' } }) : setPickDogs(true))} accessibilityRole="button" accessibilityLabel={t(state.family!.kind === 'family' ? 'family.addDog' : 'family.addMyDogs')} style={{ width: 88, alignItems: 'center' }}>
                     <View style={{ width: 76, height: 76, borderRadius: 38, borderWidth: 2.5, borderStyle: 'dashed', borderColor: th.onTint, alignItems: 'center', justifyContent: 'center' }}>
                       <Text plain size={30} weight={800} style={{ color: th.onTint, lineHeight: 34 }}>+</Text>

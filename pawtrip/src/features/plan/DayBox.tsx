@@ -75,13 +75,13 @@ export function DayWindow({ e, x, width, open, toggle, grid, list, px, label, cl
   const [gridOn, setGridOn] = useState(open);
   const [listOn, setListOn] = useState(!open);
   useEffect(() => {
-    const id = e.addListener(({ value }) => { setGridOn(value > 0.001); setListOn(value < 0.999); }); // follows the unfold animation, so it is gone the moment the box is folded
+    const id = e.addListener(({ value }) => { setGridOn(value > 0.001); setListOn(value < 0.001); }); // follows the unfold animation, so it is gone the moment the box is folded
     return () => e.removeListener(id);
   }, [e]);
   return (
     <Animated.View style={{ height, overflow: 'hidden', backgroundColor: th.card, paddingHorizontal: 16, paddingTop: 12 }}>
       <Animated.View pointerEvents={open ? 'auto' : 'none'} style={[{ opacity: e.interpolate({ inputRange: [0.2, 1], outputRange: [0, 1], extrapolate: 'clamp' }) }, slideStyle(x, width)]}>{gridOn || open ? grid : null}</Animated.View>
-      <Animated.View pointerEvents={open ? 'none' : 'auto'} style={[{ position: 'absolute', left: 16, right: 16, top: 12, height: closedH - 12, opacity: e.interpolate({ inputRange: [0, 0.5], outputRange: [1, 0], extrapolate: 'clamp' }) }, slideStyle(x, width)]}>{listOn && !open ? list : null}</Animated.View>
+      <Animated.View pointerEvents={open ? 'none' : 'auto'} style={[{ position: 'absolute', left: 16, right: 16, top: 12, height: closedH - 12, opacity: e.interpolate({ inputRange: [0, 0.5], outputRange: [1, 0], extrapolate: 'clamp' }) }]}>{listOn && !open ? list : null}</Animated.View>
       {open ? null : <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={toggle} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 28 }} />}
     </Animated.View>
   );

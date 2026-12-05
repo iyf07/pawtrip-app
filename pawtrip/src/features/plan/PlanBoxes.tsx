@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import { useClearPlan } from '@/api/items';
 import { Icon, type IconName } from '@/components/ui/Icon';
@@ -28,13 +28,12 @@ export function PlanBoxes({ width }: { width: number }) {
   const [ai, setAi] = useState(false);
   const [ask, setAsk] = useState(false);
   const planned = items.filter((i) => isLive(i) && i.confirmed).length;
-  const undecided = items.filter((i) => isLive(i) && isIdea(i)).length; // ideas still waiting to go in the plan
+  const ideas = items.filter((i) => isLive(i) && isIdea(i)); // still waiting to go in the plan
   const go = (name: 'map' | 'ideas' | 'group') => router.navigate({ pathname: `/trips/[id]/${name}`, params: { id: trip.id } });
 
   const mine = useTripTone(trip.status); // the ideas box wears the trip's colour (like the timeline's header)
-  const boxes: { key: string; badge?: number; icon: IconName; label: string; tone: Tone; color: string; transform?: boolean; onPress: () => void }[] = [
+  const boxes: { key: string; icon: IconName; label: string; tone: Tone; color: string; transform?: boolean; onPress: () => void }[] = [
     { key: 'map', icon: 'pin-stop', label: t('tab.map'), tone: 'mint', color: th.softMint, transform: true, onPress: () => go('map') },
-    { key: 'ideas', badge: undecided, icon: 'tab-ideas', label: t('tab.ideas'), tone: mine.tone, color: mine.color, transform: true, onPress: () => go('ideas') },
     { key: 'group', icon: 'tab-members', label: t('tab.group'), tone: 'squad', color: th.squad, transform: true, onPress: () => go('group') },
     ...(isLeader ? [{ key: 'ai', icon: 'tab-plan' as IconName, label: t('plan.ai.title'), tone: 'peach' as Tone, color: th.peach, onPress: () => setAi(true) }] : []),
     ...(isLeader && planned > 0 ? [{ key: 'clear', icon: 'tab-ideas' as IconName, label: t('plan.clearAll'), tone: 'peach' as Tone, color: th.peach, onPress: () => setAsk(true) }] : []),
@@ -42,19 +41,36 @@ export function PlanBoxes({ width }: { width: number }) {
   const { col: w, row: h } = bentoUnits(width - 32); // the same 1×1 as the circle and home pages
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: BENTO_GAP, marginTop: 20 }}>
+      {/* ideas: 2×1, every idea as a plain line (its name only) */}
+      <TransformBox tkey="ideas" color={mine.color} width={2 * w + BENTO_GAP} height={h}>
+        {(open) => (
+          <Tile index={0} width={2 * w + BENTO_GAP} height={h} tone={mine.tone} accessibilityLabel={t('tab.ideas')} onPress={() => open(() => go('ideas'))}>
+            <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14 }}>
+              <View style={{ alignItems: 'center', gap: 4, width: 72 }}>
+                <Icon name="tab-ideas" size={40} />
+                <Text weight={800} size={TYPE.meta} numberOfLines={1} style={{ color: th.onTint }}>{t('tab.ideas')}</Text>
+              </View>
+              <ScrollView nestedScrollEnabled showsVerticalScrollIndicator={false} style={{ flex: 1, maxHeight: h - 24 }} contentContainerStyle={{ gap: 6, paddingVertical: 2 }}>
+                {ideas.map((i) => (
+                  <View key={i.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                    <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: th.line }} />
+                    <Text weight={800} size={TYPE.body} numberOfLines={1} style={{ flex: 1, color: th.onTint }}>{i.title}</Text>
+                  </View>
+                ))}
+              </ScrollView>
+            </View>
+          </Tile>
+        )}
+      </TransformBox>
       {boxes.map((b, i) => (
-        <TransformBox key={b.key} tkey={b.transform ? (b.key as 'map' | 'ideas' | 'group') : undefined} color={b.color} width={w} height={h}>
+        <TransformBox key={b.key} tkey={b.transform ? (b.key as 'map' | 'group') : undefined} color={b.color} width={w} height={h}>
           {(open) => (
-            <Tile index={i} width={w} height={h} tone={b.tone} accessibilityLabel={b.label} onPress={b.transform ? () => open(b.onPress) : b.onPress}>
+            <Tile index={i + 1} width={w} height={h} tone={b.tone} accessibilityLabel={b.label} onPress={b.transform ? () => open(b.onPress) : b.onPress}>
               <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 8 }}>
                 <Icon name={b.icon} size={40} />
                 <Text weight={800} size={TYPE.body} numberOfLines={1} style={{ color: th.onTint }}>{b.label}</Text>
               </View>
-              {b.badge ? (
-                <View accessible accessibilityLabel={String(b.badge)} style={{ position: 'absolute', top: 10, right: 10, minWidth: 28, height: 28, borderRadius: 14, paddingHorizontal: 8, backgroundColor: 'rgba(255,255,255,0.85)', alignItems: 'center', justifyContent: 'center' }}>
-                  <Text plain weight={800} size={14} style={{ color: '#2B2118', lineHeight: 18 }}>{b.badge}</Text>
-                </View>
-              ) : null}
+
             </Tile>
           )}
         </TransformBox>

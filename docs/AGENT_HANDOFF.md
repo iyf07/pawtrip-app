@@ -1276,3 +1276,7 @@ Folded plan box height follows its to-do list (measured via `onContentSizeChange
 
 ### later 84 (Claude)
 Ideas page: the card has no title; the add-idea plus now sits in the trip header where the faces stack is on the other pages (`IdeasAdd` in `trips/[id]/_layout.tsx`); `TripFaces bare` draws nothing while folded but tapping the title still spreads every face (the plus hides while they are open).
+
+### later 85 (Claude)
+- Plan page phone boxes: ideas is a 2×1 box listing every idea by name only (own scroll if many), then 1×1 map, 1×1 members, 1×1 AI (and clear-plan when there are planned items). The count bubble is gone (the list replaces it).
+- Folded plan box: the to-do list mounts only after the timeline has fully shrunk, then its lines rise one by one from below (`Reveal`, keyed by day so changing the date replays it instead of sliding).

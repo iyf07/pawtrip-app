@@ -156,18 +156,20 @@ export default function Plan() {
   const todo = (
     <ScrollView nestedScrollEnabled showsVerticalScrollIndicator={false} onContentSizeChange={(_, h) => setListH(h)} contentContainerStyle={{ gap: 12, paddingBottom: 8 }}>
       {timed.length === 0 ? <View style={{ alignItems: 'center', paddingTop: 24 }}><Icon name="empty-day" size={72} /></View> : null}
-      {timed.map((it) => {
+      {timed.map((it, ti) => {
         const done = doneBy(it);
         const now = days[day] === today && it.start! <= nowMin && nowMin < (it.end ?? it.start! + 60);
         return (
           // a plain to-do line: when, and what; finished ones are struck through. A tap opens the whole-day timeline.
-          <Pressable key={it.id} onPress={toggleBox} accessibilityRole="button" accessibilityLabel={it.title} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10, opacity: done ? 0.5 : 1 }}>
+          <Reveal key={`${days[day]}:${it.id}`} index={ti}>
+          <Pressable onPress={toggleBox} accessibilityRole="button" accessibilityLabel={it.title} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10, opacity: done ? 0.5 : 1 }}>
             <View style={{ width: 8, height: 8, borderRadius: 4, marginTop: 7, backgroundColor: now ? th.danger : th.line }} />
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text weight={800} size={TYPE.meta} color="muted" numberOfLines={1} style={{ textDecorationLine: done ? 'line-through' : 'none' }}>{fmtRange(it.start!, it.end ?? it.start! + 60)}</Text>
               <Text weight={800} size={TYPE.body} numberOfLines={2} style={{ textDecorationLine: done ? 'line-through' : 'none' }}>{it.title}</Text>
             </View>
           </Pressable>
+          </Reveal>
         );
       })}
     </ScrollView>

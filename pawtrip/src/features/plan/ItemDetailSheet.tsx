@@ -429,9 +429,6 @@ function Detail({ item }: { item: ItemView }) {
         )}
       </View>
 
-      <Meta style={{ textAlign: 'center', marginTop: 18 }}>
-        {t('item.lastEdited', { name: person(item.editedBy)?.name ?? '?', ago: relTime(item.editedAt, t) })}
-      </Meta>
       <View style={{ flexDirection: 'row', marginTop: 12 }}><BentoAction danger label={t('item.remove')} onPress={remove} /></View>
     </View>
   );

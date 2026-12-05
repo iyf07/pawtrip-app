@@ -201,7 +201,7 @@ export const en: Partial<Dict> = {
   "st.idea": "Idea",
   "item.isPlanned": "Confirmed and in the plan",
   "item.isIdea": "Still an idea. Confirm once everyone agrees",
-  "item.confirm": "Confirm for the plan",
+  "item.confirm": "Add to plan",
   "item.toIdea": "Move back to ideas",
   "toast.confirmed": "“{name}” confirmed",
   "toast.toIdea": "Moved back to ideas",

@@ -1383,3 +1383,6 @@ Regenerated hiking, camping, beaches and wildlife individually, checked alongsid
 
 ### later 108 (Claude)
 - Stay time layout: big "时间" row title (item detail), then "入住时间" (date chips, start, end) and "退房时间" (date chips, start, end) as two sections; the old "设定入住/→" labels are gone. Not seen in the browser.
+
+### later 109 (Claude)
+- Item detail: "xxx 最后编辑于" line removed; button "确定加入计划" → "加入计划" (en "Add to plan").

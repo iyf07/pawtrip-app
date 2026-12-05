@@ -1329,3 +1329,6 @@ Regenerated vegetarian, vegan, gluten-free, dairy-free, nut-allergy, halal and k
 
 ### later 95 (Claude)
 - Disbanding or leaving a family/squad now returns to the circle page (`FamilyScreen` `onLeft` → `goBackTo('/circle')`).
+
+### later 96 (Claude)
+- Map (`TripMap.web.tsx`) refit on every pins/line change with an instant jump, so the view lurched on each date switch. Now it refits only when the places really change (signature of coordinates) and glides 700 ms (first fit instant). Not seen in the browser (not logged in).

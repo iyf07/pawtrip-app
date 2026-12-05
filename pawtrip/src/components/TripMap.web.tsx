@@ -23,6 +23,7 @@ export function TripMap({ pins, line, center, dark, onPin, height }: TripMapProp
   const [map, setMap] = useState<Map | null>(null);
   const gl = useRef<MapboxGL | null>(null);
   const markers = useRef<Marker[]>([]);
+  const fitted = useRef<string | null>(null);
   const onPinRef = useRef(onPin);
   useEffect(() => {
     onPinRef.current = onPin;
@@ -52,6 +53,7 @@ export function TripMap({ pins, line, center, dark, onPin, height }: TripMapProp
       markers.current.forEach((m) => m.remove());
       markers.current = [];
       created?.remove();
+      fitted.current = null;
       setMap(null);
     };
     // the map is created once per colour scheme; pins/route update separately
@@ -110,15 +112,21 @@ export function TripMap({ pins, line, center, dark, onPin, height }: TripMapProp
     else map.once('load', draw);
 
     const pts: [number, number][] = [...pins.map((p) => [p.lon, p.lat] as [number, number]), ...(line ?? [])];
+    // refit only when the places really changed (new arrays with the same places leave the view alone); glide after the first fit
+    const sig = pts.map((p) => `${p[0].toFixed(5)},${p[1].toFixed(5)}`).join('|') + (pts.length === 0 && center ? `c${center.lon},${center.lat}` : '');
+    const first = fitted.current === null;
+    if (fitted.current === sig) return;
+    fitted.current = sig;
+    const ms = first ? 0 : 700;
     const fit = () => {
       if (pts.length === 0) {
-        if (center) map.jumpTo({ center: [center.lon, center.lat], zoom: 10 });
+        if (center) map.easeTo({ center: [center.lon, center.lat], zoom: 10, duration: ms });
       } else if (pts.length === 1) {
-        map.jumpTo({ center: pts[0], zoom: 13 });
+        map.easeTo({ center: pts[0], zoom: 13, duration: ms });
       } else {
         const b = new mb.LngLatBounds(pts[0], pts[0]);
         pts.forEach((p) => b.extend(p));
-        map.fitBounds(b, { padding: 48, maxZoom: 14, duration: 0 });
+        map.fitBounds(b, { padding: 48, maxZoom: 14, duration: ms });
       }
     };
     map.resize();

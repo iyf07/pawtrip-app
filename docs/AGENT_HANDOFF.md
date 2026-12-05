@@ -1245,3 +1245,6 @@ Top navigation bar: the wordmark logo is removed (home is still the first nav bu
 
 ### 2026-12-05 (Codex) — restore consistent action icons
 At user request restored the ten action icons from before the line redesign (before `84e504a`) and removed their theme tint, preserving their colors. Browser preview checked at 24/32/56px, tsc and ESLint passed. The five-level scales remain paused. Claim released.
+
+### later 79 (Claude)
+Fix: the trip page failed to load since later 77 — embedding `families(name)` under `dogs` is ambiguous in PostgREST (PGRST201: `dogs.family_id` and the many-to-many `squad_dogs`). Use `families!family_id(name)`. Any embed from `dogs` to `families` needs that hint.

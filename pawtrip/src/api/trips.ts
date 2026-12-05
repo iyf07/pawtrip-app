@@ -46,7 +46,7 @@ export function useTrips() {
 async function fetchTrip(id: string): Promise<TripDetail> {
   const { data, error } = await supabase
     .from('trips')
-    .select('*, trip_members(user_id, joined_at, profiles(display_name, avatar_url, handle, morning, noise, walking, temperature, pace, spending)), trip_dogs(dog_id, added_by, dogs(*, profiles(display_name, avatar_url), families(name))), trip_groups(family_id, name, kind, user_ids, dog_ids)')
+    .select('*, trip_members(user_id, joined_at, profiles(display_name, avatar_url, handle, morning, noise, walking, temperature, pace, spending)), trip_dogs(dog_id, added_by, dogs(*, profiles(display_name, avatar_url), families!family_id(name))), trip_groups(family_id, name, kind, user_ids, dog_ids)')
     .eq('id', id)
     .single();
   if (error) throw error;

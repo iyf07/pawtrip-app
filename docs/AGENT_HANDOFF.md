@@ -1315,3 +1315,7 @@ Colour shapes now always settle onto the child's bento box of the same colour, n
 
 ### later 92 (Claude)
 Friend page: all of a friend's dogs are ONE butter bento card ("<friend>的狗狗", rows with dashed rules, each row folds/unfolds); an opened dog shows the small headings "<dog>的旅行偏好" and "<dog>的兴趣". (`DogCard` became `DogRow`.)
+
+### later 93 (Claude)
+- Sign-in screen now opens on ID + password (code login is the text link below); Google button stays (web).
+- Test accounts: `profiles.handle` must be `testingNN` or ID login fails (admin-API recreation had made them `user_NNNN`); handles reset in DB. `scripts/reset-test-accounts.mjs` does not set handles, so re-set them after any reset.

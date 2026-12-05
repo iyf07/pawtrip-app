@@ -22,7 +22,7 @@ export default function SignIn() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [wait, setWait] = useState(0);
-  const [usePw, setUsePw] = useState(false);
+  const [usePw, setUsePw] = useState(true);
   const [password, setPassword] = useState('');
 
   useEffect(() => {

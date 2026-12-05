@@ -1370,3 +1370,6 @@ Redrew stop, stay and idea pins in a matching silhouette. Stop keeps a clear num
 ### later 105 (Claude)
 - Day header slide no longer comes from off screen: a 48 px glide clipped to the header (`SLIDE`, `slideStyle`).
 - Day strip under the plan box fills the width, 3 days at a time (fewer share the width), snaps, scrolls the chosen day to the centre, and fades the edges where more days lie beyond. The selected chip no longer widens (it scales/colours only). Not seen in the browser.
+
+### later 106 (Claude)
+- Time pickers (`TimeField`) list every half hour but open scrolled to the current value, so a stay opens on 3 PM check-in / 11 AM check-out and the rest is a scroll away. Not seen in the browser.

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState, type ComponentRef } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
 import { Chip } from '@/components/ui/Chip';
@@ -16,6 +16,10 @@ export function TimeField({ label, value, onChange, disabled }: { label: string;
   const th = useTheme();
   const { fmtMin } = useTimeFmt();
   const [open, setOpen] = useState(false);
+  const list = useRef<ComponentRef<typeof ScrollView>>(null);
+  const ROW = 44;
+  // every time is listed; the list opens on the current value (a stay: 3 PM check-in, 11 AM check-out), a little below the top
+  const toValue = () => list.current?.scrollTo({ y: Math.max(0, HALF_HOURS.indexOf(value) * ROW - ROW * 3), animated: false });
   return (
     <View style={{ flex: 1 }}>
       <Text weight={800} size={13} style={{ marginBottom: 6 }}>
@@ -32,7 +36,7 @@ export function TimeField({ label, value, onChange, disabled }: { label: string;
         <Text weight={800} size={18} style={{ marginBottom: 8 }}>
           {label}
         </Text>
-        <ScrollView style={{ maxHeight: 420 }}>
+        <ScrollView ref={list} onLayout={toValue} onContentSizeChange={toValue} style={{ maxHeight: 420 }}>
           {HALF_HOURS.map((m) => (
             <Pressable
               key={m}

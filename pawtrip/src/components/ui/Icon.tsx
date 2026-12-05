@@ -178,7 +178,7 @@ export type IconName = keyof typeof SOURCES;
 /** Whether an icon with this name exists yet (some icon sets are added batch by batch). */
 export const hasIcon = (name: string): name is IconName => name in SOURCES;
 
-const LINE_ICONS = new Set<IconName>(['ui-camera', 'ui-trash', 'ui-key', 'ui-note', 'ui-archive', 'ui-clock', 'ui-chat', 'ui-zoom', 'ui-warning', 'ui-crown', 'ui-discard', 'ui-save', 'ui-invite', 'ui-dog-warning', 'nav-settings', 'nav-notifications', 'tab-plan', 'tab-ideas', 'tab-members']);
+const LINE_ICONS = new Set<IconName>(['ui-key', 'ui-note', 'ui-archive', 'ui-chat', 'ui-zoom', 'ui-warning', 'ui-crown', 'ui-discard', 'ui-save', 'ui-invite', 'ui-dog-warning', 'nav-settings', 'nav-notifications', 'tab-plan', 'tab-ideas', 'tab-members']);
 
 export function Icon({ name, size = 32, style }: { name: IconName; size?: number; style?: StyleProp<ImageStyle> }) {
   const th = useTheme();

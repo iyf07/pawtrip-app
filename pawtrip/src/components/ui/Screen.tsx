@@ -116,6 +116,7 @@ type HeaderProps = {
 
 /** 3-column header: left action, centred title, right action. */
 export function Header({ titleFade, bottomPad = 4, title, titleSize, sideWidth = 64, onTitlePress, titleAccessibilityLabel, subtitle, subtitleNode, left, showLeftInShell = false, right }: HeaderProps) {
+  const t = useTheme();
   const inShell = useInShell(); // no back links beside the rail
   const { wide } = useLayout();
   const { width } = useWindowDimensions();

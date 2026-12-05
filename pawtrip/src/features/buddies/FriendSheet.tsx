@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { View } from 'react-native';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Animated, Easing, Pressable, View } from 'react-native';
 
 import { RELATIONS, useRespondBuddyRelation, useSetBuddyRelation, useWithdrawBuddyRelation, type Buddy, type FriendDog } from '@/api/buddies';
 import { ExpandGroup } from '@/components/ExpandCard';
@@ -20,19 +20,37 @@ import { DOG_SCALES, dogScales, PERSON_SCALES } from '@/constants/options';
 import { useT, type Key } from '@/i18n';
 import { BENTO_GAP, BentoCard, BentoColumns, PersonHeader } from '@/features/circle/Bento';
 
+/** Folds its children away: the height and opacity follow `open`. */
+function Fold({ open, children }: { open: boolean; children: ReactNode }) {
+  const [h, setH] = useState(0);
+  const [p] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    Animated.timing(p, { toValue: open ? 1 : 0, duration: 300, easing: Easing.inOut(Easing.cubic), useNativeDriver: false }).start();
+  }, [open, p]);
+  return (
+    <Animated.View style={{ overflow: 'hidden', height: p.interpolate({ inputRange: [0, 1], outputRange: [0, h] }), opacity: p }}>
+      <View onLayout={(e) => setH(e.nativeEvent.layout.height)} style={{ position: 'absolute', left: 0, right: 0, top: 0, gap: 10 }}>{children}</View>
+    </Animated.View>
+  );
+}
+
 function DogCard({ dog, index }: { dog: FriendDog; index: number }) {
   const { t } = useT();
   const unit = useSettings().data?.weight_unit === 'kg' ? 'kg' : 'lb';
   const scales = dogScales(dog);
   const weight = weightIn(dog.weight_lb, unit);
+  const [open, setOpen] = useState(false); // name, weight and tags first; a tap opens the preferences, another folds them
   return (
     <BentoCard index={index} tone="butter" title={dog.name}>
-      <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
+      <Pressable onPress={() => setOpen((o) => !o)} accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={dog.name} style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
         <DogAvatar url={dog.photo_url} size={60} />
         <View style={{ flex: 1, minWidth: 0 }}>{weight ? <Meta>{weight}</Meta> : null}<DogTraits dog={dog} /></View>
-      </View>
-      <ScaleBlock id={`${dog.id}-scales`} fields={DOG_SCALES} values={scales} describe={(f, v) => t(`scale.${scaleStem(f)}.${v}.description` as Key)} />
-      <DogInterestsBlock id={`${dog.id}-interests`} values={dog.interests} />
+        <Text plain color="muted" size={18} weight={800}>{open ? '⌃' : '⌄'}</Text>
+      </Pressable>
+      <Fold open={open}>
+        <ScaleBlock id={`${dog.id}-scales`} fields={DOG_SCALES} values={scales} describe={(f, v) => t(`scale.${scaleStem(f)}.${v}.description` as Key)} />
+        <DogInterestsBlock id={`${dog.id}-interests`} values={dog.interests} />
+      </Fold>
     </BentoCard>
   );
 }

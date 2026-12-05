@@ -149,23 +149,27 @@ export default function Plan() {
   const timed = [...dayList].sort((a, b) => a.start! - b.start!);
   // today: the entry under way, else the next one; any other day: the earliest
   const focusMin = days[day] === today ? (timed.find((i) => i.end! > nowMin)?.start ?? timed[timed.length - 1]?.start ?? nowMin) : (timed[0]?.start ?? 9 * 60);
+  const toggleBox = () => { box.toggle(); scroller.current?.scrollTo({ y: box.open ? 0 : Math.max(0, (focusMin / 60 - 0.5) * PX), animated: true }); };
   const doneBy = (it: ItemView) => days[day] < today || (days[day] === today && (it.end ?? it.start!) <= nowMin); // finished: the day is past, or its time is
   const todo = (
-    <ScrollView nestedScrollEnabled showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: 4, paddingBottom: 20 }}>
-      {timed.length === 0 ? <View style={{ alignItems: 'center', paddingTop: 24 }}><Icon name="empty-map" size={72} /></View> : null}
+    <ScrollView nestedScrollEnabled showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingBottom: 20 }}>
+      {timed.length === 0 ? <View style={{ alignItems: 'center', paddingTop: 24 }}><Icon name="empty-day" size={72} /></View> : null}
       {timed.map((it) => {
         const done = doneBy(it);
+        const now = days[day] === today && it.start! <= nowMin && nowMin < (it.end ?? it.start! + 60);
         return (
-          <Pressable key={it.id} onPress={() => openItem(it.id)} accessibilityRole="button" accessibilityLabel={it.title} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 }}>
-            <CatIcon cat={it.cat} size={24} />
-            <Text weight={700} size={12} color="muted" style={{ width: 92, textDecorationLine: done ? 'line-through' : 'none' }} numberOfLines={1}>{fmtRange(it.start!, it.end ?? it.start! + 60)}</Text>
-            <Text weight={800} size={TYPE.body} numberOfLines={1} style={{ flex: 1, opacity: done ? 0.5 : 1, textDecorationLine: done ? 'line-through' : 'none' }}>{it.title}</Text>
+          // a plain to-do line: when, and what; finished ones are struck through. A tap opens the whole-day timeline.
+          <Pressable key={it.id} onPress={toggleBox} accessibilityRole="button" accessibilityLabel={it.title} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10, opacity: done ? 0.5 : 1 }}>
+            <View style={{ width: 8, height: 8, borderRadius: 4, marginTop: 7, backgroundColor: now ? th.danger : th.line }} />
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text weight={800} size={TYPE.meta} color="muted" numberOfLines={1} style={{ textDecorationLine: done ? 'line-through' : 'none' }}>{fmtRange(it.start!, it.end ?? it.start! + 60)}</Text>
+              <Text weight={800} size={TYPE.body} numberOfLines={2} style={{ textDecorationLine: done ? 'line-through' : 'none' }}>{it.title}</Text>
+            </View>
           </Pressable>
         );
       })}
     </ScrollView>
   );
-  const toggleBox = () => { box.toggle(); scroller.current?.scrollTo({ y: box.open ? 0 : Math.max(0, (focusMin / 60 - 0.5) * PX), animated: true }); };
   const phone = (
     <View style={{ flex: 1 }}>
       <RefreshScroll ref={scroller} style={{ flex: 1 }} stickyHeaderIndices={[0]} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 32 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>

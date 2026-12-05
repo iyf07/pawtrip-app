@@ -406,6 +406,7 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 ### 8.2 Active work (claims) — add a row when you start, delete it when you finish
 | Since | Agent | What | Files / area | Status |
 |---|---|---|---|---|
+| 2026-12-05 | Codex | Mascot character reference and trip pose | docs/mascot, mascot brief | In progress |
 
 ### 8.3 Rules
 - **Pull before you start, push small and often**; if `git push` is rejected, rebase and re-check, never force-push.
@@ -1257,3 +1258,6 @@ Rule (user): operation/action-screen icons must match the colourful icon set; mo
 
 ### 2026-12-05 (Codex) — two mascot reference photos
 User supplied photos of the two real dogs (larger brown-and-white dog with white blaze and sideways ears; smaller black-and-white dog with upright black ears and an asymmetric eye patch). Generated a draft joint character study at `docs/mascot/character-study-draft.png`; approval is pending before character lock, poses, app integration or deployment. Five-level scales remain paused. Claim released.
+
+### later 81 (Claude)
+Plan page box: folded it is only a to-do list (home-style lines: dot, time range, title; the running one has a red dot; finished ones struck through and dimmed) with no timeline at all; a tap on a line (or the header / bottom strip) unfolds the box into the whole-day timeline, where entries open as before.

@@ -1346,3 +1346,6 @@ Regenerated vegetarian, vegan, gluten-free, dairy-free, nut-allergy, halal and k
 
 ### later 100 (Claude)
 - Correction to later 99: the complaint was about the to-do list (事项), not the timeline. The list's ScrollView kept its scroll offset across days; it is now keyed by day so each day starts at the top (list header visible). Not seen in the browser.
+
+### later 101 (Claude)
+- Folded plan box now has one fixed height (the 2×3 box) on every date; it no longer follows the to-do list length (reverses the "closedH from measured listH" part of later 8x). Not seen in the browser.

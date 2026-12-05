@@ -1353,3 +1353,6 @@ Regenerated vegetarian, vegan, gluten-free, dairy-free, nut-allergy, halal and k
 
 ### 2026-12-05 (Codex) — map marker icons
 Redrew stop, stay and idea pins in a matching silhouette. Stop keeps a clear number area and paw below; adjusted number placement. Checked 1, 8 and 12 in a 38×46 browser mock and the other pins at 36×44, plus TypeScript and ESLint. Claim released.
+
+### later 102 (Claude)
+- Plan page: the day-change scroll effect also scrolled the OUTER page to the first entry's pixel offset while the box was folded, which pushed the to-do list's first line out of view. Folded → outer scroll stays at 0; only the open timeline scrolls to the first entry. Moved the effect below `useDayBox`. Not seen in the browser (no trip data on the test accounts).

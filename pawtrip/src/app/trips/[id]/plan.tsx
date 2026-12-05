@@ -83,13 +83,6 @@ export default function Plan() {
   // open scrolled to the first item of the day (or 7 AM)
   const firstStart = dayList.length ? Math.min(...dayList.map((i) => i.start!)) : 9 * 60;
   const firstY = sc.yOf(firstStart);
-  // the same anchor every time (opening, switching day): the first entry, glided to after the first placement
-  const placed = useRef(false);
-  useEffect(() => {
-    if (itemsLoading) return;
-    const id = setTimeout(() => { scroller.current?.scrollTo({ y: Math.max(0, firstY - PX / 2), animated: placed.current }); placed.current = true; }, 50);
-    return () => clearTimeout(id);
-  }, [day, firstY, itemsLoading]);
 
   const grid = (
       <View style={{ height: sc.total + 10 }}>
@@ -154,6 +147,13 @@ export default function Plan() {
 
   // phone: the day is one box (weather + one hour of the timeline, tap to open the whole day), the rest sits below as 1×1 boxes
   const box = useDayBox(day);
+  // folded: the page stays at the top, so the to-do list shows from its first line on every date; open: the first entry, glided to after the first placement
+  const placed = useRef(false);
+  useEffect(() => {
+    if (itemsLoading) return;
+    const id = setTimeout(() => { scroller.current?.scrollTo({ y: box.open ? Math.max(0, firstY - PX / 2) : 0, animated: placed.current }); placed.current = true; }, 50);
+    return () => clearTimeout(id);
+  }, [day, firstY, itemsLoading, box.open]);
   const tone = useTripTone(trip.status);
   // the timeline box is 2 wide × 3 tall of the same bento unit; its header and the day strip take what they need, the window gets the rest
   const boxH = 3 * bentoUnits(width - 32).row + 2 * BENTO_GAP;

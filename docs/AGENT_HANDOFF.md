@@ -415,6 +415,8 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 
 
 
+| 2026-12-05 | Codex | Map marker icons | pin-stop, pin-stay, pin-idea assets and documentation | In progress |
+
 ### 8.3 Rules
 - **Pull before you start, push small and often**; if `git push` is rejected, rebase and re-check, never force-push.
 - **Deploying**: check 8.2 (no one else mid-deploy), pull, verify, deploy, then say so in the log. If two agents change the same area, merge before deploying.
@@ -1341,3 +1343,6 @@ Regenerated vegetarian, vegan, gluten-free, dairy-free, nut-allergy, halal and k
 
 ### later 99 (Claude)
 - Timeline view on date switch: the scroll anchor differed per path (first entry vs entry-under-way vs 7 AM) and jumped instantly. Now one anchor (first entry, else 9 AM) for opening, switching day and toggling; day switches glide. The earlier map change (later 96) was a misread of this. Not seen in the browser.
+
+### later 100 (Claude)
+- Correction to later 99: the complaint was about the to-do list (事项), not the timeline. The list's ScrollView kept its scroll offset across days; it is now keyed by day so each day starts at the top (list header visible). Not seen in the browser.

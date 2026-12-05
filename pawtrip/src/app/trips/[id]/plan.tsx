@@ -174,7 +174,7 @@ export default function Plan() {
   const toggleBox = () => { box.toggle(); scroller.current?.scrollTo({ y: box.open ? 0 : Math.max(0, firstY - PX / 2), animated: true }); };
   const doneBy = (it: ItemView) => days[day] < today || (days[day] === today && (it.end ?? it.start!) <= nowMin); // finished: the day is past, or its time is
   const todo = (
-    <ScrollView nestedScrollEnabled showsVerticalScrollIndicator={false} onContentSizeChange={(_, h) => setListH(h)} contentContainerStyle={{ gap: 12, paddingBottom: 8 }}>
+    <ScrollView key={day} nestedScrollEnabled showsVerticalScrollIndicator={false} onContentSizeChange={(_, h) => setListH(h)} contentContainerStyle={{ gap: 12, paddingBottom: 8 }}>
       {timed.length === 0 ? <View style={{ alignItems: 'center', paddingTop: 24 }}><Icon name="mascot-day" size={96} /></View> : null}
       {timed.map((it, ti) => {
         const done = doneBy(it);

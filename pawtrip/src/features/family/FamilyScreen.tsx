@@ -40,7 +40,7 @@ export function FamilyScreen() {
   const right = fam.data?.family && (isFamily || isAdmin) ? <View style={{ flexDirection: 'row', gap: 8 }}>{edit}<RoundButton tone={isFamily ? 'apricot' : 'squad'} label={t(isFamily ? 'family.addDog' : 'family.addMember')} onPress={() => (isFamily && !isAdmin ? router.push({ pathname: '/dogs/[id]', params: { id: 'new' } }) : setMenu(true))} /></View> : null;
   return (
     <Screen nav size="narrow" top={<Header title={fam.isPending && !name ? '' : t(isFamily ? 'family.household' : 'family.title')} subtitleNode={name ? <Text weight={800} size={TYPE.body} numberOfLines={1}>{name}</Text> : undefined} sideWidth={64} showLeftInShell left={<BackButton label={t('nav.back')} onPress={() => runContainerReturn(isFamily ? 'family' : 'squad', () => goBackTo(isFamily ? '/circle' : '/squads'))} />} right={right} />}>
-      <FamilyPanel editMode={editMode} familyId={picked} onCreated={(id) => { setEditMode(false); setPicked(id); }} onLeft={() => { setEditMode(false); setPicked(null); }} />
+      <FamilyPanel editMode={editMode} familyId={picked} onCreated={(id) => { setEditMode(false); setPicked(id); }} onLeft={() => { setEditMode(false); setPicked(null); goBackTo('/circle'); }} />
       <Sheet visible={menu} onClose={() => setMenu(false)}>
         {isFamily ? (
           // a family's plus: its own things, never "create a squad"

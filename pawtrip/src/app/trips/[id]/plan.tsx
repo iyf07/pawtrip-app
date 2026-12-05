@@ -28,6 +28,9 @@ import { Reveal } from '@/components/ui/Reveal';
 import { PlanActions } from '@/features/plan/PlanActions';
 import { DayHeader, DayStrip, DayWindow, useDayBox } from '@/features/plan/DayBox';
 import { PlanBoxes } from '@/features/plan/PlanBoxes';
+import { BENTO_GAP, bentoUnits } from '@/features/circle/Bento';
+import { useTripTone } from '@/features/trip/tone';
+import { isTransforming, setContainerTransformTarget } from '@/lib/container-transform';
 import { RefreshScroll } from '@/components/ui/RefreshScroll';
 
 const PX = 96; // pixels per hour: the whole day, opened scrolled to the morning
@@ -128,6 +131,18 @@ export default function Plan() {
 
   // phone: the day is one box (weather + one hour of the timeline, tap to open the whole day), the rest sits below as 1×1 boxes
   const box = useDayBox(day);
+  const tone = useTripTone(trip.status);
+  // the timeline box is 2 wide × 3 tall of the same bento unit; its header and the day strip take what they need, the window gets the rest
+  const boxH = 3 * bentoUnits(width - 32).row + 2 * BENTO_GAP;
+  const closedH = Math.max(PX / 2, boxH - 70 - 96);
+  const [boxEl, setBoxEl] = useState<ComponentRef<typeof View> | null>(null);
+  useEffect(() => {
+    if (!boxEl || !isTransforming()) return; // arrived through the trip card's colour: it settles onto this box
+    const id = setInterval(() => {
+      boxEl.measureInWindow((x, y, w) => { if (w > 0) { setContainerTransformTarget({ x, y: y + 8, width: w, height: boxH }); clearInterval(id); } });
+    }, 40);
+    return () => clearInterval(id);
+  }, [boxEl, boxH]);
   const [today] = useState(() => todayIso());
   const [nowMin] = useState(() => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); });
   const timed = [...dayList].sort((a, b) => a.start! - b.start!);
@@ -138,15 +153,15 @@ export default function Plan() {
   const phone = (
     <View style={{ flex: 1 }}>
       <RefreshScroll ref={scroller} style={{ flex: 1 }} stickyHeaderIndices={[0]} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 32 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-        <DayHeader iso={days[day]} wx={wx} unit={unit} open={box.open} e={box.e} x={box.x} width={box.width} toggle={toggleBox} onPrev={day > 0 ? () => setDay(day - 1) : undefined} onNext={day < days.length - 1 ? () => setDay(day + 1) : undefined} />
+        <DayHeader color={tone.color} boxRef={setBoxEl} iso={days[day]} wx={wx} unit={unit} open={box.open} e={box.e} x={box.x} width={box.width} toggle={toggleBox} onPrev={day > 0 ? () => setDay(day - 1) : undefined} onNext={day < days.length - 1 ? () => setDay(day + 1) : undefined} />
         {itemsLoading ? <PageSkeleton cards={2} /> : itemsError ? (
           <Card style={{ alignItems: 'center', marginTop: 16 }}>
             <Icon name="empty-offline" size={96} />
             <Text weight={800}>{t('common.loadFailed')}</Text>
             <Button label={t('common.retry')} small onPress={refetchItems} style={{ marginTop: 8 }} />
           </Card>
-        ) : <DayWindow e={box.e} x={box.x} width={box.width} open={box.open} toggle={toggleBox} grid={grid} px={PX} startHour={startHour} label={t('plan.unfold')} />}
-        <DayStrip days={days} day={day} setDay={setDay} weather={weather.data} unit={unit} />
+        ) : <DayWindow e={box.e} x={box.x} width={box.width} open={box.open} toggle={toggleBox} grid={grid} px={PX} startHour={startHour} label={t('plan.unfold')} closedH={closedH} />}
+        <DayStrip color={tone.color} days={days} day={day} setDay={setDay} weather={weather.data} unit={unit} />
         <PlanBoxes width={width} />
       </RefreshScroll>
     </View>

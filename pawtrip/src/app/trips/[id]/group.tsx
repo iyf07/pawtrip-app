@@ -13,8 +13,8 @@ import {
 import { Avatar, DogAvatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
-import { Card } from "@/components/ui/Card";
-import { SectionTitle } from "@/components/ui/Screen";
+import { BENTO_GAP, BentoCard, RoundButton } from "@/features/circle/Bento";
+import { PressScale } from "@/components/ui/PressScale";
 import { ConfirmSheet } from "@/components/ui/Sheet";
 import { Meta, Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
@@ -74,9 +74,12 @@ export default function Group() {
   }
 
   const membersBlock = (
-    <>
-      <SectionTitle>{t("group.members")}</SectionTitle>
-      <Card style={{ paddingVertical: 4 }}>
+    <BentoCard index={0} tone="aqua" title={t("group.members")} right={
+      <View style={{ flexDirection: "row", gap: 8 }}>
+        {isLeader ? <RoundButton glass label={t("bd.addMine")} onPress={() => setBuddiesOpen(true)} /> : null}
+        <RoundButton glass icon="ui-invite" label={t("group.inviteBtn")} onPress={() => setInviteOpen(true)} />
+      </View>
+    } style={{ paddingVertical: 8 }}>
         {trip.trip_members.map((m, i) => {
           const name = m.profiles?.display_name || "?";
           return (
@@ -89,7 +92,7 @@ export default function Group() {
                 minHeight: 56,
                 borderTopWidth: i === 0 ? 0 : 1.5,
                 borderStyle: "dashed",
-                borderColor: th.line,
+                borderColor: "rgba(74,54,40,0.18)",
               }}
             >
               <Avatar
@@ -110,7 +113,7 @@ export default function Group() {
               {m.user_id === trip.creator_id ? (
                 <View
                   style={{
-                    backgroundColor: th.blueBg,
+                    backgroundColor: "rgba(255,255,255,0.7)",
                     paddingHorizontal: 10,
                     paddingVertical: 3,
                     borderRadius: 12,
@@ -129,75 +132,32 @@ export default function Group() {
             </Reveal>
           );
         })}
-      </Card>
-    </>
+    </BentoCard>
   );
 
   const dogsBlock = (
-    <>
-      <SectionTitle>{t("group.dogs")}</SectionTitle>
-      <View style={{ gap: 10 }}>
-        {trip.trip_dogs.map((td, i) => {
-          const dog = td.dogs;
-          if (!dog) return null;
-          const mine = dog.owner_id === userId;
-          const owner = dog.profiles?.display_name || "?";
-          return (
-            <Reveal key={td.dog_id} index={i}><Card
-              onPress={mine ? () => setEditDog(dog.id) : undefined}
-              style={{ flexDirection: "row", alignItems: "center", gap: 12 }}
-            >
-              <DogAvatar url={dog.photo_url} />
-              <View style={{ flex: 1, minWidth: 0 }}>
-                <Text weight={800}>{dog.name}</Text>
-                <Meta>{t("group.theirDog", { name: owner })}</Meta>
-              </View>
-              {mine || isLeader ? (
-                <Pressable
-                  onPress={() =>
-                    run(
-                      removeDog.mutateAsync({ tripId: trip.id, dogId: dog.id }),
-                    )
-                  }
-                  accessibilityLabel={t("group.removeDog")}
-                  hitSlop={8}
-                  style={{
-                    width: 36,
-                    height: 36,
-                    borderRadius: 18,
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Text weight={800} color="muted">
-                    ✕
-                  </Text>
-                </Pressable>
-              ) : null}
-            </Card></Reveal>
-          );
-        })}
-        <Card dashed onPress={() => setDogsOpen(true)} style={{ alignItems: "center" }}>
-          <Text weight={800} color="link">
-            {"+ " + t("dogs.addMine")}
-          </Text>
-        </Card>
-      </View>
-    </>
-  );
-
-  // no code sits on the page: it is created when someone taps the button
-  const inviteBlock = (
-    <>
-      {isLeader ? (
-        <Card dashed onPress={() => setBuddiesOpen(true)} style={{ alignItems: "center", marginTop: 12, marginBottom: 10 }}>
-          <Text weight={800} color="link">
-            {"+ " + t("bd.addMine")}
-          </Text>
-        </Card>
-      ) : null}
-      <Button label={t("group.inviteBtn")} icon="ui-invite" block onPress={() => setInviteOpen(true)} style={isLeader ? undefined : { marginTop: 12 }} />
-    </>
+    <BentoCard index={1} tone="apricot" title={t("group.dogs")} right={<RoundButton glass label={t("dogs.addMine")} onPress={() => setDogsOpen(true)} />}>
+      {trip.trip_dogs.map((td) => {
+        const dog = td.dogs;
+        if (!dog) return null;
+        const mine = dog.owner_id === userId;
+        const owner = dog.profiles?.display_name || "?";
+        return (
+          <PressScale key={td.dog_id} onPress={mine ? () => setEditDog(dog.id) : undefined} accessibilityLabel={dog.name} style={{ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 52 }}>
+            <DogAvatar url={dog.photo_url} />
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text weight={800}>{dog.name}</Text>
+              <Meta>{t("group.theirDog", { name: owner })}</Meta>
+            </View>
+            {mine || isLeader ? (
+              <Pressable onPress={() => run(removeDog.mutateAsync({ tripId: trip.id, dogId: dog.id }))} accessibilityLabel={t("group.removeDog")} hitSlop={8} style={{ width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" }}>
+                <Text weight={800} color="muted">✕</Text>
+              </Pressable>
+            ) : null}
+          </PressScale>
+        );
+      })}
+    </BentoCard>
   );
 
   // archive / delete / leave sit at the very bottom; each one asks before it does anything
@@ -230,19 +190,17 @@ export default function Group() {
       <TabBody max={1100}>
         {wide ? (
           // desktop: one centered column, the same width as the other pages
-          <View style={{ width: "100%", maxWidth: 560, alignSelf: "center" }}>
+          <View style={{ width: "100%", maxWidth: 560, alignSelf: "center", gap: BENTO_GAP }}>
             {membersBlock}
-            {inviteBlock}
             {dogsBlock}
             {dangerBlock}
           </View>
         ) : (
-          <>
+          <View style={{ gap: BENTO_GAP, marginTop: 16 }}>
             {membersBlock}
-            {inviteBlock}
             {dogsBlock}
             {dangerBlock}
-          </>
+          </View>
         )}
         <AddDogsSheet visible={dogsOpen} onClose={() => setDogsOpen(false)} trip={trip} />
         <AddBuddiesSheet visible={buddiesOpen} onClose={() => setBuddiesOpen(false)} trip={trip} />

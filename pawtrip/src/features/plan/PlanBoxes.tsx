@@ -9,6 +9,7 @@ import { Text } from '@/components/ui/Text';
 import { useToast } from '@/components/ui/Toast';
 import { BENTO_GAP, bentoUnits, Tile, type Tone } from '@/features/circle/Bento';
 import { useTripCtx } from '@/features/trip/TripContext';
+import { useTripTone } from '@/features/trip/tone';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
 import { TransformBox } from '@/lib/container-transform';
@@ -21,22 +22,20 @@ export function PlanBoxes({ width }: { width: number }) {
   const { t } = useT();
   const th = useTheme();
   const toast = useToast();
-  const { trip, day, isLeader, items, addItem } = useTripCtx();
+  const { trip, isLeader, items } = useTripCtx();
   const clear = useClearPlan(trip.id);
   const [ai, setAi] = useState(false);
   const [ask, setAsk] = useState(false);
   const planned = items.filter((i) => isLive(i) && i.confirmed).length;
   const go = (name: 'map' | 'ideas' | 'group') => router.navigate({ pathname: `/trips/[id]/${name}`, params: { id: trip.id } });
 
-  // every box wears the trip's own colour (the same as its card on the trips page)
-  const mine = trip.status === 'active' ? { tone: 'butter' as Tone, color: th.softButter } : trip.status === 'completed' ? { tone: 'sand' as Tone, color: th.sand } : { tone: 'lavender' as Tone, color: th.softLavender };
+  const mine = useTripTone(trip.status); // the ideas box wears the trip's colour (like the timeline's header)
   const boxes: { key: string; icon: IconName; label: string; tone: Tone; color: string; transform?: boolean; onPress: () => void }[] = [
-    { key: 'add', icon: 'tab-plan', label: t('add.title'), tone: mine.tone, color: mine.color, onPress: () => addItem({ origin: 'plan', day, start: 600, end: 660 }) },
-    { key: 'map', icon: 'pin-stop', label: t('tab.map'), tone: mine.tone, color: mine.color, transform: true, onPress: () => go('map') },
+    { key: 'map', icon: 'pin-stop', label: t('tab.map'), tone: 'mint', color: th.softMint, transform: true, onPress: () => go('map') },
     { key: 'ideas', icon: 'tab-ideas', label: t('tab.ideas'), tone: mine.tone, color: mine.color, transform: true, onPress: () => go('ideas') },
-    { key: 'group', icon: 'tab-members', label: t('tab.group'), tone: mine.tone, color: mine.color, transform: true, onPress: () => go('group') },
-    ...(isLeader ? [{ key: 'ai', icon: 'tab-plan' as IconName, label: t('plan.ai.title'), tone: mine.tone, color: mine.color, onPress: () => setAi(true) }] : []),
-    ...(isLeader && planned > 0 ? [{ key: 'clear', icon: 'tab-ideas' as IconName, label: t('plan.clearAll'), tone: mine.tone, color: mine.color, onPress: () => setAsk(true) }] : []),
+    { key: 'group', icon: 'tab-members', label: t('tab.group'), tone: 'aqua', color: th.aqua, transform: true, onPress: () => go('group') },
+    ...(isLeader ? [{ key: 'ai', icon: 'tab-plan' as IconName, label: t('plan.ai.title'), tone: 'peach' as Tone, color: th.peach, onPress: () => setAi(true) }] : []),
+    ...(isLeader && planned > 0 ? [{ key: 'clear', icon: 'tab-ideas' as IconName, label: t('plan.clearAll'), tone: 'peach' as Tone, color: th.peach, onPress: () => setAsk(true) }] : []),
   ];
   const { col: w, row: h } = bentoUnits(width - 32); // the same 1×1 as the circle and home pages
   return (

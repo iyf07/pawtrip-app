@@ -6,6 +6,9 @@ import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { PageSkeleton } from '@/components/ui/Skeleton';
 import { Card } from '@/components/ui/Card';
+import { PressScale } from '@/components/ui/PressScale';
+import { BENTO_GAP, BentoCard, RoundButton, type Tone } from '@/features/circle/Bento';
+import { useTripTone } from '@/features/trip/tone';
 import { Meta, Text } from '@/components/ui/Text';
 import { useToast } from '@/components/ui/Toast';
 import { useTimeFmt } from '@/hooks/use-prefs';
@@ -18,7 +21,6 @@ import { useT, type Key } from '@/i18n';
 import { weekdayShort } from '@/lib/dates';
 import { relTime } from '@/lib/format';
 import { CatIcon } from '@/features/plan/CatIcon';
-import { Reveal } from '@/components/ui/Reveal';
 
 /** Ideas the group is still deciding on. The leader puts them in the plan from the item detail. */
 export default function Ideas() {
@@ -29,6 +31,7 @@ export default function Ideas() {
   const setDeleted = useSetDeleted(trip.id);
   const [deletedOpen, setDeletedOpen] = useState(false);
   const grid = useColumns(1100);
+  const tone = useTripTone(trip.status);
 
   const ideas = items.filter((i) => isLive(i) && isIdea(i));
   const deleted = items.filter((i) => !isLive(i)).sort((a, b) => (b.deletedAt ?? 0) - (a.deletedAt ?? 0));
@@ -44,13 +47,7 @@ export default function Ideas() {
 
   return (
     <TabBody max={1100}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 16 }}>
-        <Text weight={800} size={20}>
-          {t('ideas.thisTrip')}
-        </Text>
-        <Button label={`+ ${t('add.newIdea')}`} small onPress={() => addItem({ origin: 'idea' })} />
-      </View>
-
+      <BentoCard tone={tone.tone} title={t('ideas.thisTrip')} right={<RoundButton glass label={t('add.newIdea')} onPress={() => addItem({ origin: 'idea' })} />} style={{ marginTop: 16 }} />
       {itemsLoading ? (
         <PageSkeleton cards={2} />
       ) : itemsError ? (
@@ -67,11 +64,11 @@ export default function Ideas() {
           </Text>
         </View>
       ) : (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: grid.gap, marginTop: 12 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: BENTO_GAP, marginTop: 12 }}>
           {ideas.map((i, n) => (
-            <Reveal key={i.id} index={n} style={{ width: grid.cardWidth }}>
-              <IdeaCard item={i} />
-            </Reveal>
+            <View key={i.id} style={{ width: grid.cardWidth }}>
+              <IdeaCard item={i} index={n} tone={tone.tone} />
+            </View>
           ))}
         </View>
       )}
@@ -105,7 +102,7 @@ export default function Ideas() {
   );
 }
 
-function IdeaCard({ item }: { item: ItemView }) {
+function IdeaCard({ item, index, tone }: { item: ItemView; index: number; tone: Tone }) {
   const { t, locale } = useT();
   const { fmtMin } = useTimeFmt();
   const c = useCatColors(item.cat);
@@ -116,7 +113,8 @@ function IdeaCard({ item }: { item: ItemView }) {
       ? `${weekdayShort(days[item.stayFrom!], locale)} →`
       : `${weekdayShort(days[item.day!], locale)} ${fmtMin(item.start!)}`;
   return (
-    <Card onPress={() => openItem(item.id)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+    <PressScale onPress={() => openItem(item.id)} accessibilityLabel={item.title}>
+    <BentoCard index={index} tone={tone} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
       <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: c.tint, alignItems: 'center', justifyContent: 'center' }}>
         <CatIcon cat={item.cat} size={30} />
       </View>
@@ -129,6 +127,7 @@ function IdeaCard({ item }: { item: ItemView }) {
         </Meta>
         <FacePile item={item} size={22} />
       </View>
-    </Card>
+    </BentoCard>
+    </PressScale>
   );
 }

@@ -38,6 +38,7 @@ export default function TripLayout() {
   // arriving through a colour expansion: the shape settles onto the page body (and a return grows from it)
   useEffect(() => {
     if (!isTransforming()) { clearContainerOrigin(section); return; }
+    if (section === 'trip') return; // the plan page reports its own timeline box as the target
     const id = setInterval(() => {
       body?.measureInWindow((x, y, w, h) => { if (w > 0 && h > 0) { setContainerTransformTarget({ x, y, width: w, height: h }); clearInterval(id); } });
     }, 40);

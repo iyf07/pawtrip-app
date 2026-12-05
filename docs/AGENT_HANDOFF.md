@@ -1206,3 +1206,6 @@ Squads list rows look like friends: bold squad name on the first line, then up t
 
 ### later 70 (Claude)
 Remove-friend uses the same `BentoAction danger` tile as sign out. Sign out moved from the profile page to the bottom of Settings (with its confirm sheet). Family page: tapping a dog now runs the container transform (key 'dog', the dog's colour) and the dog page's back shrinks onto that tile.
+
+### later 71 (Claude)
+Test data: each testing family trimmed to at most 4 dogs (26 extra dogs deleted; data only). Friends already see all dogs of a friend's family (`friend_family_ids`); the list row shows 3 plus `+N`, the friend's page shows all.

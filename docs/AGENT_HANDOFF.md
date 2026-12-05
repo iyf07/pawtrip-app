@@ -206,6 +206,8 @@ All icons are to be redone/checked against `docs/icon-style-rules.md` (rules 1�
 
 ## 6. State of the project (update whenever it changes)
 
+- 2026-12-04: Thai, Mediterranean and dessert icons (originals in `/Users/ivan/workplace/icons/2026-12-03-food-4/`) are in `assets/icons` + `masters` (they rode along in commit `b49da0a`) and have been in every deploy since; this completes the 12 food interest icons. Non-food interest icons (amusement, beaches, breweries, camping, hiking, lakes, live_music, markets, museums, spa, viewpoints, water_sports, wildlife, workshops) are still the older batch.
+
 - 2026-12-03: User-selected pizza and pasta deployed to Expo `7yzsso8onn`, app commit `8db5c8f`; production domain serves the exported bundle. Next food icons: Thai, Mediterranean and dessert.
 
 - 2026-12-03: Refined pizza toppings, hamburger height and spaghetti sauce deployed to Expo `8d8ud0v2rl`, app commit `3af049e`; production served the expected bundle.
@@ -380,7 +382,6 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 ### 8.2 Active work (claims) — add a row when you start, delete it when you finish
 | Since | Agent | What | Files / area | Status |
 |---|---|---|---|---|
-| 2026-12-03 | Codex | Redraw remaining food interest icons | int-thai, int-mediterranean, int-dessert assets | In progress |
 
 
 
@@ -1122,3 +1123,6 @@ Replaced the pizza's isolated red dots with mushrooms and basil, raised the hamb
 User chose exact pizza and pasta images; originals copied to `/Users/ivan/workplace/icons/2026-12-03-user-selected/`. Cleaned 512/1024 assets, checked local app and passed tsc/eslint. Deployed Expo `7yzsso8onn`, app commit `8db5c8f`, and verified production bundle. Continuing remaining food icons.
 - later 35: circle family/squad rows also show the group's dogs (up to 2 + N, `useGroupDogs`: a family's dogs by `family_id`, a squad's from `squad_dogs`). Tab switches use their own gentler transition (`isTabSwitch()`: 20% slide + crossfade, no dim), pushes use a 380 ms bezier(0.22,1,0.36,1). Frame pacing measured in the pane was already clean (no frame over 25 ms), so this is a feel change, not a jank fix.
 - later 36: home: hero shows date and place on two lines (place up to 2 lines); the weather tile is one box (half a phone, a quarter of the wide column) next to a one-box "now & next" tile (the item under way in the trip's time zone and the next one, across all days; the current one has a red dot); the 5-row today card is gone.
+
+### 2026-12-04 (Claude) — food batch 4 integrated
+Checked Thai, Mediterranean and dessert: the cleaned 512/1024 files already in the repo match the originals in `food-4` (they were swept into commit `b49da0a` while Codex was mid-work, so they have been live since the deploy after it). Released Codex's claim in 8.2 on the user's say-so that the batch is done. No code change; food set complete. Remaining icon groups unfinished.

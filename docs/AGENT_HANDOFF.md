@@ -214,6 +214,8 @@ All icons are to be redone/checked against `docs/icon-style-rules.md` (rules 1â€
 
 ## 6. State of the project (update whenever it changes)
 
+- 2026-12-05: Refreshed hiking, camping, beaches and wildlife interest icons with integrated paws; selected lake icon unchanged. Five-level scales remain paused.
+
 - 2026-12-05: Refreshed map stop, stay and idea pins with integrated paws. Stop uses a blank cream circle for its numbered overlay and adjusted vertical alignment in TripMap.web; five-level scale work remains paused.
 
 - 2026-12-05: Refreshed all seven dietary icons with integrated paws; scale icon redesign remains paused.
@@ -418,7 +420,6 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 
 
 
-| 2026-12-05 | Codex | Outdoor interest icons | int-hiking, int-camping, int-beaches, int-wildlife assets and docs | In progress |
 
 ### 8.3 Rules
 - **Pull before you start, push small and often**; if `git push` is rejected, rebase and re-check, never force-push.
@@ -1373,3 +1374,6 @@ Redrew stop, stay and idea pins in a matching silhouette. Stop keeps a clear num
 
 ### later 106 (Claude)
 - Time pickers (`TimeField`) list every half hour but open scrolled to the current value, so a stay opens on 3 PM check-in / 11 AM check-out and the rest is a scroll away. Not seen in the browser.
+
+### 2026-12-05 (Codex) â€” outdoor interest icons
+Regenerated hiking, camping, beaches and wildlife individually, checked alongside the selected lake icon at 24/48px in browser; tsc and ESLint passed. Wildlife uses a deer silhouette distinct from sightseeing binoculars. Claim released.

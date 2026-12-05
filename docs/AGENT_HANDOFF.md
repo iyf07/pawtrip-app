@@ -1254,3 +1254,6 @@ Identified remaining non-action candidates: seven diet icons; dog-interest fetch
 
 ### later 80 (Claude)
 Rule (user): operation/action-screen icons must match the colourful icon set; mono-line Tier A is withdrawn. Written into `CLAUDE.md` (Icons) and the top of `docs/icon-redesign-v2.md`. No icon files were changed in this step. Also fixed the trip page load error (later 79).
+
+### 2026-12-05 (Codex) — two mascot reference photos
+User supplied photos of the two real dogs (larger brown-and-white dog with white blaze and sideways ears; smaller black-and-white dog with upright black ears and an asymmetric eye patch). Generated a draft joint character study at `docs/mascot/character-study-draft.png`; approval is pending before character lock, poses, app integration or deployment. Five-level scales remain paused. Claim released.

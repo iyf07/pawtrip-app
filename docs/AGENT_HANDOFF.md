@@ -214,7 +214,7 @@ All icons are to be redone/checked against `docs/icon-style-rules.md` (rules 1�
 
 ## 6. State of the project (update whenever it changes)
 
-- 2026-12-05: Refreshed five dietary icons (vegetarian, vegan, gluten-free, dairy-free, nut allergy) with integrated paws. Halal and kosher icons remain to review; scale icon redesign remains paused.
+- 2026-12-05: Refreshed all seven dietary icons with integrated paws; scale icon redesign remains paused.
 
 - 2026-12-05: Dog-interest fetch and swimming icons regenerated using the approved mascot, with integrated paw in the ball and water respectively. Five-level scales remain paused.
 
@@ -1322,7 +1322,10 @@ Friend page: all of a friend's dogs are ONE butter bento card ("<friend>的狗�
 - Test accounts: `profiles.handle` must be `testingNN` or ID login fails (admin-API recreation had made them `user_NNNN`); handles reset in DB. `scripts/reset-test-accounts.mjs` does not set handles, so re-set them after any reset.
 
 ### 2026-12-05 (Codex) — dietary icon batch
-Regenerated vegetarian, vegan, gluten-free, dairy-free and nut-allergy icons individually; checked 24/48px browser preview and passed TypeScript and ESLint. Existing halal and kosher icons remain unchanged. Claim released.
+Regenerated vegetarian, vegan, gluten-free, dairy-free, nut-allergy, halal and kosher icons individually; five checked in a 24/48px browser preview, TypeScript and ESLint passed. Claim released.
 
 ### later 94 (Claude)
 - Bug: family name "<name>的家庭" was fixed at creation and never followed the user's later rename (testing01 → 测试). Backend migration 20261205150000 adds trigger `profile_renames_family` (renames only still-automatic names) plus a one-off catch-up.
+
+### later 95 (Claude)
+- Disbanding or leaving a family/squad now returns to the circle page (`FamilyScreen` `onLeft` → `goBackTo('/circle')`).

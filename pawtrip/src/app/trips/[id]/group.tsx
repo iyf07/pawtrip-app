@@ -81,7 +81,7 @@ export default function Group() {
   }
 
   const groupsBlock = trip.trip_groups.length > 0 || (isLeader && free.length > 0) ? (
-    <BentoCard index={0} tone="periwinkle" title={t("group.groups")} right={isLeader && free.length > 0 ? <RoundButton glass label={t("group.addGroup")} onPress={() => setGroupsOpen(true)} /> : undefined}>
+    <BentoCard index={0} tone="periwinkle" title={t("group.groups")} right={isLeader && free.length > 0 ? <RoundButton tone="squad" label={t("group.addGroup")} onPress={() => setGroupsOpen(true)} /> : undefined}>
       {trip.trip_groups.map((g) => {
         const people = trip.trip_members.filter((m) => g.user_ids.includes(m.user_id));
         const pets = trip.trip_dogs.filter((d) => g.dog_ids.includes(d.dog_id));
@@ -107,8 +107,8 @@ export default function Group() {
   const membersBlock = (
     <BentoCard index={1} tone="squad" title={t("group.members")} right={
       <View style={{ flexDirection: "row", gap: 8 }}>
-        {isLeader ? <RoundButton glass label={t("bd.addMine")} onPress={() => setBuddiesOpen(true)} /> : null}
-        <RoundButton glass icon="ui-invite" label={t("group.inviteBtn")} onPress={() => setInviteOpen(true)} />
+        {isLeader ? <RoundButton tone="periwinkle" label={t("bd.addMine")} onPress={() => setBuddiesOpen(true)} /> : null}
+        <RoundButton tone="squad" icon="ui-invite" label={t("group.inviteBtn")} onPress={() => setInviteOpen(true)} />
       </View>
     } style={{ paddingVertical: 8 }}>
         {trip.trip_members.map((m, i) => {
@@ -168,7 +168,7 @@ export default function Group() {
   );
 
   const dogsBlock = (
-    <BentoCard index={2} tone="apricot" title={t("group.dogs")} right={<RoundButton glass label={t("dogs.addMine")} onPress={() => setDogsOpen(true)} />}>
+    <BentoCard index={2} tone="apricot" title={t("group.dogs")} right={<RoundButton tone="butter" label={t("dogs.addMine")} onPress={() => setDogsOpen(true)} />}>
       {trip.trip_dogs.map((td) => {
         const dog = td.dogs;
         if (!dog) return null;

@@ -48,7 +48,7 @@ export default function Ideas() {
 
   return (
     <TabBody max={1100}>
-      <BentoCard tone={tone.tone} title={t('ideas.thisTrip')} right={<RoundButton glass label={t('add.newIdea')} onPress={() => addItem({ origin: 'idea' })} />} style={{ marginTop: 16 }} />
+      <BentoCard tone={tone.tone} title={t('ideas.thisTrip')} right={<RoundButton tone={tone.tone} label={t('add.newIdea')} onPress={() => addItem({ origin: 'idea' })} />} style={{ marginTop: 16 }} />
       {itemsLoading ? (
         <PageSkeleton cards={2} />
       ) : itemsError ? (

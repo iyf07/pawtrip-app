@@ -105,7 +105,7 @@ export default function Circle() {
     <View ref={familyRef} collapsable={false} style={{ width: sideW, height: row }}>
             <Tile index={1} width={sideW} height={row} tone="apricot" onPress={() => (home ? openFamily(home.id) : setCreating('family'))} accessibilityLabel={t('family.household')}>
               <View style={pad}>
-                <TileHeader ink={th.onTint} title={home ? `${t('family.household')} · ${home.name}` : t('family.household')} addLabel={home ? t('family.addDog') : t('family.createFamily')} onAdd={() => (home ? setAddMenu(true) : setCreating('family'))} />
+                <TileHeader ink={th.onTint} title={home ? `${t('family.household')} · ${home.name}` : t('family.household')} addTone="apricot" addLabel={home ? t('family.addDog') : t('family.createFamily')} onAdd={() => (home ? setAddMenu(true) : setCreating('family'))} />
                 {home ? <View style={{ flex: 1, justifyContent: 'center' }}>{groupRow(home, 'family', false)}</View> : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="nav-family" size={56} /></View>}
               </View>
             </Tile>
@@ -115,7 +115,7 @@ export default function Circle() {
     <View ref={squadsRef} collapsable={false} style={{ width: sideW, height: squadH }}>
             <Tile index={2} width={sideW} height={squadH} tone="squad" onPress={() => openFamily(undefined, 'squads')} accessibilityLabel={t('family.tab')}>
               <View style={pad}>
-                <TileHeader ink={th.onTint} title={t('family.tab')} addLabel={t('family.createTitle')} onAdd={() => setCreating('squad')} />
+                <TileHeader ink={th.onTint} title={t('family.tab')} addTone="squad" addLabel={t('family.createTitle')} onAdd={() => setCreating('squad')} />
                 {squads.length > 0 ? <View style={{ flex: 1, gap: 4 }}>{squads.map((sq) => groupRow(sq, 'squads'))}</View> : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="nav-circle" size={56} /></View>}
               </View>
             </Tile>
@@ -138,7 +138,7 @@ export default function Circle() {
     <View ref={friendsRef} collapsable={false} style={{ width: sideW, height: row }}>
             <Tile index={3} width={sideW} height={row} tone="periwinkle" onPress={openFriends} accessibilityLabel={t('family.friends')}>
               <View style={pad}>
-                <TileHeader ink={th.onTint} title={t('family.friends')} addLabel={t('bd.addTitle')} onAdd={() => setAddingFriend(true)} />
+                <TileHeader ink={th.onTint} title={t('family.friends')} addTone="periwinkle" addLabel={t('bd.addTitle')} onAdd={() => setAddingFriend(true)} />
                 {friends.length === 0 ? <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="tab-members" size={56} /></View> : (
                   <View style={{ flex: 1, justifyContent: 'center' }}>
                     <View style={{ flex: 1 }}>

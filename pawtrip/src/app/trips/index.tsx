@@ -105,7 +105,7 @@ export default function Trips() {
   );
 
   return (
-    <Screen nav size={wide ? 'wide' : 'narrow'} top={<Header title={t('trips.title')} right={<RoundButton label={t('trips.new')} onPress={() => setMenu(true)} />} />}>
+    <Screen nav size={wide ? 'wide' : 'narrow'} top={<Header title={t('trips.title')} right={<RoundButton tone="lavender" label={t('trips.new')} onPress={() => setMenu(true)} />} />}>
       {trips.isPending ? <PageSkeleton cards={3} /> : trips.isError ? (
         <View style={{ alignItems: 'center', gap: 12, marginTop: 24 }}><Icon name="empty-offline" size={110} /><Text weight={800} size={18}>{t('common.loadFailed')}</Text><Button label={t('common.retry')} onPress={() => trips.refetch()} /></View>
       ) : (

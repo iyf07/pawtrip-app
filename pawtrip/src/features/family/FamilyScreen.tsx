@@ -32,7 +32,7 @@ export function FamilyScreen() {
   const name = fam.data?.family?.name;
   const isFamily = fam.data?.family?.kind === 'family';
   const edit = fam.data?.isAdmin ? <RoundButton icon={editMode ? 'ui-save' : 'ui-pencil'} label={editMode ? t('family.done') : t(isFamily ? 'family.editF' : 'family.edit')} onPress={() => setEditMode((v) => !v)} /> : null;
-  const right = fam.data?.family ? <View style={{ flexDirection: 'row', gap: 8 }}>{edit}<RoundButton label={t(isFamily ? 'family.addDog' : 'family.createTitle')} onPress={() => setMenu(true)} /></View> : null;
+  const right = fam.data?.family ? <View style={{ flexDirection: 'row', gap: 8 }}>{edit}<RoundButton tone={isFamily ? 'apricot' : 'squad'} label={t(isFamily ? 'family.addDog' : 'family.addMember')} onPress={() => setMenu(true)} /></View> : null;
   return (
     <Screen nav size="narrow" top={<Header title={name ? `${t(isFamily ? 'family.household' : 'family.title')} · ${name}` : fam.isPending ? '' : t(isFamily ? 'family.household' : 'family.title')} sideWidth={64} showLeftInShell left={<BackButton label={t('nav.back')} onPress={() => runContainerReturn(isFamily ? 'family' : 'squad', () => goBackTo(isFamily ? '/circle' : '/squads'))} />} right={right} />}>
       <FamilyPanel editMode={editMode} familyId={picked} onCreated={(id) => { setEditMode(false); setPicked(id); }} onLeft={() => { setEditMode(false); setPicked(null); }} />
@@ -48,7 +48,6 @@ export function FamilyScreen() {
         <View style={{ flexDirection: 'row', gap: BENTO_GAP }}>
           {fam.data?.isAdmin ? <BentoAction icon={<Icon name="tab-members" size={48} />} label={t('family.addMember')} onPress={() => { setMenu(false); setInviting(true); }} /> : null}
           {fam.data?.home ? null : <BentoAction icon={<Icon name="nav-family" size={48} />} label={t('family.createFamily')} onPress={() => { setMenu(false); setCreating('family'); }} />}
-          <BentoAction icon={<Icon name="nav-circle" size={48} />} label={t('family.createTitle')} onPress={() => { setMenu(false); setCreating('squad'); }} />
           <BentoAction icon={<Icon name="ui-key" size={48} />} label={t('family.joinCode')} onPress={() => { setMenu(false); setJoining(true); }} />
         </View>
         )}

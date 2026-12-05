@@ -96,7 +96,7 @@ export function BuddiesScreen() {
   );
 
   return (
-    <Screen nav top={<Header title={t('bd.title')} showLeftInShell left={<BackButton label={t('nav.back')} onPress={() => runContainerReturn('friends', () => goBackTo('/circle'))} />} right={<RoundButton label={t('bd.addTitle')} onPress={() => setAdding(true)} />} />} size="narrow">
+    <Screen nav top={<Header title={t('bd.title')} showLeftInShell left={<BackButton label={t('nav.back')} onPress={() => runContainerReturn('friends', () => goBackTo('/circle'))} />} right={<RoundButton tone="periwinkle" label={t('bd.addTitle')} onPress={() => setAdding(true)} />} />} size="narrow">
       {buddies.isPending ? (
         <PageSkeleton cards={3} />
       ) : buddies.isError && !buddies.data ? (

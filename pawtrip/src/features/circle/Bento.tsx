@@ -21,6 +21,14 @@ export function bentoUnits(width: number) {
 
 export type Tone = 'card' | 'gold' | 'tint' | 'mint' | 'butter' | 'lavender' | 'peach' | 'aqua' | 'squad' | 'apricot' | 'periwinkle' | 'sand' | 'lime';
 
+/** `base` with a little of `ink` mixed in (hex colours): the same hue, a shade deeper. */
+export function deepen(base: string, ink: string, amount = 0.14) {
+  const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  if (!/^#[0-9a-f]{6}$/i.test(base) || !/^#[0-9a-f]{6}$/i.test(ink)) return base;
+  const [a, b] = [rgb(base), rgb(ink)];
+  return `#${a.map((v, i) => Math.round(v + (b[i] - v) * amount).toString(16).padStart(2, '0')).join('')}`;
+}
+
 /** The card colour of a tone. */
 export function toneBg(th: ReturnType<typeof useTheme>, tone: Tone) {
   const map = { card: th.card, gold: th.goldBg, tint: th.softBlue, mint: th.softMint, butter: th.softButter, lavender: th.softLavender, peach: th.peach, aqua: th.aqua, squad: th.squad, apricot: th.apricot, periwinkle: th.periwinkle, sand: th.sand, lime: th.lime } as const;
@@ -48,14 +56,14 @@ export function Tile({ index, width, height, onPress, dashed, tone = 'card', acc
  * The small label of a card (small, spaced, caps-like) and the one "+" at its right end: a small translucent circle,
  * not a coloured button, so only one thing per page shouts. `ink` is the text colour on coloured cards.
  */
-export function TileHeader({ title, onAdd, addLabel, ink }: { title: string; onAdd?: () => void; addLabel?: string; ink?: string }) {
+export function TileHeader({ title, onAdd, addLabel, ink, addTone }: { title: string; onAdd?: () => void; addLabel?: string; ink?: string; addTone?: Tone }) {
   const th = useTheme();
   const color = ink ?? th.muted;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 30 }}>
       <Text weight={800} size={TYPE.box} numberOfLines={1} style={{ flex: 1, color }}>{title}</Text>
       {onAdd ? (
-        <RoundButton glass onPress={onAdd} label={addLabel ?? title} />
+        <RoundButton glass tone={addTone} onPress={onAdd} label={addLabel ?? title} />
       ) : null}
     </View>
   );
@@ -127,10 +135,11 @@ export function Hero({ index = 0, color, photoUrl, avatar, title, subtitle, righ
  * The one round action button of the bento system (32 px): "+" by default, or any glyph / icon (the pencil for "edit").
  * `glass` = translucent white, for coloured cards and photos; otherwise a peach circle for white cards.
  */
-export function RoundButton({ onPress, label, glyph = '+', icon, glass }: { onPress: () => void; label: string; glyph?: string; icon?: IconName; glass?: boolean }) {
+export function RoundButton({ onPress, label, glyph = '+', icon, glass, tone }: { onPress: () => void; label: string; glyph?: string; icon?: IconName; glass?: boolean; tone?: Tone }) {
   const th = useTheme();
+  // `tone`: the category of what is being added (family, squad, friend, dog ...): the button wears that colour, a shade deeper so it shows on a card of the same colour
   return (
-    <PressScale onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={6} style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: glass ? 'rgba(255,255,255,0.6)' : th.peach, alignItems: 'center', justifyContent: 'center' }}>
+    <PressScale onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={6} style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: tone ? deepen(toneBg(th, tone), th.onTint) : glass ? 'rgba(255,255,255,0.6)' : th.peach, alignItems: 'center', justifyContent: 'center' }}>
       {icon ? <Icon name={icon} size={20} /> : <Text plain size={22} weight={800} style={{ color: th.onTint, lineHeight: 24 }}>{glyph}</Text>}
     </PressScale>
   );

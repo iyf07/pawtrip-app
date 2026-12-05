@@ -40,11 +40,14 @@ export function Avatar({ id, name, url, size = 32, border = 3 }: PersonProps) {
   );
 }
 
+/** How far each avatar tucks under the next in a row of faces: the same everywhere (the trip page's rule). */
+export const faceOverlap = (size: number) => -Math.round(size * 0.28);
+
 export function AvatarStack({ people, max = 4, size = 32 }: { people: { id: string; name?: string | null; url?: string | null }[]; max?: number; size?: number }) {
   return (
     <View style={{ flexDirection: 'row' }}>
       {people.slice(0, max).map((p, i) => (
-        <View key={p.id} style={{ marginLeft: i === 0 ? 0 : -10 }}>
+        <View key={p.id} style={{ marginLeft: i === 0 ? 0 : faceOverlap(size) }}>
           <Avatar id={p.id} name={p.name} url={p.url} size={size} />
         </View>
       ))}

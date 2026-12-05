@@ -7,7 +7,7 @@ import { useBuddies, useRemoveBuddy, useRespondBuddy, type Buddy } from '@/api/b
 import { PersonTraits } from '@/components/PersonTraits';
 import { FriendSheet } from './FriendSheet';
 import { AddFriendSheet } from './AddFriendSheet';
-import { Avatar, DogAvatar } from '@/components/ui/Avatar';
+import { Avatar, DogAvatar, faceOverlap } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -146,7 +146,7 @@ export function BuddiesScreen() {
                 {b.dogs.length ? (
                   <View style={{ flexDirection: 'row' }}>
                     {b.dogs.slice(0, 3).map((d, k) => (
-                      <View key={d.id} style={{ marginLeft: k ? -8 : 0 }}>
+                      <View key={d.id} style={{ marginLeft: k ? faceOverlap(28) : 0 }}>
                         <DogAvatar url={d.photo_url} size={28} border={2} />
                       </View>
                     ))}

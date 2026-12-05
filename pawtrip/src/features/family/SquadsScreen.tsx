@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 
 import { useGroupDogs } from '@/api/dogs';
 import { useFamily } from '@/api/family';
-import { Avatar, DogAvatar } from '@/components/ui/Avatar';
+import { Avatar, DogAvatar, faceOverlap } from '@/components/ui/Avatar';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { BackButton, Header, Screen } from '@/components/ui/Screen';
 import { PageSkeleton } from '@/components/ui/Skeleton';
@@ -62,8 +62,8 @@ export function SquadsScreen() {
                     {(open) => (
                       <Pressable onPress={() => open(() => router.push({ pathname: '/family', params: { id: sq.id } }))} accessibilityRole="button" accessibilityLabel={sq.name} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderTopWidth: n ? 1.5 : 0, borderStyle: 'dashed', borderColor: th.line }}>
                         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                          {people.slice(0, 3).map((m, i) => <View key={m.userId} style={{ marginLeft: i ? -12 : 0 }}><Avatar id={m.userId} name={m.name} url={m.avatar} size={36} /></View>)}
-                          {pets.slice(0, 2).map((d) => <View key={d.id} style={{ marginLeft: -12 }}><DogAvatar url={d.photo_url} size={36} border={2} /></View>)}
+                          {people.slice(0, 3).map((m, i) => <View key={m.userId} style={{ marginLeft: i ? faceOverlap(36) : 0 }}><Avatar id={m.userId} name={m.name} url={m.avatar} size={36} /></View>)}
+                          {pets.slice(0, 2).map((d) => <View key={d.id} style={{ marginLeft: faceOverlap(36) }}><DogAvatar url={d.photo_url} size={36} border={2} /></View>)}
                         </View>
                         <Text display weight={800} size={TYPE.body} numberOfLines={1} style={{ flex: 1, color: th.onTint }}>{sq.name}</Text>
                         <Text plain color="muted" size={22} weight={800}>›</Text>

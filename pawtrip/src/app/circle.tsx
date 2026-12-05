@@ -5,7 +5,7 @@ import { Pressable, View } from 'react-native';
 import { useBuddies } from '@/api/buddies';
 import { useGroupDogs } from '@/api/dogs';
 import { useFamily, type GroupKind } from '@/api/family';
-import { Avatar, DogAvatar } from '@/components/ui/Avatar';
+import { Avatar, DogAvatar, faceOverlap } from '@/components/ui/Avatar';
 import { Icon } from '@/components/ui/Icon';
 import { Header, Screen } from '@/components/ui/Screen';
 import { Sheet } from '@/components/ui/Sheet';
@@ -77,10 +77,10 @@ export default function Circle() {
       <Pressable key={sq.id} onPress={() => openFamily(sq.id, from)} accessibilityRole="button" accessibilityLabel={sq.name} style={{ height: SQUAD_ROW - 4, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           {people.slice(0, MAX).map((m, i) => (
-            <View key={m.userId} style={{ marginLeft: i === 0 ? 0 : -12 }}><Avatar id={m.userId} name={m.name} url={m.avatar} size={30} /></View>
+            <View key={m.userId} style={{ marginLeft: i === 0 ? 0 : faceOverlap(30) }}><Avatar id={m.userId} name={m.name} url={m.avatar} size={30} /></View>
           ))}
           {people.length > MAX ? (
-            <View style={{ marginLeft: -12, minWidth: 30, height: 30, borderRadius: 15, paddingHorizontal: 6, backgroundColor: 'rgba(255,255,255,0.75)', borderWidth: 2, borderColor: th.card, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ marginLeft: faceOverlap(30), minWidth: 30, height: 30, borderRadius: 15, paddingHorizontal: 6, backgroundColor: 'rgba(255,255,255,0.75)', borderWidth: 2, borderColor: th.card, alignItems: 'center', justifyContent: 'center' }}>
               <Text plain weight={800} size={13} style={{ color: th.onTint }}>+{people.length - MAX}</Text>
             </View>
           ) : null}
@@ -88,10 +88,10 @@ export default function Circle() {
         {pets.length > 0 ? (
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             {pets.slice(0, MAX).map((d, i) => (
-              <View key={d.id} style={{ marginLeft: i === 0 ? 0 : -12 }}><DogAvatar url={d.photo_url} size={30} border={2} /></View>
+              <View key={d.id} style={{ marginLeft: i === 0 ? 0 : faceOverlap(30) }}><DogAvatar url={d.photo_url} size={30} border={2} /></View>
             ))}
             {pets.length > MAX ? (
-              <View style={{ marginLeft: -12, minWidth: 30, height: 30, borderRadius: 15, paddingHorizontal: 6, backgroundColor: 'rgba(255,255,255,0.75)', borderWidth: 2, borderColor: th.card, alignItems: 'center', justifyContent: 'center' }}>
+              <View style={{ marginLeft: faceOverlap(30), minWidth: 30, height: 30, borderRadius: 15, paddingHorizontal: 6, backgroundColor: 'rgba(255,255,255,0.75)', borderWidth: 2, borderColor: th.card, alignItems: 'center', justifyContent: 'center' }}>
                 <Text plain weight={800} size={13} style={{ color: th.onTint }}>+{pets.length - MAX}</Text>
               </View>
             ) : null}

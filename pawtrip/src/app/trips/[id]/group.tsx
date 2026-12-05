@@ -12,7 +12,7 @@ import {
   useRemoveDogFromTrip,
   useUpdateTrip,
 } from "@/api/trips";
-import { Avatar, DogAvatar } from "@/components/ui/Avatar";
+import { Avatar, DogAvatar, faceOverlap } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { BENTO_GAP, BentoAction, BentoCard, RoundButton } from "@/features/circle/Bento";
@@ -90,8 +90,8 @@ export default function Group() {
             <Icon name={g.kind === "family" ? "nav-family" : "nav-circle"} size={28} />
             <Text weight={800} numberOfLines={1} style={{ flex: 1 }}>{g.name}</Text>
             <View style={{ flexDirection: "row", alignItems: "center" }}>
-              {people.slice(0, 3).map((m, i) => <View key={m.user_id} style={{ marginLeft: i ? -10 : 0 }}><Avatar id={m.user_id} name={m.profiles?.display_name || "?"} url={m.profiles?.avatar_url} size={28} /></View>)}
-              {pets.slice(0, 2).map((d) => <View key={d.dog_id} style={{ marginLeft: -10 }}><DogAvatar url={d.dogs?.photo_url} size={28} border={2} /></View>)}
+              {people.slice(0, 3).map((m, i) => <View key={m.user_id} style={{ marginLeft: i ? faceOverlap(28) : 0 }}><Avatar id={m.user_id} name={m.profiles?.display_name || "?"} url={m.profiles?.avatar_url} size={28} /></View>)}
+              {pets.slice(0, 2).map((d) => <View key={d.dog_id} style={{ marginLeft: faceOverlap(28) }}><DogAvatar url={d.dogs?.photo_url} size={28} border={2} /></View>)}
             </View>
             {isLeader ? (
               <Pressable onPress={() => run(setGroup.mutateAsync({ familyId: g.family_id, on: false }))} accessibilityLabel={t("group.removeGroup")} hitSlop={8} style={{ width: 32, height: 32, alignItems: "center", justifyContent: "center" }}>

@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { PageSkeleton } from '@/components/ui/Skeleton';
 import { Card } from '@/components/ui/Card';
-import { BentoCard, RoundButton } from '@/features/circle/Bento';
+import { BentoCard } from '@/features/circle/Bento';
 import { useTripTone } from '@/features/trip/tone';
 import { Meta, Text } from '@/components/ui/Text';
 import { useToast } from '@/components/ui/Toast';
@@ -26,7 +26,7 @@ export default function Ideas() {
   const { t } = useT();
   const th = useTheme();
   const toast = useToast();
-  const { trip, items, itemsLoading, itemsError, refetchItems, addItem } = useTripCtx();
+  const { trip, items, itemsLoading, itemsError, refetchItems } = useTripCtx();
   const setDeleted = useSetDeleted(trip.id);
   const [deletedOpen, setDeletedOpen] = useState(false);
   const tone = useTripTone(trip.status);
@@ -45,9 +45,11 @@ export default function Ideas() {
 
   return (
     <TabBody max={1100}>
-      <BentoCard tone={tone.tone} title={t('ideas.thisTrip')} right={<RoundButton tone={tone.tone} label={t('add.newIdea')} onPress={() => addItem({ origin: 'idea' })} />} style={{ marginTop: 16 }}>
-        {!itemsLoading && !itemsError ? ideas.map((i, n) => <IdeaRow key={i.id} item={i} first={n === 0} />) : null}
-      </BentoCard>
+      {!itemsLoading && !itemsError && ideas.length > 0 ? (
+        <BentoCard tone={tone.tone} style={{ marginTop: 16 }}>
+          {ideas.map((i, n) => <IdeaRow key={i.id} item={i} first={n === 0} />)}
+        </BentoCard>
+      ) : null}
       {itemsLoading ? (
         <PageSkeleton cards={2} />
       ) : itemsError ? (

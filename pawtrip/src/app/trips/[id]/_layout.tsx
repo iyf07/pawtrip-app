@@ -13,7 +13,9 @@ import { Text } from '@/components/ui/Text';
 import { useLayout } from '@/hooks/use-layout';
 import { AddItemSheet } from '@/features/plan/AddItemSheet';
 import { ItemDetailSheet } from '@/features/plan/ItemDetailSheet';
-import { TripProvider } from '@/features/trip/TripContext';
+import { TripProvider, useTripCtx } from '@/features/trip/TripContext';
+import { useTripTone } from '@/features/trip/tone';
+import { RoundButton } from '@/features/circle/Bento';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
 import { clearContainerOrigin, isTransforming, runContainerReturn, setContainerTransformTarget, type TransformKey } from '@/lib/container-transform';
@@ -22,6 +24,14 @@ import { datesLabel } from '@/lib/dates';
 import { cityState } from '@/lib/place';
 
 // no tab bar: the plan page carries the sections as boxes (phone), the desktop shell has them as a column
+
+/** The ideas page's plus, in the header where the faces sit on the other pages. */
+function IdeasAdd({ status }: { status: string }) {
+  const { t } = useT();
+  const { addItem } = useTripCtx();
+  const tone = useTripTone(status);
+  return <RoundButton tone={tone.tone} label={t('add.newIdea')} onPress={() => addItem({ origin: 'idea' })} />;
+}
 
 export default function TripLayout() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -99,7 +109,12 @@ export default function TripLayout() {
             titleFade={titleFade}
             onTitlePress={() => setFacesOpen((o) => !o)}
             titleAccessibilityLabel={trip.name}
-            right={<TripFaces trip={trip} expandable open={facesOpen} onOpenChange={setFacesOpen} sideWidth={wide ? 144 : 68} headerWidth={headerW || undefined} />}
+            right={
+              <View>
+                <TripFaces trip={trip} expandable open={facesOpen} onOpenChange={setFacesOpen} sideWidth={wide ? 144 : 68} headerWidth={headerW || undefined} bare={last === 'ideas'} />
+                {last === 'ideas' && !facesOpen ? <View style={{ position: 'absolute', right: 0, top: -6 }}><IdeasAdd status={trip.status} /></View> : null}
+              </View>
+            }
           /></View>
         }>
         <View ref={setBody} collapsable={false} style={{ flex: 1 }}>

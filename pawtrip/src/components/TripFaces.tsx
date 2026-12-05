@@ -18,7 +18,7 @@ const MAX = 4;
 
 /** Everyone on the trip as ONE row of overlapping avatars (people first, then dogs); extra faces collapse into "+N".
  *  `expandable`: tap the row and a panel with every face and its name opens over the title; tap again and it folds back. */
-export function TripFaces({ trip, size, max, expandable, open, onOpenChange, sideWidth = 68, headerWidth }: { trip: Source; size?: number; max?: number; expandable?: boolean; open?: boolean; onOpenChange?: (open: boolean) => void; sideWidth?: number; headerWidth?: number }) {
+export function TripFaces({ trip, size, max, expandable, open, onOpenChange, sideWidth = 68, headerWidth, bare }: { /** folded: draw nothing (another button sits there); the title still opens the faces */ bare?: boolean; trip: Source; size?: number; max?: number; expandable?: boolean; open?: boolean; onOpenChange?: (open: boolean) => void; sideWidth?: number; headerWidth?: number }) {
   const { t } = useT();
   const th = useTheme();
   const { wide } = useLayout();
@@ -51,7 +51,7 @@ export function TripFaces({ trip, size, max, expandable, open, onOpenChange, sid
   );
   if (!expandable) return row;
 
-  return <FaceGroup faces={faces} size={SIZE} open={!!open} onToggle={() => onOpenChange?.(!open)} room={headerWidth ? headerWidth - 2 * sideWidth - 16 : Math.min(width - 32 - sideWidth - 8, 560)} headerWidth={headerWidth} face={face} />;
+  return <FaceGroup faces={faces} size={SIZE} open={!!open} onToggle={() => onOpenChange?.(!open)} room={headerWidth ? headerWidth - 2 * sideWidth - 16 : Math.min(width - 32 - sideWidth - 8, 560)} headerWidth={headerWidth} face={face} bare={!!bare} />;
 }
 
 const CELL = 72; // widest a face's cell ever gets (its name)
@@ -65,7 +65,7 @@ const dur = (v: Animated.Value, to: number, ms: number, delay: number, easing = 
   Animated.timing(v, { toValue: to, duration: ms, delay, easing, useNativeDriver: false }).start();
 
 /** One face of the group: slides between its spot in the folded stack and its spot in the opened row; its name pops in below. */
-function FaceCell({ f, i, count, open, size, cell, foldedLeft, openLeft, face, ghost }: { ghost: boolean; f: Face; i: number; count: number; open: boolean; size: number; cell: number; foldedLeft: number; openLeft: number; face: (f: Face, s: number) => React.ReactNode }) {
+function FaceCell({ f, i, count, open, size, cell, foldedLeft, openLeft, face, ghost, bare }: { bare: boolean; ghost: boolean; f: Face; i: number; count: number; open: boolean; size: number; cell: number; foldedLeft: number; openLeft: number; face: (f: Face, s: number) => React.ReactNode }) {
   const [p] = useState(() => new Animated.Value(0)); // 0 folded, 1 opened
   const [n] = useState(() => new Animated.Value(0)); // the name
   useEffect(() => {
@@ -81,7 +81,7 @@ function FaceCell({ f, i, count, open, size, cell, foldedLeft, openLeft, face, g
   return (
     <Animated.View
       pointerEvents={open ? 'auto' : 'none'}
-      style={{ position: 'absolute', top: 0, width: size, height: size, zIndex: i, left: p.interpolate({ inputRange: [0, 1], outputRange: [hidden ? -foldedLeft - 1 : foldedLeft, openLeft] }), opacity: ghost ? p.interpolate({ inputRange: [0, 0.3, 1], outputRange: [hidden ? 0 : 1, 0, 0] }) : hidden ? p.interpolate({ inputRange: [0, 0.25, 1], outputRange: [0, 1, 1] }) : 1 }}>
+      style={{ position: 'absolute', top: 0, width: size, height: size, zIndex: i, left: p.interpolate({ inputRange: [0, 1], outputRange: [hidden ? -foldedLeft - 1 : foldedLeft, openLeft] }), opacity: bare ? p.interpolate({ inputRange: [0, 0.2, 1], outputRange: [0, 1, ghost ? 0 : 1] }) : ghost ? p.interpolate({ inputRange: [0, 0.3, 1], outputRange: [hidden ? 0 : 1, 0, 0] }) : hidden ? p.interpolate({ inputRange: [0, 0.25, 1], outputRange: [0, 1, 1] }) : 1 }}>
       {face(f, size)}
       <Animated.View pointerEvents="none" style={{ position: 'absolute', top: size + 3, left: -(cell - size) / 2, width: cell, alignItems: 'center', opacity: n, transform: [{ scale: n.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1] }) }, { translateY: n.interpolate({ inputRange: [0, 1], outputRange: [-4, 0] }) }] }}>
         <Text plain weight={700} size={11} numberOfLines={1}>{f.name ?? ''}</Text>
@@ -91,7 +91,7 @@ function FaceCell({ f, i, count, open, size, cell, foldedLeft, openLeft, face, g
 }
 
 /** At most two faces and a "+N" circle; opened, the faces spread to the left in one row (replacing the title), each with its name. */
-function FaceGroup({ faces, size, open, onToggle, room, headerWidth, face }: { faces: Face[]; size: number; open: boolean; onToggle: () => void; room: number; headerWidth?: number; face: (f: Face, s: number) => React.ReactNode }) {
+function FaceGroup({ faces, size, open, onToggle, room, headerWidth, face, bare }: { bare: boolean; faces: Face[]; size: number; open: boolean; onToggle: () => void; room: number; headerWidth?: number; face: (f: Face, s: number) => React.ReactNode }) {
   const th = useTheme();
   const { t } = useT();
   const [q] = useState(() => new Animated.Value(1)); // the "+N" circle
@@ -122,9 +122,10 @@ function FaceGroup({ faces, size, open, onToggle, room, headerWidth, face }: { f
       accessibilityLabel={`${t('people', { n: faces.filter((f) => f.person).length })} · ${t('dogs', { n: faces.filter((f) => !f.person).length })}`}
       onPress={onToggle}
       hitSlop={6}
+      pointerEvents={bare && !open ? 'none' : 'auto'}
       style={{ width: groupW, height: size, flexShrink: 0, zIndex: open ? 50 : 0 }}>
       {faces.map((f, i) => (
-        <FaceCell key={f.key} f={f} i={i} count={count} open={open} size={size} cell={cell} face={face} ghost={overflow}
+        <FaceCell key={f.key} f={f} i={i} count={count} open={open} size={size} cell={cell} face={face} ghost={overflow} bare={bare}
           foldedLeft={i < shown ? slotLeft(i) : -slotLeft(shown) - 1}
           openLeft={(headerWidth ? groupW + 16 - headerWidth / 2 - (count * cell) / 2 : groupW - count * cell) + i * cell + (cell - size) / 2} />
       ))}
@@ -141,7 +142,7 @@ function FaceGroup({ faces, size, open, onToggle, room, headerWidth, face }: { f
         </Animated.View>
       ) : null}
       {more > 0 ? (
-        <Animated.View pointerEvents="none" style={{ position: 'absolute', top: 0, left: slotLeft(shown), width: size, height: size, borderRadius: size / 2, backgroundColor: th.line, borderWidth: 1.5, borderColor: th.sticker, alignItems: 'center', justifyContent: 'center', zIndex: 9, opacity: q }}>
+        <Animated.View pointerEvents="none" style={{ position: 'absolute', top: 0, left: slotLeft(shown), width: size, height: size, borderRadius: size / 2, backgroundColor: th.line, borderWidth: 1.5, borderColor: th.sticker, alignItems: 'center', justifyContent: 'center', zIndex: 9, opacity: bare ? 0 : q }}>
           <Text plain size={11} weight={800} style={{ lineHeight: 13 }}>+{more}</Text>
         </Animated.View>
       ) : null}

@@ -406,6 +406,7 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 ### 8.2 Active work (claims) — add a row when you start, delete it when you finish
 | Since | Agent | What | Files / area | Status |
 |---|---|---|---|---|
+| 2026-12-05 | Codex | Mascot empty states and onboarding | mascot assets, Icon registry, trips/friends/squads/ideas/onboarding | In progress |
 
 ### 8.3 Rules
 - **Pull before you start, push small and often**; if `git push` is rejected, rebase and re-check, never force-push.
@@ -1272,3 +1273,6 @@ User responded positively to the trip mascot illustration and asked where else m
 
 ### later 83 (Claude)
 Folded plan box height follows its to-do list (measured via `onContentSizeChange`, min 120, max the old 2×3 height); opened, the list is unmounted so only the timeline shows.
+
+### later 84 (Claude)
+Ideas page: the card has no title; the add-idea plus now sits in the trip header where the faces stack is on the other pages (`IdeasAdd` in `trips/[id]/_layout.tsx`); `TripFaces bare` draws nothing while folded but tapping the title still spreads every face (the plus hides while they are open).

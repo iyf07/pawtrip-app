@@ -70,7 +70,7 @@ export function DayHeader({ iso, wx, unit, color, boxRef, open, e, x, width, tog
 /** The window onto the day: folded it is a to-do list (`list`), opened it becomes the whole-day timeline (`grid`). */
 export function DayWindow({ e, x, width, open, toggle, grid, list, px, label, closedH }: { closedH: number; e: Animated.Value; x: Animated.Value; width: number; open: boolean; toggle: () => void; grid: ReactNode; list: ReactNode; px: number; label: string }) {
   const th = useTheme();
-  const height = e.interpolate({ inputRange: [0, 1], outputRange: [closedH, 24 * px + 34] });
+  const height = e.interpolate({ inputRange: [0, 1], outputRange: [closedH, px + 34] });
   // the timeline is only there while the box is open (and while it folds back): the folded box is the to-do list alone
   const [gridOn, setGridOn] = useState(open);
   const [listOn, setListOn] = useState(!open);

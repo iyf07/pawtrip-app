@@ -34,7 +34,24 @@ import { useTripTone } from '@/features/trip/tone';
 import { isTransforming, setContainerTransformTarget } from '@/lib/container-transform';
 import { RefreshScroll } from '@/components/ui/RefreshScroll';
 
-const PX = 96; // pixels per hour: the whole day, opened scrolled to the morning
+const PX = 96; // pixels per hour that has something in it
+const EMPTY_PX = 40; // an hour with nothing in it is squeezed to this (room for its label and weather)
+
+/** The day's vertical scale: busy hours (an entry starts, runs or ends in them) are PX tall, the rest EMPTY_PX. */
+function hourScale(list: { start?: number | null; end?: number | null }[]) {
+  const busy = Array.from({ length: 24 }, () => false);
+  for (const it of list) {
+    if (it.start == null) continue;
+    const end = it.end ?? it.start + 60;
+    for (let h = Math.floor(it.start / 60); h <= Math.min(23, Math.ceil(end / 60) - 1); h++) busy[h] = true;
+  }
+  const hh = busy.map((b) => (b ? PX : EMPTY_PX));
+  const cum = [0];
+  for (let h = 0; h < 24; h++) cum.push(cum[h] + hh[h]);
+  const yOf = (min: number) => { const h = Math.min(23, Math.max(0, Math.floor(min / 60))); return min >= 1440 ? cum[24] : cum[h] + ((min - h * 60) / 60) * hh[h]; };
+  const minOf = (y: number) => { let h = 0; while (h < 23 && y >= cum[h + 1]) h++; return h * 60 + ((y - cum[h]) / hh[h]) * 60; };
+  return { yOf, minOf, total: cum[24] };
+}
 const GUTTER = 46;
 
 export default function Plan() {
@@ -55,6 +72,7 @@ export default function Plan() {
 
   const { dayList, stays, line, travelTo, pins, center } = useDayMap();
   const layout = layoutDay(dayList);
+  const sc = hourScale(dayList);
 
   // weather + sun for the selected day
   const settings = useSettings();
@@ -64,15 +82,16 @@ export default function Plan() {
 
   // open scrolled to the first item of the day (or 7 AM)
   const firstStart = dayList.length ? Math.min(...dayList.map((i) => i.start!)) : 7 * 60;
+  const firstY = sc.yOf(firstStart);
   useEffect(() => {
-    const id = setTimeout(() => scroller.current?.scrollTo({ y: Math.max(0, (firstStart / 60 - 0.5) * PX), animated: false }), 50);
+    const id = setTimeout(() => scroller.current?.scrollTo({ y: Math.max(0, firstY - PX / 2), animated: false }), 50);
     return () => clearTimeout(id);
-  }, [day, firstStart, itemsLoading]);
+  }, [day, firstY, itemsLoading]);
 
   const grid = (
-      <View style={{ height: 24 * PX + 10 }}>
+      <View style={{ height: sc.total + 10 }}>
         {Array.from({ length: 25 }, (_, h) => (
-          <View key={h} pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: h * PX, height: 0, borderTopWidth: 1, borderColor: th.line }}>
+          <View key={h} pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: sc.yOf(h * 60), height: 0, borderTopWidth: 1, borderColor: th.line }}>
             <Text size={12} weight={800} color="muted" style={{ position: 'absolute', top: -10, left: 0, width: 42, backgroundColor: th.bg, lineHeight: 20 }}>
               {hourLabel(h)}
             </Text>
@@ -96,9 +115,9 @@ export default function Plan() {
             if (!Number.isFinite(y)) {
               const rect = (e.currentTarget as unknown as { getBoundingClientRect?: () => { top: number } }).getBoundingClientRect?.();
               const cy = ne.clientY ?? ne.touches?.[0]?.clientY ?? ne.changedTouches?.[0]?.clientY;
-              y = rect && Number.isFinite(cy) ? (cy as number) - rect.top : 10 * PX;
+              y = rect && Number.isFinite(cy) ? (cy as number) - rect.top : sc.yOf(10 * 60);
             }
-            const raw = Math.floor((((y as number) / PX) * 60) / 30) * 30;
+            const raw = Math.floor(sc.minOf(y as number) / 30) * 30;
             const start = Math.max(0, Math.min(Number.isFinite(raw) ? raw : 600, 23 * 60));
             addItem({ origin: 'plan', day, start, end: Math.min(start + 60, 1440) });
           }}
@@ -106,10 +125,10 @@ export default function Plan() {
         />
         {wx?.rise != null && wx?.set != null ? (
           <>
-            <View pointerEvents="none" style={{ position: 'absolute', left: GUTTER, right: 0, top: 0, height: wx.rise * (PX / 60), backgroundColor: th.night, borderRadius: 6 }} />
-            <View pointerEvents="none" style={{ position: 'absolute', left: GUTTER, right: 0, top: wx.set * (PX / 60), bottom: 0, backgroundColor: th.night, borderRadius: 6 }} />
+            <View pointerEvents="none" style={{ position: 'absolute', left: GUTTER, right: 0, top: 0, height: sc.yOf(wx.rise), backgroundColor: th.night, borderRadius: 6 }} />
+            <View pointerEvents="none" style={{ position: 'absolute', left: GUTTER, right: 0, top: sc.yOf(wx.set), bottom: 0, backgroundColor: th.night, borderRadius: 6 }} />
             {([['rise', wx.rise, th.sun], ['set', wx.set, th.sunset]] as const).map(([k, m, color]) => (
-              <View key={k} pointerEvents="none" style={{ position: 'absolute', left: GUTTER, right: 0, top: m * (PX / 60), height: 0, borderTopWidth: 1.5, borderColor: color }}>
+              <View key={k} pointerEvents="none" style={{ position: 'absolute', left: GUTTER, right: 0, top: sc.yOf(m), height: 0, borderTopWidth: 1.5, borderColor: color }}>
                 <View style={{ position: 'absolute', left: 6, top: -10, paddingHorizontal: 8, height: 20, justifyContent: 'center', borderRadius: 10, backgroundColor: th.bg, borderWidth: 1.5, borderColor: color }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
                     <Icon name={k === 'rise' ? 'wx-sunrise' : 'wx-sunset'} size={16} />
@@ -124,7 +143,7 @@ export default function Plan() {
         ) : null}
         <View pointerEvents="box-none" style={{ position: 'absolute', left: GUTTER, right: 0, top: 0, bottom: 0 }}>
           {dayList.map((it, bi) => (
-            <Block key={it.id} index={bi} item={it} col={layout[it.id].col} n={layout[it.id].n} travel={travelTo[it.id]} />
+            <Block key={it.id} y0={sc.yOf(it.start!)} index={bi} item={it} col={layout[it.id].col} n={layout[it.id].n} travel={travelTo[it.id]} />
           ))}
         </View>
       </View>
@@ -151,7 +170,7 @@ export default function Plan() {
   const timed = [...dayList].sort((a, b) => a.start! - b.start!);
   // today: the entry under way, else the next one; any other day: the earliest
   const focusMin = days[day] === today ? (timed.find((i) => i.end! > nowMin)?.start ?? timed[timed.length - 1]?.start ?? nowMin) : (timed[0]?.start ?? 9 * 60);
-  const toggleBox = () => { box.toggle(); scroller.current?.scrollTo({ y: box.open ? 0 : Math.max(0, (focusMin / 60 - 0.5) * PX), animated: true }); };
+  const toggleBox = () => { box.toggle(); scroller.current?.scrollTo({ y: box.open ? 0 : Math.max(0, sc.yOf(focusMin) - PX / 2), animated: true }); };
   const doneBy = (it: ItemView) => days[day] < today || (days[day] === today && (it.end ?? it.start!) <= nowMin); // finished: the day is past, or its time is
   const todo = (
     <ScrollView nestedScrollEnabled showsVerticalScrollIndicator={false} onContentSizeChange={(_, h) => setListH(h)} contentContainerStyle={{ gap: 12, paddingBottom: 8 }}>
@@ -184,7 +203,7 @@ export default function Plan() {
             <Text weight={800}>{t('common.loadFailed')}</Text>
             <Button label={t('common.retry')} small onPress={refetchItems} style={{ marginTop: 8 }} />
           </Card>
-        ) : <DayWindow e={box.e} x={box.x} width={box.width} open={box.open} toggle={toggleBox} grid={grid} list={todo} px={PX} label={t('plan.unfold')} closedH={closedH} />}
+        ) : <DayWindow e={box.e} x={box.x} width={box.width} open={box.open} toggle={toggleBox} grid={grid} list={todo} px={sc.total} label={t('plan.unfold')} closedH={closedH} />}
         <DayStrip color={tone.color} days={days} day={day} setDay={setDay} weather={weather.data} unit={unit} />
         <PlanBoxes width={width} />
       </RefreshScroll>
@@ -409,7 +428,7 @@ function StayStrip({ item }: { item: ItemView }) {
 
 const SNAP = 15; // minutes
 
-function Block({ item, col, n, travel, index }: { item: ItemView; col: number; n: number; travel?: number; index: number }) {
+function Block({ item, col, n, travel, index, y0 }: { y0: number; item: ItemView; col: number; n: number; travel?: number; index: number }) {
   const { t } = useT();
   const { fmtMin, fmtRange } = useTimeFmt();
   const th = useTheme();
@@ -467,7 +486,7 @@ function Block({ item, col, n, travel, index }: { item: ItemView; col: number; n
     [item.id, days],
   );
 
-  const top = start * (PX / 60);
+  const top = y0 + (start - item.start!) * (PX / 60); // its busy hours are PX tall, so a drag still moves it by minutes × PX/60
   const h = Math.max(dur * (PX / 60) - 4, 28);
   const short = h < 52;
   const hasConflict = conflictsOf(item, items).length > 0;

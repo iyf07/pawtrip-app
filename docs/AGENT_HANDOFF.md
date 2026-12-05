@@ -1280,3 +1280,6 @@ Ideas page: the card has no title; the add-idea plus now sits in the trip header
 ### later 85 (Claude)
 - Plan page phone boxes: ideas is a 2×1 box listing every idea by name only (own scroll if many), then 1×1 map, 1×1 members, 1×1 AI (and clear-plan when there are planned items). The count bubble is gone (the list replaces it).
 - Folded plan box: the to-do list mounts only after the timeline has fully shrunk, then its lines rise one by one from below (`Reveal`, keyed by day so changing the date replays it instead of sliding).
+
+### later 86 (Claude)
+Timeline hours with no entry in them are squeezed to 40 px (busy hours stay 96): `hourScale()` in `plan.tsx` maps minutes ↔ y for the grid, sun lines/shading, tap-to-add, scroll targets and blocks (`Block` gets `y0`). Dragging still moves by minutes × 96/60 (a block's own hours are all busy); `DayWindow` now takes the total height as `px`.

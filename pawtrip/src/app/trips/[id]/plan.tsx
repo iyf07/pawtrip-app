@@ -430,7 +430,7 @@ const SNAP = 15; // minutes
 
 function Block({ item, col, n, travel, index, y0 }: { y0: number; item: ItemView; col: number; n: number; travel?: number; index: number }) {
   const { t } = useT();
-  const { fmtMin, fmtRange } = useTimeFmt();
+  const { fmtRange } = useTimeFmt();
   const th = useTheme();
   const toast = useToast();
   const c = useCatColors(item.cat);

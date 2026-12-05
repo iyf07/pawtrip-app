@@ -1380,3 +1380,6 @@ Regenerated hiking, camping, beaches and wildlife individually, checked alongsid
 
 ### later 107 (Claude)
 - Timeline blocks no longer print their time (the left axis says it; only drive minutes remain); the lightbulb on ideas is gone (an unconfirmed block is just dashed); the category emoji replaces the CatIcon in the block. To-do list lines keep their times. Not seen in the browser.
+
+### later 108 (Claude)
+- Stay time layout: big "时间" row title (item detail), then "入住时间" (date chips, start, end) and "退房时间" (date chips, start, end) as two sections; the old "设定入住/→" labels are gone. Not seen in the browser.

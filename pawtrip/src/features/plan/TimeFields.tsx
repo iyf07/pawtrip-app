@@ -75,25 +75,24 @@ export function WhenFields({ days, when, stay, onChange, disabled }: { days: str
   const { t } = useT();
   if (stay) {
     const from = when.day ?? 0;
+    const head = (label: string) => <Text weight={800} size={17}>{label}</Text>;
     return (
-      <View style={{ gap: 10 }}>
-        <Text weight={800} size={13}>
-          {t('add.setNights')}
-        </Text>
-        <DayChips days={days} value={when.day} disabled={disabled} onChange={(i) => onChange({ ...when, day: i, stayTo: Math.max(when.stayTo ?? i, i) })} />
-        <Text weight={800} size={13}>
-          →
-        </Text>
-        <DayChips days={days} value={when.stayTo} disabled={disabled} onChange={(i) => onChange({ ...when, stayTo: Math.max(i, from) })} />
-        <Text weight={800} size={13}>{t('add.checkIn')}</Text>
-        <View style={{ flexDirection: 'row', gap: 10 }}>
-          <TimeField label={t('add.start')} value={when.checkIn} disabled={disabled} onChange={(m) => onChange({ ...when, checkIn: m, checkInEnd: Math.min(m + CHECK_LEN, 1440) })} />
-          <TimeField label={t('add.end')} value={when.checkInEnd} disabled={disabled} onChange={(m) => onChange({ ...when, checkInEnd: m })} />
+      <View style={{ gap: 18 }}>
+        <View style={{ gap: 10 }}>
+          {head(t('add.checkIn'))}
+          <DayChips days={days} value={when.day} disabled={disabled} onChange={(i) => onChange({ ...when, day: i, stayTo: Math.max(when.stayTo ?? i, i) })} />
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <TimeField label={t('add.start')} value={when.checkIn} disabled={disabled} onChange={(m) => onChange({ ...when, checkIn: m, checkInEnd: Math.min(m + CHECK_LEN, 1440) })} />
+            <TimeField label={t('add.end')} value={when.checkInEnd} disabled={disabled} onChange={(m) => onChange({ ...when, checkInEnd: m })} />
+          </View>
         </View>
-        <Text weight={800} size={13}>{t('add.checkOut')}</Text>
-        <View style={{ flexDirection: 'row', gap: 10 }}>
-          <TimeField label={t('add.start')} value={when.checkOut} disabled={disabled} onChange={(m) => onChange({ ...when, checkOut: m, checkOutEnd: Math.min(m + CHECK_LEN, 1440) })} />
-          <TimeField label={t('add.end')} value={when.checkOutEnd} disabled={disabled} onChange={(m) => onChange({ ...when, checkOutEnd: m })} />
+        <View style={{ gap: 10 }}>
+          {head(t('add.checkOut'))}
+          <DayChips days={days} value={when.stayTo} disabled={disabled} onChange={(i) => onChange({ ...when, stayTo: Math.max(i, from) })} />
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <TimeField label={t('add.start')} value={when.checkOut} disabled={disabled} onChange={(m) => onChange({ ...when, checkOut: m, checkOutEnd: Math.min(m + CHECK_LEN, 1440) })} />
+            <TimeField label={t('add.end')} value={when.checkOutEnd} disabled={disabled} onChange={(m) => onChange({ ...when, checkOutEnd: m })} />
+          </View>
         </View>
       </View>
     );

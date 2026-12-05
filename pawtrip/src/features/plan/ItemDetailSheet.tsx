@@ -193,7 +193,7 @@ function Detail({ item }: { item: ItemView }) {
         <Icon name={icon} size={26} />
       </View>
       <View style={{ flex: 1 }}>
-        <Text weight={800}>{label}</Text>
+        <Text weight={800} size={icon === 'ui-clock' ? 20 : undefined}>{label}</Text>
         <View style={{ marginTop: 8 }}>{body}</View>
       </View>
     </View>

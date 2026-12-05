@@ -97,7 +97,7 @@ export default function Circle() {
             ) : null}
           </View>
         ) : null}
-        {showName ? <Text weight={800} size={TYPE.body} numberOfLines={1} style={{ flex: 1, color: th.onTint }}>{sq.name}</Text> : null}
+        {showName ? <Text display weight={800} size={TYPE.body} numberOfLines={1} style={{ flex: 1, color: th.onTint }}>{sq.name}</Text> : null}
       </Pressable>
     );
   };

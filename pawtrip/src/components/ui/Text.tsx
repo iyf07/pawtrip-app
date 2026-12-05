@@ -35,15 +35,17 @@ export type AppTextProps = TextProps & {
   color?: ThemeColor;
   /** Opt out of the playful title face (dates, symbols, codes): only page and section titles use it. */
   plain?: boolean;
+  /** Names (a squad, a friend, a trip) use the title face even at body size. */
+  display?: boolean;
 };
 
 /** App text: sans pair for body, serif pair for big titles/names/numerals; themed colour. */
-export function Text({ weight = 600, size = 16, color = 'text', plain, style, ...rest }: AppTextProps) {
+export function Text({ weight = 600, size = 16, color = 'text', plain, display, style, ...rest }: AppTextProps) {
   const t = useTheme();
   return (
     <RNText
       {...rest}
-      style={[{ ...(weight === 800 && size >= 18 && !plain ? displayStyle() : fontStyle(weight === 800 ? 700 : weight)), fontSize: size, lineHeight: Math.round(size * 1.4), color: t[color], letterSpacing: weight === 800 && size >= 18 && !plain ? -0.2 : undefined }, style]}
+      style={[{ ...(weight === 800 && (size >= 18 || display) && !plain ? displayStyle() : fontStyle(weight === 800 ? 700 : weight)), fontSize: size, lineHeight: Math.round(size * 1.4), color: t[color], letterSpacing: weight === 800 && (size >= 18 || display) && !plain ? -0.2 : undefined }, style]}
     />
   );
 }

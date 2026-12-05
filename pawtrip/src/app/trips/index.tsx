@@ -125,7 +125,7 @@ export default function Trips() {
           {list.map((x, i) => (
             <Pressable key={x.id} onPress={() => { setAll(false); router.push({ pathname: '/trips/[id]/plan', params: { id: x.id } }); }} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderTopWidth: i ? 1.5 : 0, borderStyle: 'dashed', borderColor: th.line }}>
               <View style={{ flex: 1, minWidth: 0 }}>
-                <Text weight={800} size={TYPE.body} numberOfLines={1}>{x.name}</Text>
+                <Text display weight={800} size={TYPE.body} numberOfLines={1}>{x.name}</Text>
                 <Text weight={700} size={12} color="muted" numberOfLines={1}>{datesLabel(x.start_date, x.end_date, locale)}</Text>
               </View>
               <Text plain size={22} color="muted" weight={800}>›</Text>

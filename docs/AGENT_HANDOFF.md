@@ -1148,3 +1148,4 @@ Regenerated camera, clock and trash sequentially with integrated peach paws; ori
 ### 2026-12-04 (Codex) — action icons batch 3
 Generated key, note and chat one by one with integrated peach paws; originals `/Users/ivan/workplace/icons/2026-12-04-actions-3/`. Removed monochrome tint for these three, checked local app, tsc and ESLint passed. Deployed Expo `pbcri6ip0j`, app commit `b37b100`; verified production bundle. Continuing action icons.
 - later 37: trip sections (plan/map/ideas/group) switch with a 260 ms fade (`animation: 'fade'` + timing spec on the trip `Tabs`), like the main tabs. The bottom bar on phone is unchanged (hidden on the plan page).
+- later 38 (user): the phone's bottom tab bar on trip pages is gone; sections are reached from the plan page's boxes (desktop: the shell column). `BottomTabBar` is now unused by the trip layout.

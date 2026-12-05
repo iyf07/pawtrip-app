@@ -1,13 +1,12 @@
 import { Tabs, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState, type ComponentProps } from 'react';
+import { useEffect, useState } from 'react';
 import { Animated, Easing, View } from 'react-native';
 
 import { useTrip, useTripRealtime } from '@/api/trips';
-import { BottomTabBar } from '@/components/BottomTabBar';
 import { TripFaces, foldMs } from '@/components/TripFaces';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { Icon, type IconName } from '@/components/ui/Icon';
+import { Icon } from '@/components/ui/Icon';
 import { PageSkeleton } from '@/components/ui/Skeleton';
 import { BackButton, Header, Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
@@ -19,25 +18,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
 import { goBack } from '@/lib/nav';
 
-type BarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
-
-const TAB_ICON: Record<string, IconName> = { plan: 'tab-plan', map: 'pin-stop', ideas: 'tab-ideas', group: 'tab-members' };
-
-function TripTabBar({ state, navigateToTab }: BarProps) {
-  const { t } = useT();
-  const { wide } = useLayout();
-
-  // desktop: the sections are a column in the shell instead. The phone's plan page carries them as boxes at its bottom.
-  if (wide || state.routes[state.index].name === 'plan') return null;
-
-  return (
-    <BottomTabBar
-      value={state.routes[state.index].key}
-      tabs={state.routes.map((route) => ({ value: route.key, label: t(`tab.${route.name}` as 'tab.plan'), icon: TAB_ICON[route.name] ?? 'tab-plan' }))}
-      onChange={navigateToTab}
-    />
-  );
-}
+// no tab bar: the plan page carries the sections as boxes (phone), the desktop shell has them as a column
 
 export default function TripLayout() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -101,7 +82,7 @@ export default function TripLayout() {
             right={<TripFaces trip={trip} expandable open={facesOpen} onOpenChange={setFacesOpen} sideWidth={wide ? 144 : 68} headerWidth={headerW || undefined} />}
           /></View>
         }>
-        <Tabs tabBar={(props) => <TripTabBar {...props} />} screenOptions={{ headerShown: false, tabBarPosition: wide ? 'top' : 'bottom', sceneStyle: { backgroundColor: th.bg }, animation: 'fade', transitionSpec: { animation: 'timing', config: { duration: 260, easing: Easing.bezier(0.22, 1, 0.36, 1) } } }}>
+        <Tabs tabBar={() => null} screenOptions={{ headerShown: false, tabBarPosition: wide ? 'top' : 'bottom', sceneStyle: { backgroundColor: th.bg }, animation: 'fade', transitionSpec: { animation: 'timing', config: { duration: 260, easing: Easing.bezier(0.22, 1, 0.36, 1) } } }}>
           <Tabs.Screen name="plan" />
           <Tabs.Screen name="map" />
           <Tabs.Screen name="ideas" />

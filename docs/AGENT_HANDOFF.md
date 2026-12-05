@@ -112,6 +112,8 @@ Collections are plural, one item adds `[id]`: `/` (trip list), `/trips/new`, `/t
 
 ## 5. Decisions (append; never silently rewrite — mark old ones "superseded by …")
 
+- 2026-12-05: User prioritizes navigation and trip-page icons; five-level scales remain paused.
+
 - 2026-12-05: User selected the lake icon with a mint paw and ripples (`exec-f7d9e1b0-4cbe-4a97-9123-1fe73c107009.png`); use this exact image.
 
 - 2026-12-05: User paused all five-level scale icon redesigns; continue non-scale icons first.
@@ -1170,3 +1172,6 @@ User asked to pause five-level scale icons. Existing noise icons had already bee
 
 ### 2026-12-05 (Codex) — user-selected lake icon
 Installed the lake icon explicitly chosen by the user; original saved in `/Users/ivan/workplace/icons/2026-12-05-lake-approved/`. Cleaned 512/1024 assets, inspected 24/48/64px browser preview alongside nearby interests; tsc and ESLint passed. Scale redesign remains paused. Claim released.
+
+### 2026-12-05 (Codex) — home navigation icon
+Redesigned nav-home as a house with a paw-shaped window; original `/Users/ivan/workplace/icons/2026-12-05-nav/nav-home.png`. Checked 24/48/64px browser preview beside other navigation icons; tsc and ESLint passed. Continue navigation and trip-page icons first; scales paused. Lake production deploy f6mv800n06 was promoted twice, but the production domain initially returned a stale bundle. Claim released.

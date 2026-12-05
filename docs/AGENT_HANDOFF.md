@@ -1312,3 +1312,6 @@ Renaming a family or squad is inline now (admin edit mode: tap the name, it beco
 
 ### later 91 (Claude)
 Colour shapes now always settle onto the child's bento box of the same colour, never the whole screen: the trip layout no longer reports the page body; the members page reports its members card (`group`), the ideas page its card (or empty state), the map page its map card, through the new `useTransformTarget(el, key)` in `lib/container-transform.tsx`. Audit of the other keys: family → name/members card, squads → squads list card, squad → name/members card, friends → list card, friend → profile header, dog → hero, trip → plan timeline box (all already reported by their pages). Returns use the same rectangles.
+
+### later 92 (Claude)
+Friend page: all of a friend's dogs are ONE butter bento card ("<friend>的狗狗", rows with dashed rules, each row folds/unfolds); an opened dog shows the small headings "<dog>的旅行偏好" and "<dog>的兴趣". (`DogCard` became `DogRow`.)

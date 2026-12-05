@@ -3,6 +3,7 @@ import { Animated, View } from 'react-native';
 
 import { BentoCard } from '@/features/circle/Bento';
 import type { Tone } from '@/features/circle/Bento';
+import { Reveal } from '@/components/ui/Reveal';
 import { PressScale } from '@/components/ui/PressScale';
 import { Text } from '@/components/ui/Text';
 import { useTheme } from '@/hooks/use-theme';
@@ -10,13 +11,14 @@ import { useTheme } from '@/hooks/use-theme';
 export type IconItem = { key: string; node: ReactNode; label: string };
 
 /** Icons only, big and easy to see; each carries its name for screen readers. */
-export function IconGrid({ items }: { items: IconItem[] }) {
+export function IconGrid({ items, revealFrom }: { items: IconItem[]; revealFrom?: number }) {
   const th = useTheme();
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-      {items.map((it) => (
-        <View key={it.key} accessible accessibilityLabel={it.label} style={{ width: 68, height: 68, borderRadius: 20, backgroundColor: th.bg, alignItems: 'center', justifyContent: 'center' }}>{it.node}</View>
-      ))}
+      {items.map((it, i) => {
+        const tile = <View accessible accessibilityLabel={it.label} style={{ width: 68, height: 68, borderRadius: 20, backgroundColor: th.bg, alignItems: 'center', justifyContent: 'center' }}>{it.node}</View>;
+        return revealFrom === undefined ? <View key={it.key}>{tile}</View> : <Reveal key={it.key} index={revealFrom + i}>{tile}</Reveal>;
+      })}
     </View>
   );
 }
@@ -33,7 +35,7 @@ export function ExpandGroup({ children }: { children: ReactNode }) {
  * description) fade in one after another and drift up a few pixels; a tap again plays it backwards. With nothing to show
  * it just renders `empty`. `max` keeps the folded view short ("+3" for the rest).
  */
-export function ExpandBlock({ id, icons, rows, max, empty }: { id: string; icons: IconItem[]; rows: ReactNode[]; max?: number; empty?: ReactNode }) {
+export function ExpandBlock({ id, icons, rows, max, empty, revealFrom }: { revealFrom?: number; id: string; icons: IconItem[]; rows: ReactNode[]; max?: number; empty?: ReactNode }) {
   const th = useTheme();
   const group = useContext(GroupCtx);
   const [local, setLocal] = useState(false);
@@ -57,7 +59,7 @@ export function ExpandBlock({ id, icons, rows, max, empty }: { id: string; icons
     <PressScale accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={icons.map((i) => i.label).join(', ')} onPress={() => (group ? group.set(open ? null : id) : setLocal((o) => !o))} style={{ gap: 6 }}>
       <Animated.View style={{ overflow: 'hidden', height: ready ? p.interpolate({ inputRange: [0, 1], outputRange: [hC, hE] }) : undefined, minHeight: ready ? undefined : 68 }}>
         <Animated.View pointerEvents="none" onLayout={(e) => setHC(Math.ceil(e.nativeEvent.layout.height))} style={[layer, { opacity: p.interpolate({ inputRange: [0, 0.35], outputRange: [1, 0], extrapolate: 'clamp' }) }]}>
-          <IconGrid items={items} />
+          <IconGrid items={items} revealFrom={revealFrom} />
         </Animated.View>
         <Animated.View pointerEvents="none" onLayout={(e) => setHE(Math.ceil(e.nativeEvent.layout.height))} style={[layer, { gap: 12 }]}>
           {rows.map((r, i) => {

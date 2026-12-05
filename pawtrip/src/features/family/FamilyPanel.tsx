@@ -33,12 +33,13 @@ import { PageSkeleton } from '@/components/ui/Skeleton';
 import { ConfirmSheet, Sheet } from '@/components/ui/Sheet';
 import { Meta, Text } from '@/components/ui/Text';
 import { useToast } from '@/components/ui/Toast';
+import { Reveal } from '@/components/ui/Reveal';
 import { useAuth } from '@/auth/AuthProvider';
 import { useTheme } from '@/hooks/use-theme';
 import { useT, type Key } from '@/i18n';
 
 /** The members' interests added together: the ones several people share come first, with how many share them. */
-function FamilyInterests({ index, members, family }: { index: number; members: FamilyMember[]; family: boolean }) {
+function FamilyInterests({ index, members, family, from }: { from: number; index: number; members: FamilyMember[]; family: boolean }) {
   const { t } = useT();
   const counts = new Map<string, number>();
   for (const m of members.filter((x) => x.status === 'accepted')) for (const i of normalizeInterests(m.interests)) counts.set(i, (counts.get(i) ?? 0) + 1);
@@ -46,7 +47,7 @@ function FamilyInterests({ index, members, family }: { index: number; members: F
   return (
     <BentoCard index={index} tone="aqua" title={t(family ? 'family.interestsF' : 'family.interests')}>
       {list.length === 0 ? <Icon name="empty-discover" size={56} style={{ alignSelf: 'center' }} /> : (
-        <ExpandBlock id="family-interests" max={3} icons={list.map(([i]) => ({ key: i, node: <InterestIcon interest={i} size={52} />, label: t(`interest.${i}` as Key) }))}
+        <ExpandBlock id="family-interests" max={3} revealFrom={from} icons={list.map(([i]) => ({ key: i, node: <InterestIcon interest={i} size={52} />, label: t(`interest.${i}` as Key) }))}
           rows={[<View key="all" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{list.map(([i, n]) => <Chip key={i} icon={<InterestIcon interest={i} size={32} />} label={n > 1 ? `${t(`interest.${i}` as Key)} ×${n}` : t(`interest.${i}` as Key)} on={n > 1} />)}</View>]} />
       )}
     </BentoCard>
@@ -139,8 +140,8 @@ export function FamilyPanel({ editMode, familyId, onCreated, onLeft }: { editMod
               </Pressable>
             </Unfold>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 20 }}>
-              {state.members.map((m) => (
-                <View key={m.userId} style={{ width: 88, alignItems: 'center', gap: 6 }}>
+              {state.members.map((m, mi) => (
+                <Reveal key={m.userId} index={1 + mi} style={{ width: 88, alignItems: 'center', gap: 6 }}>
                   <View>
                     <Avatar id={m.userId} name={m.name} url={m.avatar} size={76} />
                     {m.role === 'admin' ? <View accessible accessibilityLabel={t('family.adminBadge')} style={{ position: 'absolute', top: -8, right: -6 }}><Icon name="nav-admin" size={30} /></View> : null}
@@ -152,27 +153,27 @@ export function FamilyPanel({ editMode, familyId, onCreated, onLeft }: { editMod
                   </View>
                   <Text weight={700} size={14} numberOfLines={1} style={{ maxWidth: 88, textAlign: 'center' }}>{m.name}</Text>
                   {m.status === 'pending' ? <Meta weight={700} size={11}>{t('family.pending')}</Meta> : null}
-                </View>
+                </Reveal>
               ))}
             </View>
             <Unfold show={shownDogs.length > 0} gap={22}>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 20, paddingTop: 22, borderTopWidth: 1.5, borderStyle: 'dashed', borderColor: th.line }}>
-                {shownDogs.map((d) => (
-                  <TransformBox key={d.id} tkey="dog" color={dogColor(d.id, th)}>{(open) => (
+                {shownDogs.map((d, di) => (
+                  <Reveal key={d.id} index={1 + state.members.length + di}><TransformBox tkey="dog" color={dogColor(d.id, th)}>{(open) => (
                   <Pressable onPress={() => open(() => router.push({ pathname: '/dogs/[id]', params: { id: d.id } }))} accessibilityRole="button" accessibilityLabel={d.name} style={{ width: 88, alignItems: 'center', gap: 6 }}>
                     <View style={{ width: 76, height: 76, borderRadius: 38, overflow: 'hidden', backgroundColor: dogColor(d.id, th), alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: th.dogRing }}>
                       {d.photo_url ? <Image source={{ uri: d.photo_url }} transition={300} cachePolicy="memory-disk" contentFit="cover" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} /> : <DogAvatar url={null} size={40} border={0} />}
                     </View>
                     <Text weight={700} size={14} numberOfLines={1} style={{ maxWidth: 88, textAlign: 'center' }}>{d.name}</Text>
                   </Pressable>
-                  )}</TransformBox>
+                  )}</TransformBox></Reveal>
                 ))}
               </View>
             </Unfold>
           </BentoCard>
           </View>
         </>}
-        right={<FamilyInterests index={3} members={state.members} family={state.family.kind === 'family'} />}
+        right={<FamilyInterests index={1} from={2} members={state.members} family={state.family.kind === 'family'} />}
       />
       {state.isAdmin ? null : (
         // the last thing on the page

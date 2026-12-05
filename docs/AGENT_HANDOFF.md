@@ -1218,3 +1218,6 @@ Friend page: card titles are "<name>的旅行偏好 / 兴趣 / 忌口" (`friend.
 
 ### later 73 (Claude)
 Settings: new "账号" section (SectionTitle + sign out under it), both inside `Reveal` so they rise with the rest. Circle squads tile rows: name first (takes the leftover width), then the fixed-width people slot, then the fixed-width dogs slot (12 px gap, like the family row), so members start at the same x in every squad row.
+
+### later 74 (Claude)
+Family/squad detail: each member tile, each dog tile and each interest icon is its own `Reveal` (rise from below, 90 ms apart; members 1.., dogs after them, interests from 2) like the bento boxes. `ExpandBlock`/`IconGrid` take `revealFrom`. Motion not watched (browser not signed in).

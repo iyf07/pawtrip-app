@@ -1215,3 +1215,6 @@ Redrew `nav-notifications`, `int-breweries`, `int-museums`, `int-markets`, `int-
 
 ### later 72 (Claude)
 Friend page: card titles are "<name>的旅行偏好 / 兴趣 / 忌口" (`friend.travelStyle`, `friend.interestsOf`, `friend.dietOf`); the friendship/relationship card (since, days, relation chips and proposals) is removed from the UI. The relation API hooks and DB stay, unused by this page.
+
+### later 73 (Claude)
+Settings: new "账号" section (SectionTitle + sign out under it), both inside `Reveal` so they rise with the rest. Circle squads tile rows: name first (takes the leftover width), then the fixed-width people slot, then the fixed-width dogs slot (12 px gap, like the family row), so members start at the same x in every squad row.

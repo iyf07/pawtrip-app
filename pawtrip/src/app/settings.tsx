@@ -108,9 +108,12 @@ export default function Settings() {
       )}
 
       </View>
-      <View style={{ flexDirection: 'row', marginTop: 28 }}>
-        <BentoAction danger label={t('profile.signout')} onPress={() => setAskSignOut(true)} />
-      </View>
+      <Reveal index={seq++}><SectionTitle>{t('pf.account')}</SectionTitle></Reveal>
+      <Reveal index={seq++}>
+        <View style={{ flexDirection: 'row' }}>
+          <BentoAction danger label={t('profile.signout')} onPress={() => setAskSignOut(true)} />
+        </View>
+      </Reveal>
       <ConfirmSheet visible={askSignOut} title={t('profile.signout')} body={t('profile.signoutBody')} confirmLabel={t('profile.signout')} danger
         onConfirm={() => { setAskSignOut(false); signOut().catch(() => toast(t('auth.signOutFailed'))); }} onClose={() => setAskSignOut(false)} />
     </Screen>

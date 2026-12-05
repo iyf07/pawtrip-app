@@ -81,6 +81,7 @@ export default function Circle() {
     const fixed = showName ? slot(cap) : undefined;
     return (
       <Pressable key={sq.id} onPress={() => openFamily(sq.id, from)} accessibilityRole="button" accessibilityLabel={sq.name} style={{ height: SQUAD_ROW - 4, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        {showName ? <Text display weight={800} size={TYPE.body} numberOfLines={1} style={{ flex: 1, minWidth: 0, color: th.onTint }}>{sq.name}</Text> : null}
         <View style={{ flexDirection: 'row', alignItems: 'center', width: fixed }}>
           {people.slice(0, cap).map((m, i) => (
             <View key={m.userId} style={{ marginLeft: i === 0 ? 0 : faceOverlap(30) }}><Avatar id={m.userId} name={m.name} url={m.avatar} size={30} /></View>
@@ -103,7 +104,6 @@ export default function Circle() {
             ) : null}
           </View>
         ) : null}
-        {showName ? <Text display weight={800} size={TYPE.body} numberOfLines={1} style={{ flex: 1, color: th.onTint }}>{sq.name}</Text> : null}
       </Pressable>
     );
   };

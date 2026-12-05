@@ -12,7 +12,7 @@ import { PageSkeleton } from '@/components/ui/Skeleton';
 import { Wizard, type WizardStep } from '@/components/Wizard';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
-import { DogIllo } from '@/components/ui/DogIllo';
+import { Icon } from '@/components/ui/Icon';
 import { dietIcon } from '@/components/DietIcon';
 import { InterestPicker } from '@/components/InterestPicker';
 import { Field } from '@/components/ui/Field';
@@ -61,7 +61,7 @@ function Onboarding({ profile }: { profile: Profile }) {
       canContinue: name.trim().length > 0,
       onNext: () => save({ display_name: name.trim() }),
       content: ({ next }) => (
-        <Field value={name} onChangeText={setName} maxLength={60} autoFocus returnKeyType="next" onSubmitEditing={() => name.trim() && next()} style={{ fontSize: 22 }} />
+        <View style={{ gap: 16 }}><View style={{ alignItems: 'center' }}><Icon name="mascot-friends" size={120} /></View><Field value={name} onChangeText={setName} maxLength={60} autoFocus returnKeyType="next" onSubmitEditing={() => name.trim() && next()} style={{ fontSize: 22 }} /></View>
       ),
     },
     {
@@ -78,7 +78,7 @@ function Onboarding({ profile }: { profile: Profile }) {
       title: t('ob.photo.q'),
       optional: true,
       content: (
-        <PhotoField
+        <View style={{ alignItems: 'center', gap: 16 }}><Icon name="mascot-profile" size={112} /><PhotoField
           kind="avatar"
           name={name}
           url={photo}
@@ -92,7 +92,7 @@ function Onboarding({ profile }: { profile: Profile }) {
               toast(t('common.saveFailed'));
             }
           }}
-        />
+        /></View>
       ),
     },
     {
@@ -131,7 +131,7 @@ function Onboarding({ profile }: { profile: Profile }) {
       title: t('ob.done.title'),
       content: (
         <View style={{ alignItems: 'center', gap: 16, marginTop: 8 }}>
-          <DogIllo size={140} />
+          <Icon name="mascot-trips" size={140} />
           <Button label={t('ob.done.addDog')} variant="ghost" block onPress={() => finish('/dogs/new')} />
         </View>
       ),

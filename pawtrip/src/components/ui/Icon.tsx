@@ -3,6 +3,13 @@ import { useTheme } from '@/hooks/use-theme';
 
 /** The custom sticker icon set (assets/icons). Names match the file names. */
 const SOURCES = {
+  'mascot-trips': require('../../../assets/mascot/mascot-trips.png'),
+  'mascot-friends': require('../../../assets/mascot/mascot-friends.png'),
+  'mascot-day': require('../../../assets/mascot/mascot-day.png'),
+  'mascot-ideas': require('../../../assets/mascot/mascot-ideas.png'),
+  'mascot-offline': require('../../../assets/mascot/mascot-offline.png'),
+  'mascot-profile': require('../../../assets/mascot/mascot-profile.png'),
+
   'empty-discover': require('../../../assets/icons/empty-discover.png'),
   'empty-interest': require('../../../assets/icons/empty-interest.png'),
   'empty-diet': require('../../../assets/icons/empty-diet.png'),

@@ -78,7 +78,7 @@ export default function TripLayout() {
     return (
       <Screen nav scroll={false} top={<Header left={back} />}>
         <Card style={{ alignItems: 'center', marginTop: 24 }}>
-          <Icon name="empty-offline" size={72} />
+          <Icon name="mascot-offline" size={72} />
           <Text weight={800} size={18}>
             {t('common.loadFailed')}
           </Text>

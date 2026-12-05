@@ -54,7 +54,7 @@ export function SquadsScreen() {
     <Screen nav size="narrow" top={<Header title={t('family.tab')} showLeftInShell left={<BackButton label={t('nav.back')} onPress={() => runContainerReturn('squads', () => goBackTo('/circle'))} />} right={<RoundButton tone="squad" label={t('family.createTitle')} onPress={() => setMenu(true)} />} />}>
       {fam.isPending ? <PageSkeleton cards={3} /> : (
         <View ref={listRef} collapsable={false} style={{ gap: BENTO_GAP, marginTop: 8 }}>
-          {squads.length === 0 ? <EmptyState icon="nav-circle" title={t('squads.emptyTitle')} /> : null}
+          {squads.length === 0 ? <EmptyState icon="mascot-friends" size={132} title={t('squads.emptyTitle')} /> : null}
           {squads.length > 0 ? (
             <BentoCard tone="squad">
               {squads.map((sq, n) => {

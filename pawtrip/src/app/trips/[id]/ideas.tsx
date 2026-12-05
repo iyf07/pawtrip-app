@@ -54,13 +54,13 @@ export default function Ideas() {
         <PageSkeleton cards={2} />
       ) : itemsError ? (
         <Card style={{ alignItems: 'center', marginTop: 16 }}>
-          <Icon name="empty-offline" size={96} />
+          <Icon name="mascot-offline" size={96} />
           <Text weight={800}>{t('common.loadFailed')}</Text>
           <Button label={t('common.retry')} small onPress={refetchItems} style={{ marginTop: 8 }} />
         </Card>
       ) : ideas.length === 0 ? (
         <View style={{ alignItems: 'center', paddingTop: 32 }}>
-          <Icon name="empty-map" size={140} />
+          <Icon name="mascot-ideas" size={140} />
           <Text weight={800} size={20} style={{ marginTop: 18 }}>
             {t('ideas.empty.title')}
           </Text>

@@ -125,7 +125,7 @@ export function BuddiesScreen() {
             </BentoCard>
           ))}
           {all.length === 0 ? (
-            <EmptyState icon="tab-members" title={t('bd.emptyTitle')} />
+            <EmptyState icon="mascot-friends" size={132} title={t('bd.emptyTitle')} />
           ) : null}
           {mine.length > 0 ? <BentoCard index={incoming.length} tone="periwinkle">
             {mine.map((b, i) => (

@@ -121,7 +121,7 @@ export default function Home() {
     <Tile index={2} width={box} height={row} tone="butter" onPress={trip ? () => router.push({ pathname: '/trips/[id]/plan', params: { id: trip.id } }) : undefined} accessibilityLabel={t('home.today')}>
       <View style={pad}>
         <TileHeader ink={th.onTint} title={t('home.today')} />
-        {shown.length === 0 ? <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="empty-day" size={56} /></View> : (
+        {shown.length === 0 ? <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="mascot-day" size={72} /></View> : (
           <View style={{ flex: 1, justifyContent: 'center', gap: 10 }}>
             {shown.map((it) => (
               <View key={it.id} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>

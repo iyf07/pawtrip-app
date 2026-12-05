@@ -174,7 +174,7 @@ export default function Plan() {
   const doneBy = (it: ItemView) => days[day] < today || (days[day] === today && (it.end ?? it.start!) <= nowMin); // finished: the day is past, or its time is
   const todo = (
     <ScrollView nestedScrollEnabled showsVerticalScrollIndicator={false} onContentSizeChange={(_, h) => setListH(h)} contentContainerStyle={{ gap: 12, paddingBottom: 8 }}>
-      {timed.length === 0 ? <View style={{ alignItems: 'center', paddingTop: 24 }}><Icon name="empty-day" size={72} /></View> : null}
+      {timed.length === 0 ? <View style={{ alignItems: 'center', paddingTop: 24 }}><Icon name="mascot-day" size={96} /></View> : null}
       {timed.map((it, ti) => {
         const done = doneBy(it);
         const now = days[day] === today && it.start! <= nowMin && nowMin < (it.end ?? it.start! + 60);
@@ -199,7 +199,7 @@ export default function Plan() {
         <DayHeader color={tone.color} boxRef={setBoxEl} iso={days[day]} wx={wx} unit={unit} open={box.open} e={box.e} x={box.x} width={box.width} toggle={toggleBox} onPrev={day > 0 ? () => setDay(day - 1) : undefined} onNext={day < days.length - 1 ? () => setDay(day + 1) : undefined} />
         {itemsLoading ? <PageSkeleton cards={2} /> : itemsError ? (
           <Card style={{ alignItems: 'center', marginTop: 16 }}>
-            <Icon name="empty-offline" size={96} />
+            <Icon name="mascot-offline" size={96} />
             <Text weight={800}>{t('common.loadFailed')}</Text>
             <Button label={t('common.retry')} small onPress={refetchItems} style={{ marginTop: 8 }} />
           </Card>
@@ -273,7 +273,7 @@ export default function Plan() {
           <PageSkeleton cards={2} />
         ) : itemsError ? (
           <Card style={{ alignItems: 'center', marginTop: 16 }}>
-            <Icon name="empty-offline" size={96} />
+            <Icon name="mascot-offline" size={96} />
             <Text weight={800}>{t('common.loadFailed')}</Text>
             <Button label={t('common.retry')} small onPress={refetchItems} style={{ marginTop: 8 }} />
           </Card>

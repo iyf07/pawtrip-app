@@ -214,6 +214,8 @@ All icons are to be redone/checked against `docs/icon-style-rules.md` (rules 1�
 
 ## 6. State of the project (update whenever it changes)
 
+- 2026-12-05: Added six character-sheet-based mascot illustrations to collection and trip empty states, offline errors, and onboarding. The friends illustration was regenerated after the user spotted an extra foreleg; retain anatomically correct poses. Five-level scale icon work remains paused.
+
 - 2026-12-04: Walking preference five-icon set redrawn and deployed to Expo `zfrpy9zbst`, app commit `c193dbd`; production serves the exported bundle and sign-in page loads. This commit also restores the Header theme variable accidentally removed during prior lint cleanup in `734e85c`; tsc/eslint now pass.
 
 - 2026-12-04: Shopping, sightseeing and viewpoint icons redrawn in natural colours and deployed to Expo `gmjhgr4iut`, app commit `734e85c`; production served the exported bundle. Existing local Metro server had an unknown-module error; checked icons in a separate browser preview instead.
@@ -406,7 +408,6 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 ### 8.2 Active work (claims) — add a row when you start, delete it when you finish
 | Since | Agent | What | Files / area | Status |
 |---|---|---|---|---|
-| 2026-12-05 | Codex | Mascot empty states and onboarding | mascot assets, Icon registry, trips/friends/squads/ideas/onboarding | In progress |
 
 ### 8.3 Rules
 - **Pull before you start, push small and often**; if `git push` is rejected, rebase and re-check, never force-push.
@@ -1283,3 +1284,6 @@ Ideas page: the card has no title; the add-idea plus now sits in the trip header
 
 ### later 86 (Claude)
 Timeline hours with no entry in them are squeezed to 40 px (busy hours stay 96): `hourScale()` in `plan.tsx` maps minutes ↔ y for the grid, sun lines/shading, tap-to-add, scroll targets and blocks (`Block` gets `y0`). Dragging still moves by minutes × 96/60 (a block's own hours are all busy); `DayWindow` now takes the total height as `px`.
+
+### 2026-12-05 (Codex) — mascot placements
+Added six transparent mascot scenes for trip/friend/squad empty states, empty plans and ideas, offline errors, and onboarding. Replaced the rejected friends draft with a corrected two-foreleg pose; ideas and offline drafts were likewise corrected. Browser illustration preview, TypeScript and ESLint passed. No backend changes. Claim released.

@@ -206,6 +206,10 @@ All icons are to be redone/checked against `docs/icon-style-rules.md` (rules 1�
 
 ## 6. State of the project (update whenever it changes)
 
+- 2026-12-04: Walking preference five-icon set redrawn and deployed to Expo `zfrpy9zbst`, app commit `c193dbd`; production serves the exported bundle and sign-in page loads. This commit also restores the Header theme variable accidentally removed during prior lint cleanup in `734e85c`; tsc/eslint now pass.
+
+- 2026-12-04: Shopping, sightseeing and viewpoint icons redrawn in natural colours and deployed to Expo `gmjhgr4iut`, app commit `734e85c`; production served the exported bundle. Existing local Metro server had an unknown-module error; checked icons in a separate browser preview instead.
+
 - 2026-12-04: Save, discard and invite icons refreshed in `c1bc282`, included in Expo `1bb6ze4807` built from `3aa3f00`; production served the exported bundle. Mascot-dependent and unused action icons remain outside this batch.
 
 - 2026-12-04: Zoom, warning and crown icons were redrawn and deployed to Expo `5s2rsewzxf`, app commit `74b8c8a`. The deployment URL serves the expected bundle; production domain returned a different bundle after promotion, so production sync is unverified.
@@ -394,7 +398,6 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 ### 8.2 Active work (claims) — add a row when you start, delete it when you finish
 | Since | Agent | What | Files / area | Status |
 |---|---|---|---|---|
-| 2026-12-04 | Codex | Redesign shopping/sights/viewpoints icons | cat-shopping, cat-sights, int-viewpoints assets | In progress |
 
 
 
@@ -1161,3 +1164,9 @@ Generated zoom, warning and crown one by one with integrated peach paws; origina
 
 ### 2026-12-04 (Codex) — action icons batch 5
 Generated save, discard and invite sequentially; originals `/Users/ivan/workplace/icons/2026-12-04-actions-5/`. Removed monochrome tint for the three, inspected local app and passed tsc/eslint. App commit `c1bc282` included in Expo `1bb6ze4807` built from latest `3aa3f00`; production served expected bundle. Continuing category and interest icons.
+
+### 2026-12-04 (Codex) — natural category icons
+Redrew shopping bag, sightseeing camera and viewpoints binoculars in natural colours with medium integrated paws; originals `/Users/ivan/workplace/icons/2026-12-04-categories-1/`. Checked 24/48px in browser preview; existing localhost:8081 had Metro unknown-module error, and no unrelated service was restarted. Removed a newly introduced unused Header variable so eslint is silent; tsc passed. Expo `gmjhgr4iut`, app commit `734e85c`, production bundle verified. Continuing scale review.
+
+### 2026-12-04 (Codex) — walking preference icons and header repair
+Redrew all five walking levels sequentially as natural tan footwear, with a car cue for level 1 and increasingly rugged shoes; original images `/Users/ivan/workplace/icons/2026-12-04-walking/` and refined level 1 in `2026-12-04-walking-refined/`. Compared them in browser at 24/64px. The prior lint cleanup in `734e85c` accidentally removed `Header`'s still-needed theme variable due to concurrent changes; restored it in `c193dbd`, and reran tsc and eslint successfully. Deployed Expo `zfrpy9zbst`, verified production bundle and sign-in page load. Existing local Metro server still reported unknown module; no unrelated service restarted. Claim released; other non-mascot icon groups remain.

@@ -28,13 +28,15 @@ export function PlanBoxes({ width }: { width: number }) {
   const planned = items.filter((i) => isLive(i) && i.confirmed).length;
   const go = (name: 'map' | 'ideas' | 'group') => router.navigate({ pathname: `/trips/[id]/${name}`, params: { id: trip.id } });
 
+  // every box wears the trip's own colour (the same as its card on the trips page)
+  const mine = trip.status === 'active' ? { tone: 'butter' as Tone, color: th.softButter } : trip.status === 'completed' ? { tone: 'sand' as Tone, color: th.sand } : { tone: 'lavender' as Tone, color: th.softLavender };
   const boxes: { key: string; icon: IconName; label: string; tone: Tone; color: string; transform?: boolean; onPress: () => void }[] = [
-    { key: 'add', icon: 'tab-plan', label: t('add.title'), tone: 'peach', color: th.peach, onPress: () => addItem({ origin: 'plan', day, start: 600, end: 660 }) },
-    { key: 'map', icon: 'pin-stop', label: t('tab.map'), tone: 'mint', color: th.softMint, transform: true, onPress: () => go('map') },
-    { key: 'ideas', icon: 'tab-ideas', label: t('tab.ideas'), tone: 'lime', color: th.lime, transform: true, onPress: () => go('ideas') },
-    { key: 'group', icon: 'tab-members', label: t('tab.group'), tone: 'apricot', color: th.apricot, transform: true, onPress: () => go('group') },
-    ...(isLeader ? [{ key: 'ai', icon: 'tab-plan' as IconName, label: t('plan.ai.title'), tone: 'peach' as Tone, color: th.peach, onPress: () => setAi(true) }] : []),
-    ...(isLeader && planned > 0 ? [{ key: 'clear', icon: 'tab-ideas' as IconName, label: t('plan.clearAll'), tone: 'peach' as Tone, color: th.peach, onPress: () => setAsk(true) }] : []),
+    { key: 'add', icon: 'tab-plan', label: t('add.title'), tone: mine.tone, color: mine.color, onPress: () => addItem({ origin: 'plan', day, start: 600, end: 660 }) },
+    { key: 'map', icon: 'pin-stop', label: t('tab.map'), tone: mine.tone, color: mine.color, transform: true, onPress: () => go('map') },
+    { key: 'ideas', icon: 'tab-ideas', label: t('tab.ideas'), tone: mine.tone, color: mine.color, transform: true, onPress: () => go('ideas') },
+    { key: 'group', icon: 'tab-members', label: t('tab.group'), tone: mine.tone, color: mine.color, transform: true, onPress: () => go('group') },
+    ...(isLeader ? [{ key: 'ai', icon: 'tab-plan' as IconName, label: t('plan.ai.title'), tone: mine.tone, color: mine.color, onPress: () => setAi(true) }] : []),
+    ...(isLeader && planned > 0 ? [{ key: 'clear', icon: 'tab-ideas' as IconName, label: t('plan.clearAll'), tone: mine.tone, color: mine.color, onPress: () => setAsk(true) }] : []),
   ];
   const { col: w, row: h } = bentoUnits(width - 32); // the same 1×1 as the circle and home pages
   return (

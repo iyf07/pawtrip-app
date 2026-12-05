@@ -1,6 +1,6 @@
 import { Tabs, router, useLocalSearchParams, usePathname } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { Animated, Easing, View, useWindowDimensions } from 'react-native';
+import { useEffect, useState, type ComponentRef } from 'react';
+import { Animated, Easing, View } from 'react-native';
 
 import { useTrip, useTripRealtime } from '@/api/trips';
 import { TripFaces, foldMs } from '@/components/TripFaces';
@@ -32,14 +32,17 @@ export default function TripLayout() {
   useTripRealtime(id);
   const q = useTrip(id);
   const pathname = usePathname();
-  const win = useWindowDimensions();
-  const last = pathname.split('/').filter(Boolean).pop();
+    const last = pathname.split('/').filter(Boolean).pop();
   const section: TransformKey = last === 'map' || last === 'ideas' || last === 'group' ? last : 'trip';
-  // arriving through a colour expansion: the page is tinted all over, so the shape settles onto the whole window
+  const [body, setBody] = useState<ComponentRef<typeof View> | null>(null);
+  // arriving through a colour expansion: the shape settles onto the page body (and a return grows from it)
   useEffect(() => {
-    if (isTransforming()) setContainerTransformTarget({ x: 0, y: 0, width: win.width, height: win.height });
-    else clearContainerOrigin(section);
-  }, [section, win.width, win.height]);
+    if (!isTransforming()) { clearContainerOrigin(section); return; }
+    const id = setInterval(() => {
+      body?.measureInWindow((x, y, w, h) => { if (w > 0 && h > 0) { setContainerTransformTarget({ x, y, width: w, height: h }); clearInterval(id); } });
+    }, 40);
+    return () => clearInterval(id);
+  }, [section, body]);
   const faceCount = (q.data?.trip_members.length ?? 0) + (q.data?.trip_dogs.length ?? 0);
   useEffect(() => {
     // out at once when the faces open; back in only after the last face has folded into the stack
@@ -73,13 +76,11 @@ export default function TripLayout() {
   }
 
   const trip = q.data;
-  const tint = trip.status === 'active' ? th.softButter : trip.status === 'completed' ? th.sand : th.softLavender; // the same colour as its card
   return (
     <TripProvider trip={trip}>
       <Screen
         nav
         scroll={false}
-        bg={tint}
         size={wide ? "full" : "narrow"}
         contentStyle={{ paddingHorizontal: 0 }}
         top={
@@ -94,12 +95,14 @@ export default function TripLayout() {
             right={<TripFaces trip={trip} expandable open={facesOpen} onOpenChange={setFacesOpen} sideWidth={wide ? 144 : 68} headerWidth={headerW || undefined} />}
           /></View>
         }>
-        <Tabs tabBar={() => null} screenOptions={{ headerShown: false, tabBarPosition: wide ? 'top' : 'bottom', sceneStyle: { backgroundColor: tint }, animation: 'fade', transitionSpec: { animation: 'timing', config: { duration: 260, easing: Easing.bezier(0.22, 1, 0.36, 1) } } }}>
+        <View ref={setBody} collapsable={false} style={{ flex: 1 }}>
+        <Tabs tabBar={() => null} screenOptions={{ headerShown: false, tabBarPosition: wide ? 'top' : 'bottom', sceneStyle: { backgroundColor: th.bg }, animation: 'fade', transitionSpec: { animation: 'timing', config: { duration: 260, easing: Easing.bezier(0.22, 1, 0.36, 1) } } }}>
           <Tabs.Screen name="plan" />
           <Tabs.Screen name="map" />
           <Tabs.Screen name="ideas" />
           <Tabs.Screen name="group" />
         </Tabs>
+        </View>
         <ItemDetailSheet />
         <AddItemSheet />
       </Screen>

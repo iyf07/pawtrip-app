@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { router, useLocalSearchParams } from 'expo-router';
-import { useMyDogs, useSquadDogs } from '@/api/dogs';
+import { useDeleteDog, useMyDogs, useSquadDogs } from '@/api/dogs';
 import {
   useFamily,
   useDisbandFamily,
@@ -78,6 +78,8 @@ export function FamilyPanel({ editMode, familyId, onCreated, onLeft }: { editMod
   }, []);
   const rename = useRenameFamily();
   const remove = useRemoveFamilyMember();
+  const deleteDog = useDeleteDog();
+  const [askDog, setAskDog] = useState<{ id: string; name: string } | null>(null); // a dog the admin is about to delete
   const leave = useLeaveFamily();
   const disband = useDisbandFamily();
   const respond = useRespondFamilyInvite();
@@ -163,14 +165,20 @@ export function FamilyPanel({ editMode, familyId, onCreated, onLeft }: { editMod
               <Text weight={800} size={13} color="muted" style={{ marginBottom: -10 }}>{t('group.dogs')}</Text>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 20 }}>
                 {shownDogs.map((d, di) => (
-                  <Reveal key={d.id} index={1 + state.members.length + di}><TransformBox tkey="dog" color={dogColor(d.id, th)}>{(open) => (
+                  <Reveal key={d.id} index={1 + state.members.length + di}><View><TransformBox tkey="dog" color={dogColor(d.id, th)}>{(open) => (
                   <Pressable onPress={() => open(() => router.push({ pathname: '/dogs/[id]', params: { id: d.id } }))} accessibilityRole="button" accessibilityLabel={d.name} style={{ width: 88, alignItems: 'center', gap: 6 }}>
                     <View style={{ width: 76, height: 76, borderRadius: 38, overflow: 'hidden', backgroundColor: dogColor(d.id, th), alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: th.dogRing }}>
                       {d.photo_url ? <Image source={{ uri: d.photo_url }} transition={300} cachePolicy="memory-disk" contentFit="cover" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} /> : <DogAvatar url={null} size={40} border={0} />}
                     </View>
                     <Text weight={700} size={14} numberOfLines={1} style={{ maxWidth: 88, textAlign: 'center' }}>{d.name}</Text>
                   </Pressable>
-                  )}</TransformBox></Reveal>
+                  )}</TransformBox>
+                  <Unfold show={!!state.isAdmin && editMode && state.family?.kind === 'family'} mode="pop" style={{ position: 'absolute', top: -6, right: 2 }}>
+                    <Pressable accessibilityRole="button" accessibilityLabel={t('dog.remove')} hitSlop={8} onPress={() => setAskDog({ id: d.id, name: d.name })} style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: th.danger, borderWidth: 2, borderColor: th.card, alignItems: 'center', justifyContent: 'center' }}>
+                      <Text plain weight={800} size={14} style={{ color: '#FFFFFF', lineHeight: 16 }}>✕</Text>
+                    </Pressable>
+                  </Unfold>
+                  </View></Reveal>
                 ))}
               </View>
               </View>
@@ -205,6 +213,16 @@ export function FamilyPanel({ editMode, familyId, onCreated, onLeft }: { editMod
         busy={leave.isPending || disband.isPending}
         onConfirm={() => run(async () => { if (state.isAdmin) await disband.mutateAsync(state.family!.id); else await leave.mutateAsync(state.family!.id); setAskLeave(false); onLeft?.(); }, t(fk(state.isAdmin ? 'family.disbanded' : 'family.left')))}
         onClose={() => setAskLeave(false)}
+      />
+      <ConfirmSheet
+        visible={askDog !== null}
+        title={t('dog.removeTitle')}
+        body={t('dog.removeBody', { name: askDog?.name ?? '' })}
+        confirmLabel={t('dog.remove')}
+        danger
+        busy={deleteDog.isPending}
+        onConfirm={() => run(async () => { await deleteDog.mutateAsync(askDog!.id); setAskDog(null); }, t('toast.deleted'))}
+        onClose={() => setAskDog(null)}
       />
       <ConfirmSheet
         visible={askRemove !== null}

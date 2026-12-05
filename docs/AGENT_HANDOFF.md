@@ -1296,3 +1296,6 @@ Day change: the header/timeline slide uses the nav tabs' own motion (500 ms, eas
 
 ### 2026-12-05 (Codex) — dog interest icons
 Generated fetch and swimming individually from the approved mascot reference, with an integrated paw. Browser preview at 32/56 px, TypeScript and ESLint passed. Remaining non-scale candidates include diet icons and map pins. Claim released.
+
+### later 88 (Claude)
+Family admin can delete dogs from the family page: in edit mode each dog tile has a red ✕ (like members) that opens the usual "remove dog" confirm. The dog page's delete already allowed it (`useDogRights`, RLS `dogs_delete` has `is_dog_family_admin`); squads are unchanged.

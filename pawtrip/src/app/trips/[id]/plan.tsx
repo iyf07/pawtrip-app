@@ -17,7 +17,7 @@ import { useLayout } from '@/hooks/use-layout';
 import { useTimeFmt } from '@/hooks/use-prefs';
 import { useCatColors, useTheme } from '@/hooks/use-theme';
 import { FacePile } from '@/features/plan/FacePile';
-import { aloneIssues, conflictsOf, dogMode, catEmoji, layoutDay, realId, timeFields, type ItemView } from '@/features/plan/model';
+import { aloneIssues, conflictsOf, dogMode, layoutDay, realId, timeFields, type ItemView } from '@/features/plan/model';
 import { ItemDetailPanel } from '@/features/plan/ItemDetailSheet';
 import { CatIcon } from '@/features/plan/CatIcon';
 import { useDayMap } from '@/features/plan/useDayMap';
@@ -91,7 +91,7 @@ export default function Plan() {
       <View style={{ height: sc.total + 10 }}>
         {Array.from({ length: 25 }, (_, h) => (
           <View key={h} pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: sc.yOf(h * 60), height: 0, borderTopWidth: 1, borderColor: th.line }}>
-            <Text size={12} weight={800} color="muted" style={{ position: 'absolute', top: -10, left: 0, width: 42, backgroundColor: th.bg, lineHeight: 20 }}>
+            <Text size={12} weight={800} color="muted" style={{ position: 'absolute', top: -10, left: 0, width: 42, backgroundColor: th.card, lineHeight: 20 }}>
               {hourLabel(h)}
             </Text>
             {wx?.hours?.[h] ? (
@@ -128,7 +128,7 @@ export default function Plan() {
             <View pointerEvents="none" style={{ position: 'absolute', left: GUTTER, right: 0, top: sc.yOf(wx.set), bottom: 0, backgroundColor: th.night, borderRadius: 6 }} />
             {([['rise', wx.rise, th.sun], ['set', wx.set, th.sunset]] as const).map(([k, m, color]) => (
               <View key={k} pointerEvents="none" style={{ position: 'absolute', left: GUTTER, right: 0, top: sc.yOf(m), height: 0, borderTopWidth: 1.5, borderColor: color }}>
-                <View style={{ position: 'absolute', left: 6, top: -10, paddingHorizontal: 8, height: 20, justifyContent: 'center', borderRadius: 10, backgroundColor: th.bg, borderWidth: 1.5, borderColor: color }}>
+                <View style={{ position: 'absolute', left: 6, top: -10, paddingHorizontal: 8, height: 20, justifyContent: 'center', borderRadius: 10, backgroundColor: th.card, borderWidth: 1.5, borderColor: color }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
                     <Icon name={k === 'rise' ? 'wx-sunrise' : 'wx-sunset'} size={16} />
                     <Text size={11} weight={700} style={{ color, lineHeight: 14 }}>
@@ -152,9 +152,12 @@ export default function Plan() {
   const box = useDayBox(day);
   // folded: the page stays at the top, so the to-do list shows from its first line on every date; open: the first entry, glided to after the first placement
   const placed = useRef(false);
+  const wasOpen = useRef(box.open);
   useEffect(() => {
     if (itemsLoading) return;
-    const id = setTimeout(() => { scroller.current?.scrollTo({ y: box.open ? Math.max(0, firstY - PX / 2) : 0, animated: placed.current }); placed.current = true; }, 50);
+    const toggled = wasOpen.current !== box.open; // the box squashes flat and opens out first; the page scrolls once it is opening
+    wasOpen.current = box.open;
+    const id = setTimeout(() => { scroller.current?.scrollTo({ y: box.open ? Math.max(0, firstY - PX / 2) : 0, animated: placed.current }); placed.current = true; }, toggled ? 700 : 50);
     return () => clearTimeout(id);
   }, [day, firstY, itemsLoading, box.open]);
   const tone = useTripTone(trip.status);
@@ -173,7 +176,7 @@ export default function Plan() {
   const [today] = useState(() => todayIso());
   const [nowMin] = useState(() => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); });
   const timed = [...dayList].sort((a, b) => a.start! - b.start!);
-  const toggleBox = () => { box.toggle(); scroller.current?.scrollTo({ y: box.open ? 0 : Math.max(0, firstY - PX / 2), animated: true }); };
+  const toggleBox = () => { box.toggle(); };
   const doneBy = (it: ItemView) => days[day] < today || (days[day] === today && (it.end ?? it.start!) <= nowMin); // finished: the day is past, or its time is
   const multi = useMulti();
   const todo = (
@@ -541,15 +544,23 @@ function Block({ item, col, n, travel, index, y0 }: { y0: number; item: ItemView
           alignItems: short ? 'center' : 'stretch',
           gap: short ? 8 : 1,
         }}>
+        {/* the name; below it the category icon, AI tag and score; then the drive time; then everyone going (a short block keeps one row) */}
+        {short ? <CatIcon cat={item.cat} size={18} /> : null}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1, paddingRight: n > 1 ? 0 : 44 }}>
-          <Text plain size={short ? 16 : 18}>{catEmoji(item.cat)}</Text>
-          {item.ai ? <AiTag /> : null}
-          <FitBadge score={item.fitScore} />
+          {short && item.ai ? <AiTag /> : null}
+          {short ? <FitBadge score={item.fitScore} /> : null}
           <Text weight={item.confirmed ? 800 : 700} size={15} numberOfLines={short ? 1 : 2} style={{ flexShrink: 1 }}>
             {item.title}
           </Text>
         </View>
-        {travel ? <Text size={13} weight={700} color="muted" numberOfLines={1}>{t('travel', { n: travel })}</Text> : null}
+        {!short ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <CatIcon cat={item.cat} size={20} />
+            {item.ai ? <AiTag /> : null}
+            <FitBadge score={item.fitScore} />
+          </View>
+        ) : null}
+        {travel && !short ? <Text size={13} weight={700} color="muted" numberOfLines={1}>{t('travel', { n: travel })}</Text> : null}
         {!short ? <FacePile item={item} size={18} /> : null}
         <View style={{ position: 'absolute', top: 4, right: 4, flexDirection: 'row', gap: 4 }}>
           {withDog ? <Icon name="nav-dogs" size={18} /> : null}

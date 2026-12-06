@@ -1510,3 +1510,7 @@ Changed the settings paw pad from purple to cream per user request. Added `cat-p
 - Home box 'home.today' renamed 事项 (zh).
 - Map box open animation: the expanding shape shows a blurred Mapbox static image of the trip city (TransformBox `image`, expo-image blurRadius, prefetched). Not browser-verified.
 - Day box fold/unfold (DayWindow): content fades out, box squashes to a 6px strip, swaps view (timeline/list) while flat, then opens out (240 + 440 ms). Not browser-verified.
+
+### later 125 (Claude)
+- Timeline entries (`Block` in plan.tsx): line 1 the name; line 2 category icon (`CatIcon`, not emoji) + AI tag + score; line 3 drive time; line 4 faces. Short blocks keep one row. Hour labels use the card colour (no patch behind them).
+- Day box squash: content out (240 ms) → flat 6px strip held 380 ms → swap view → open out 750 ms; page scroll waits 700 ms after a fold/unfold. Not browser-verified.

@@ -84,12 +84,16 @@ export function DayWindow({ e, x, width, open, toggle, grid, list, px, label, cl
   const [shown, setShown] = useState(open); // the view the box currently holds (it changes while the box is flat)
   const [sq] = useState(() => new Animated.Value(1)); // 1 normal, 0 squashed flat
   const first = useRef(true);
+  const hold = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
     if (first.current) { first.current = false; return; }
+    if (hold.current) clearTimeout(hold.current); // toggled again while flat: start over from the latest state
     Animated.timing(sq, { toValue: 0, duration: 240, easing: Easing.in(Easing.cubic), useNativeDriver: false }).start(({ finished }) => {
       if (!finished) return;
-      setShown(open);
-      Animated.timing(sq, { toValue: 1, duration: 440, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
+      hold.current = setTimeout(() => { // stay flat for a moment, then open out slowly
+        setShown(open);
+        Animated.timing(sq, { toValue: 1, duration: 750, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
+      }, 380);
     });
   }, [open, sq]);
   const height = Animated.add(FLAT, Animated.multiply(sq, Animated.add(shown ? full : ch, -FLAT)));

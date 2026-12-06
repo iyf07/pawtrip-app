@@ -7,10 +7,12 @@ import { catEmoji, typeOfCat } from '@/features/plan/model';
 import { useItemMutation } from './items';
 
 export type IdeaDraft = { title: string; cat: string; where: string; why: string; time_note: string; score: number; score_note: string; lat?: number; lon?: number };
+const IDEA_BATCH = 5;
+const IDEA_BATCHES = 4;
 export type IdeaError = 'rate' | 'off' | 'busy' | 'generic';
 
-async function ask(tripId: string, request: string, lang: 'zh' | 'en'): Promise<IdeaDraft[]> {
-  const { data, error } = await supabase.functions.invoke('ai-ideas', { body: { tripId, request, lang } });
+async function ask(tripId: string, request: string, lang: 'zh' | 'en', count: number, more: boolean): Promise<IdeaDraft[]> {
+  const { data, error } = await supabase.functions.invoke('ai-ideas', { body: { tripId, request, lang, count, more } });
   if (error) {
     let code = '';
     try { code = (await (error as { context?: Response }).context?.json())?.error ?? ''; } catch { /* no body */ }
@@ -21,7 +23,21 @@ async function ask(tripId: string, request: string, lang: 'zh' | 'en'): Promise<
 }
 
 /** A pool of new ideas for the trip (nothing is saved until the member picks some). */
-export const useAiIdeas = (tripId: string | undefined) => useMutation({ mutationFn: (v: { request: string; lang: 'zh' | 'en' }) => ask(tripId!, v.request, v.lang) });
+export const useAiIdeas = (tripId: string | undefined) => useMutation({
+  /** Searches in small batches; each batch is handed to `onBatch` as soon as it is ready. Resolves to how many came in. */
+  mutationFn: async (v: { request: string; lang: 'zh' | 'en'; onBatch: (items: IdeaDraft[]) => Promise<number> | number }) => {
+    let got = 0;
+    for (let b = 0; b < IDEA_BATCHES; b++) {
+      try {
+        got += await v.onBatch(await ask(tripId!, v.request, v.lang, IDEA_BATCH, b > 0));
+      } catch (e) {
+        if (got === 0) throw e; // a later batch failing keeps what already came in
+        break;
+      }
+    }
+    return got;
+  },
+});
 
 /** Save the picked ideas as plain ideas (no date, not in the plan). A fixed time goes into the note. */
 export const useSaveIdeas = (tripId: string | undefined) =>

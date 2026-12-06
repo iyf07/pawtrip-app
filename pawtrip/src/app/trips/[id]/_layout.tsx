@@ -34,7 +34,7 @@ function IdeasAdd({ status }: { status: string }) {
   const edit = useIdeaEdit();
   return (
     <View style={{ flexDirection: 'row', gap: 8 }}>
-      <RoundButton tone={tone.tone} icon="ui-pencil" label={t('ideas.edit')} onPress={() => setIdeaEdit(!edit)} />
+      <RoundButton tone={tone.tone} icon={edit ? 'ui-save' : 'ui-pencil'} label={edit ? t('family.done') : t('ideas.edit')} onPress={() => setIdeaEdit(!edit)} />
       <RoundButton tone={tone.tone} label={t('add.newIdea')} onPress={() => addItem({ origin: 'idea' })} />
     </View>
   );

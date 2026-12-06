@@ -27,24 +27,25 @@ export function AiIdeasSheet({ visible, onClose }: { visible: boolean; onClose: 
   const [request, setRequest] = useState('');
   const [list, setList] = useState<IdeaDraft[] | null>(null);
   const [picked, setPicked] = useState<number[]>([]);
-  const [checking, setChecking] = useState(false);
-  const [failed, setFailed] = useState<IdeaError | null>(null);
+    const [failed, setFailed] = useState<IdeaError | null>(null);
   const [min, setMin] = useState(0); // the member filters by score; nothing is hidden for them
   const shown = (list ?? []).map((i, n) => (i.score >= min ? n : -1)).filter((n) => n >= 0); // what the filter shows; select-all works on these
   const allOn = shown.length > 0 && shown.every((n) => picked.includes(n));
-  const busy = search.isPending || checking || save.isPending;
+  const busy = search.isPending || save.isPending;
 
   const run = () => {
     setFailed(null);
-    search.mutate({ request, lang }, {
-      onSuccess: async (items) => {
-        setChecking(true);
-        try {
-          const ok = trip.lat != null && trip.lon != null ? await keepNear(items, { lat: trip.lat, lon: trip.lon }) : items;
-          if (ok.length === 0) setFailed('generic'); else { setList(ok); setPicked([]); }
-        } finally { setChecking(false); }
+    setList([]); setPicked([]); setMin(0);
+    search.mutate({
+      request, lang,
+      onBatch: async (items) => {
+        const ok = trip.lat != null && trip.lon != null ? await keepNear(items, { lat: trip.lat, lon: trip.lon }) : items;
+        setList((l) => [...(l ?? []), ...ok]); // each batch shows as soon as it is placed
+        return ok.length;
       },
-      onError: (e) => setFailed((e as { kind?: IdeaError }).kind ?? 'generic'),
+    }, {
+      onSuccess: (n) => { if (n === 0) { setFailed('generic'); setList(null); } },
+      onError: (e) => { setList(null); setFailed((e as { kind?: IdeaError }).kind ?? 'generic'); },
     });
   };
   const flip = (n: number) => setPicked((p) => (p.includes(n) ? p.filter((x) => x !== n) : [...p, n]));
@@ -59,7 +60,7 @@ export function AiIdeasSheet({ visible, onClose }: { visible: boolean; onClose: 
   const footer = list ? (
     <View style={{ gap: 8, paddingHorizontal: 16, paddingBottom: 16 }}>
       <Button label={t('ideas.ai.add', { n: picked.length })} block disabled={picked.length === 0} loading={save.isPending} onPress={add} />
-      <Button label={t('ideas.ai.more')} variant="text" disabled={save.isPending} loading={search.isPending || checking} onPress={run} />
+      <Button label={t('ideas.ai.more')} variant="text" disabled={save.isPending} loading={search.isPending} onPress={run} />
     </View>
   ) : (
     <View style={{ paddingHorizontal: 16, paddingBottom: 16 }}>

@@ -439,6 +439,8 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 
 
 
+| 2026-12-05 | Codex | Dog outdoor activity icons | dog-int-paddling, snow, sand, sunbathing assets and registry/constants/docs | In progress |
+
 ### 8.3 Rules
 - **Pull before you start, push small and often**; if `git push` is rejected, rebase and re-check, never force-push.
 - **Deploying**: check 8.2 (no one else mid-deploy), pull, verify, deploy, then say so in the log. If two agents change the same area, merge before deploying.
@@ -1468,3 +1470,7 @@ Generated and registered four mascot-based dog interest icons (dog park, sniffin
 - New category `parking` (🅿️, type `transit`, migration `20261205220000_item_cat_parking.sql`, applied). Uses the emoji until an icon exists.
 - Trips list tiles: at most 5 people + 5 dogs, rest as +N (AvatarStack / DogStack).
 - Header face group: opened row is clamped so the last name never leaves the right edge (not browser-verified; cloud login blocks local verification).
+
+### later 122 (Claude)
+- AI ideas now arrive in 4 batches of 5 (`ai-ideas` takes `count` and `more`; later batches skip the daily quota but need a first batch from the last 15 min). Each batch is geocoded/gated and appended to the list as it arrives; a later batch failing keeps what came in.
+- Ideas pencil turns into the save/check icon (label "完成") while editing. Not browser-verified.

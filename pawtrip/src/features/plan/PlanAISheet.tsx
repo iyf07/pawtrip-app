@@ -12,7 +12,7 @@ import { useTripCtx } from '@/features/trip/TripContext';
 import { useTimeFmt } from '@/hooks/use-prefs';
 import { useT, type Key } from '@/i18n';
 import { parseIso, weekdayShort } from '@/lib/dates';
-import { geocodeOne, milesBetween } from '@/lib/mapbox';
+import { keepNear } from '@/lib/near';
 
 import { catEmoji } from './model';
 import { DayChips, TimeField } from './TimeFields';
@@ -37,17 +37,7 @@ export function PlanAISheet({ visible, onClose }: { visible: boolean; onClose: (
   const [checking, setChecking] = useState(false);
   const close = () => { if (!generate.isPending && !apply.isPending && !checking) onClose(); };
   // every entry must be a real, findable address within 50 miles of the trip's place (the model sometimes drifts to another city)
-  const verify = async (d: PlanDraft): Promise<PlanDraft> => {
-    if (trip.lat == null || trip.lon == null) return d;
-    const home = { lat: trip.lat, lon: trip.lon };
-    const out: PlanDraft['items'] = [];
-    for (let n = 0; n < d.items.length; n += 6) {
-      const part = d.items.slice(n, n + 6);
-      const hits = await Promise.all(part.map((i) => geocodeOne(i.where, home)));
-      part.forEach((i, k) => { const h = hits[k]; if (h && milesBetween(home, h) <= 50) out.push({ ...i, lat: h.lat, lon: h.lon }); });
-    }
-    return { ...d, items: out };
-  };
+  const verify = async (d: PlanDraft): Promise<PlanDraft> => (trip.lat == null || trip.lon == null ? d : { ...d, items: await keepNear(d.items, { lat: trip.lat, lon: trip.lon }) });
   const run = () => {
     setFailed(null);
     generate.mutate({ request, lang, from, to, fromDay, toDay }, {

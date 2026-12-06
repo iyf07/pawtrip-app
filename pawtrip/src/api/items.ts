@@ -53,7 +53,7 @@ type ItemPatch = Partial<Omit<NewItem, 'trip_id'>> & {
   travel_min?: number | null;
 };
 
-function useItemMutation<V, R = unknown>(tripId: string | undefined, fn: (v: V) => Promise<R>) {
+export function useItemMutation<V, R = unknown>(tripId: string | undefined, fn: (v: V) => Promise<R>) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: fn,

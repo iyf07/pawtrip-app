@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { PageSkeleton } from '@/components/ui/Skeleton';
 import { Card } from '@/components/ui/Card';
-import { BentoCard, RoundButton } from '@/features/circle/Bento';
+import { BentoAction, BentoCard, RoundButton } from '@/features/circle/Bento';
 import { useTripTone } from '@/features/trip/tone';
 import { useTransformTarget } from '@/lib/container-transform';
 import { Meta, Text } from '@/components/ui/Text';
@@ -20,6 +20,7 @@ import { TYPE } from '@/constants/type';
 import { useT, type Key } from '@/i18n';
 import { weekdayShort } from '@/lib/dates';
 import { relTime } from '@/lib/format';
+import { AiIdeasSheet } from '@/features/plan/AiIdeasSheet';
 import { MultiBar, SelectDot, useMulti } from '@/features/plan/Multi';
 import { AiTag } from '@/features/plan/AiTag';
 import { CatIcon } from '@/features/plan/CatIcon';
@@ -37,6 +38,7 @@ export default function Ideas() {
   useTransformTarget(cardEl, 'ideas'); // the trip-coloured shape settles onto the ideas card
 
   const multi = useMulti();
+  const [aiOpen, setAiOpen] = useState(false);
   const ideas = items.filter((i) => isLive(i) && isIdea(i));
   const deleted = items.filter((i) => !isLive(i)).sort((a, b) => (b.deletedAt ?? 0) - (a.deletedAt ?? 0));
 
@@ -78,6 +80,9 @@ export default function Ideas() {
       ) : (
         null
       )}
+
+      {!itemsLoading && !itemsError ? <View style={{ flexDirection: 'row', marginTop: 16 }}><BentoAction icon={<Icon name="tab-plan" size={40} />} label={t('ideas.ai.title')} onPress={() => setAiOpen(true)} /></View> : null}
+      <AiIdeasSheet visible={aiOpen} onClose={() => setAiOpen(false)} />
 
       {deleted.length > 0 ? (
         <View style={{ marginTop: 24 }}>

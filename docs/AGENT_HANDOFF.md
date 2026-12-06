@@ -1421,3 +1421,7 @@ Generated live music, water sports, spa and brewery icons individually from the 
 
 ### 2026-12-05 (Codex) — dog mood icons
 Generated happy, neutral, unhappy states using the approved brown-and-white mascot with matching scarf and paw-shaped knot. Browser preview at 15/24/48px; expressions are subtle at 15px. TypeScript and ESLint passed. Claim released.
+
+### later 115 (Claude)
+- AI ideas: new Edge Function `ai-ideas` (any trip member; ~20 new ideas per call: plain name, street address, why, and `time_note` for anything with a fixed time). Ideas page has an "AI 想法" tile → `AiIdeasSheet`: pick any, they are saved as ideas (source `ai-plan`, AI tag) with the time put at the top of the notes, a map link, and addresses geocoded + kept within 50 miles (`lib/near.ts`, also used by `PlanAISheet`).
+- No repeats: table `ai_suggested(trip_id, title_key)` (migration 20261205200000) records every title the AI showed; `ai-ideas` and the home `recommend` function exclude it plus every existing item title (deleted too) in the prompt and in a server-side filter. Deploys: `supabase functions deploy ai-ideas|recommend`. Not seen in the browser; not run against Gemini yet.

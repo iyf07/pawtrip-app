@@ -1,0 +1,91 @@
+import { useState } from 'react';
+import { Pressable, View } from 'react-native';
+
+import { useAiIdeas, useSaveIdeas, type IdeaDraft, type IdeaError } from '@/api/ideas';
+import { Button } from '@/components/ui/Button';
+import { Field } from '@/components/ui/Field';
+import { Sheet } from '@/components/ui/Sheet';
+import { Meta, Text } from '@/components/ui/Text';
+import { useToast } from '@/components/ui/Toast';
+import { useTripCtx } from '@/features/trip/TripContext';
+import { useT, type Key } from '@/i18n';
+import { keepNear } from '@/lib/near';
+
+import { AiTag } from './AiTag';
+import { SelectDot } from './Multi';
+import { catEmoji } from './model';
+
+/** Gemini searches a pool of new ideas (never ones the trip already has or was shown before); the member ticks the ones they like. */
+export function AiIdeasSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+  const { t, lang } = useT();
+  const toast = useToast();
+  const { trip } = useTripCtx();
+  const search = useAiIdeas(trip.id);
+  const save = useSaveIdeas(trip.id);
+  const [request, setRequest] = useState('');
+  const [list, setList] = useState<IdeaDraft[] | null>(null);
+  const [picked, setPicked] = useState<number[]>([]);
+  const [checking, setChecking] = useState(false);
+  const [failed, setFailed] = useState<IdeaError | null>(null);
+  const busy = search.isPending || checking || save.isPending;
+
+  const run = () => {
+    setFailed(null);
+    search.mutate({ request, lang }, {
+      onSuccess: async (items) => {
+        setChecking(true);
+        try {
+          const ok = trip.lat != null && trip.lon != null ? await keepNear(items, { lat: trip.lat, lon: trip.lon }) : items;
+          if (ok.length === 0) setFailed('generic'); else { setList(ok); setPicked([]); }
+        } finally { setChecking(false); }
+      },
+      onError: (e) => setFailed((e as { kind?: IdeaError }).kind ?? 'generic'),
+    });
+  };
+  const flip = (n: number) => setPicked((p) => (p.includes(n) ? p.filter((x) => x !== n) : [...p, n]));
+  const add = () => {
+    if (!list) return;
+    save.mutate(picked.map((n) => list[n]), {
+      onSuccess: (n) => { setList(null); setPicked([]); onClose(); toast(t('plan.ai.added', { n })); },
+      onError: () => toast(t('common.saveFailed')),
+    });
+  };
+
+  const footer = list ? (
+    <View style={{ gap: 8, paddingHorizontal: 16, paddingBottom: 16 }}>
+      <Button label={t('ideas.ai.add', { n: picked.length })} block disabled={picked.length === 0} loading={save.isPending} onPress={add} />
+      <Button label={t('ideas.ai.more')} variant="text" disabled={save.isPending} loading={search.isPending || checking} onPress={run} />
+    </View>
+  ) : (
+    <View style={{ paddingHorizontal: 16, paddingBottom: 16 }}>
+      <Button label={t('ideas.ai.go')} block loading={busy} onPress={run} />
+    </View>
+  );
+
+  return (
+    <Sheet visible={visible} tall onClose={() => { if (!busy) onClose(); }} footer={footer}>
+      <Text weight={800} size={22}>{t('ideas.ai.title')}</Text>
+      {list ? (
+        <View style={{ marginTop: 8 }}>
+          {list.map((i, n) => (
+            <Pressable key={`${i.title}-${n}`} onPress={() => flip(n)} accessibilityRole="checkbox" accessibilityState={{ checked: picked.includes(n) }} accessibilityLabel={i.title} style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start', paddingVertical: 10 }}>
+              <SelectDot on={picked.includes(n)} />
+              <Text plain size={20}>{catEmoji(i.cat)}</Text>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><AiTag /><Text weight={800} style={{ flexShrink: 1 }}>{i.title}</Text></View>
+                {i.time_note ? <Meta weight={700}>{i.time_note}</Meta> : null}
+                <Meta numberOfLines={1}>{i.where}</Meta>
+                {i.why ? <Meta>{i.why}</Meta> : null}
+              </View>
+            </Pressable>
+          ))}
+        </View>
+      ) : (
+        <View style={{ marginTop: 12 }}>
+          <Field value={request} onChangeText={setRequest} placeholder={t('plan.ai.placeholder')} multiline maxLength={600} accessibilityLabel={t('ideas.ai.title')} style={{ minHeight: 120, textAlignVertical: 'top' }} error={failed ? t(`plan.ai.err.${failed}` as Key) : null} />
+        </View>
+      )}
+      {list && failed ? <Text color="muted" style={{ marginTop: 12 }}>{t(`plan.ai.err.${failed}` as Key)}</Text> : null}
+    </Sheet>
+  );
+}

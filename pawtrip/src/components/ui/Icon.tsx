@@ -92,6 +92,7 @@ const SOURCES = {
   'cat-parking': require('../../../assets/icons/cat-parking.png'),
   'ui-camera': require('../../../assets/icons/ui-camera.png'),
   'ui-pencil': require('../../../assets/icons/ui-pencil.png'),
+  'ui-car': require('../../../assets/icons/ui-car.png'),
   'ui-trash': require('../../../assets/icons/ui-trash.png'),
   'ui-archive': require('../../../assets/icons/ui-archive.png'),
   'ui-copy': require('../../../assets/icons/ui-copy.png'),

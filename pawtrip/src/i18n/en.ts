@@ -21,6 +21,7 @@ export const en: Partial<Dict> = {
   "stops": (v: any) =>`${v.n} stop${v.n===1?'':'s'}`,
   "dist": "{n} mi",
   "travel": "🚗 {n} min",
+  "travel.min": "{n} min",
   "nav.backTripsShort": "← Trips",
   "nav.backTrips": "← All trips",
   "nav.back": "‹ Back",

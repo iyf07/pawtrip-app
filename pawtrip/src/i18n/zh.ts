@@ -21,6 +21,7 @@ export const zh = {
   "stops": (v: any) =>`${v.n} 个地点`,
   "dist": "{n} 英里",
   "travel": "🚗 {n} 分钟",
+  "travel.min": "{n} 分钟",
   "nav.backTripsShort": "← 行程",
   "nav.backTrips": "← 全部行程",
   "nav.back": "‹ 返回",

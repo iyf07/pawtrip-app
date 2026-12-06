@@ -1515,3 +1515,5 @@ Changed the settings paw pad from purple to cream per user request. Added `cat-p
 - Timeline entries (`Block` in plan.tsx): line 1 the name; line 2 category icon (`CatIcon`, not emoji) + AI tag + score; line 3 drive time; line 4 faces. Short blocks keep one row. Hour labels use the card colour (no patch behind them).
 - Day box squash: content out (240 ms) → flat 6px strip held 380 ms → swap view → open out 750 ms; page scroll waits 700 ms after a fold/unfold. Not browser-verified.
 - Purple day header: bottom corners always square (was rounded while the box was open).
+- New icon `ui-car` (front-view yellow car with paw, drawn as SVG and rasterised; style follows `cat-transit`; redo with the generator if wanted). Timeline entries: drive time sits after the score on line 2 with the car icon (`travel.min`).
+- Timeline opens at an hour from the day's first entry: <7:00 → 5; 7-9 → 7; 9-12 → 9; 12-14 → 12 (the request said 14, taken as a typo — change `anchorHour` in plan.tsx if not); ≥14 → 15.

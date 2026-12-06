@@ -85,7 +85,9 @@ export default function Plan() {
 
   // open scrolled to the first item of the day (or 7 AM)
   const firstStart = dayList.length ? Math.min(...dayList.map((i) => i.start!)) : 9 * 60;
-  const firstY = sc.yOf(firstStart);
+  // the timeline opens at an hour that suits when the day starts: before 7 → 5; 7-9 → 7; 9-12 → 9; 12-14 → 12; after 14 → 15
+  const anchorHour = firstStart < 7 * 60 ? 5 : firstStart < 9 * 60 ? 7 : firstStart < 12 * 60 ? 9 : firstStart < 14 * 60 ? 12 : 15;
+  const firstY = sc.yOf(anchorHour * 60) + PX / 2;
 
   const grid = (
       <View style={{ height: sc.total + 10 }}>
@@ -558,9 +560,9 @@ function Block({ item, col, n, travel, index, y0 }: { y0: number; item: ItemView
             <CatIcon cat={item.cat} size={20} />
             {item.ai ? <AiTag /> : null}
             <FitBadge score={item.fitScore} />
+            {travel ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}><Icon name="ui-car" size={20} /><Text size={13} weight={700} color="muted" numberOfLines={1}>{t('travel.min', { n: travel })}</Text></View> : null}
           </View>
         ) : null}
-        {travel && !short ? <Text size={13} weight={700} color="muted" numberOfLines={1}>{t('travel', { n: travel })}</Text> : null}
         {!short ? <FacePile item={item} size={18} /> : null}
         <View style={{ position: 'absolute', top: 4, right: 4, flexDirection: 'row', gap: 4 }}>
           {withDog ? <Icon name="nav-dogs" size={18} /> : null}

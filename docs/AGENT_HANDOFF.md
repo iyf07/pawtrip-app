@@ -442,6 +442,8 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 
 
 
+| 2026-12-05 | Codex | Dog interests and settings icon | dog trail, camping, treats assets, registry/constants and nav-settings tint | In progress |
+
 ### 8.3 Rules
 - **Pull before you start, push small and often**; if `git push` is rejected, rebase and re-check, never force-push.
 - **Deploying**: check 8.2 (no one else mid-deploy), pull, verify, deploy, then say so in the log. If two agents change the same area, merge before deploying.
@@ -1484,3 +1486,4 @@ Generated and integrated four standalone icons for paddling, snow, sand and sunb
 - Map: route now runs stay -> stops -> stay (useDayMap passes hotel-out/hotel-in points; travelTo of first stop = drive from stay). Map day strip is the plan page's DayStrip (trip tone, weather). Not browser-verified.
 - Face group: opened row is centred on the header's MEASURED middle (measureInWindow of the group and the header wrapper), replacing the title's spot. Not browser-verified.
 - Face group cells denser: CELL 56 / MIN_CELL 44 (long names shorten with …).
+- Face group: cells squeeze to the centred space (headerW - 2*sideWidth) before falling back to right-aligned, so 5 faces stay centred on a phone (screenshot showed right-aligned).

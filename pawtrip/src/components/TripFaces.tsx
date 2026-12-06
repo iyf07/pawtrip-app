@@ -51,7 +51,7 @@ export function TripFaces({ trip, size, max, expandable, open, onOpenChange, sid
   );
   if (!expandable) return row;
 
-  return <FaceGroup faces={faces} size={SIZE} open={!!open} onToggle={() => onOpenChange?.(!open)} room={headerWidth ? headerWidth - sideWidth - 24 : Math.min(width - 32 - sideWidth - 8, 560)} centerRoom={headerWidth ? headerWidth - 2 * sideWidth - 16 : undefined} headerWidth={headerWidth} headerRef={headerRef} face={face} bare={!!bare} />;
+  return <FaceGroup faces={faces} size={SIZE} open={!!open} onToggle={() => onOpenChange?.(!open)} room={headerWidth ? headerWidth - sideWidth - 24 : Math.min(width - 32 - sideWidth - 8, 560)} centerRoom={headerWidth ? headerWidth - 2 * sideWidth : undefined} headerWidth={headerWidth} headerRef={headerRef} face={face} bare={!!bare} />;
 }
 
 const CELL = 56; // widest a face's cell ever gets (its name, shortened with … beyond this)
@@ -103,7 +103,8 @@ function FaceGroup({ faces, size, open, onToggle, room, centerRoom, headerWidth,
   const groupW = slots * size + (slots - 1) * overlap;
   // one cell per face: as wide as the longest name needs (no more), squeezed toward MIN_CELL before anything scrolls
   const natural = Math.max(size + 6, Math.min(CELL, Math.ceil(Math.max(...faces.map((f) => [...(f.name ?? '')].reduce((w, ch) => w + (ch.charCodeAt(0) > 0x2e80 ? 11 : 6.3), 0))) + 8)));
-  const cell = count * natural <= room ? natural : Math.max(Math.min(natural, Math.floor(room / Math.max(count, 1))), Math.min(natural, MIN_CELL));
+  const fit = centerRoom ?? room; // squeeze to the centred space first, so the row stays centred
+  const cell = count * natural <= fit ? natural : Math.max(Math.min(natural, Math.floor(fit / Math.max(count, 1))), Math.min(natural, MIN_CELL));
   const overflow = count * cell > room; // still too many: the opened row scrolls sideways
   const [o] = useState(() => new Animated.Value(0)); // the scrolling row
   useEffect(() => {

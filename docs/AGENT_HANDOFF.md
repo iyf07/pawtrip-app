@@ -214,6 +214,8 @@ All icons are to be redone/checked against `docs/icon-style-rules.md` (rules 1�
 
 ## 6. State of the project (update whenever it changes)
 
+- 2026-12-05: Refreshed live music, water sports, spa and brewery interest icons with integrated paws. Five-level scales remain paused.
+
 - 2026-12-05: Refreshed market, museum, workshop and amusement interest icons with integrated paws. Five-level scales remain paused.
 
 - 2026-12-05: Refreshed hiking, camping, beaches and wildlife interest icons with integrated paws; selected lake icon unchanged. Five-level scales remain paused.
@@ -424,7 +426,6 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 
 
 
-| 2026-12-05 | Codex | More activity interest icons | int-live_music, int-water_sports, int-spa, int-breweries assets and docs | In progress |
 
 ### 8.3 Rules
 - **Pull before you start, push small and often**; if `git push` is rejected, rebase and re-check, never force-push.
@@ -1411,3 +1412,6 @@ Generated market, museum, workshop and amusement icons individually using existi
 
 ### later 114 (Claude)
 - AI planner range: the sheet picks a start day + time and an end day + time (`fromDay`/`toDay` to `plan-trip`; first day no earlier than the start time, last day no later than the end time, middle days 08:00–22:00). Titles must be the plain name of the place/activity (no adjectives, no invented names). Each accepted entry stores `items.url` (migration 20261205190000), a Google Maps search link built from title + address; the detail sheet shows it as a "网页" row that opens it. We do not ask the model for official websites (it would invent them). Not seen in the browser.
+
+### 2026-12-05 (Codex) — more activity interest icons
+Generated live music, water sports, spa and brewery icons individually from the market style reference. Checked 24/48px browser preview, TypeScript and ESLint. Claim released.

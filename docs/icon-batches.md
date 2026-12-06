@@ -822,3 +822,6 @@ Halal and kosher: `exec-46599a95-cfe7-4e3d-a874-aa3700c1e8c3.png`, `exec-85ae9f5
 
 ### 2026-12-05 — Activity interests
 `int-markets`, `int-museums`, `int-workshops`, `int-amusement`: generated separately with cocoa outline, muted natural colors and paw integrated into stall, window, pottery and wheel hub. Original files in `~/.codex/generated_images/01a1e05e-fe0c-76b2-a836-a350c627f44b/`: `exec-50f3dfe6-0ca8-4111-9012-bfc9cb975f87.png`, `exec-6a6fd9e8-5f61-4153-8c41-17bee25ab180.png`, `exec-51890210-80d2-4882-b645-bee21b5f9024.png`, `exec-dd3bce77-12a7-404e-868b-b84eacb91bd0.png`. 1024px masters and 512px UI assets.
+
+### 2026-12-05 — More activity interests
+`int-live_music`, `int-water_sports`, `int-spa`, `int-breweries`: individually generated from the market reference, paws integrated into guitar sound hole, water ripples, bath water and beer bubbles. Originals in `~/.codex/generated_images/01a1e05e-fe0c-76b2-a836-a350c627f44b/`: `exec-f97265b7-85c2-46bf-b51a-ac6f70262385.png`, `exec-ef56be16-791f-4b3e-9dc5-89e2d74296e2.png`, `exec-d4cc2042-57f7-42ac-99bb-7596649645af.png`, `exec-2984dfde-af22-403c-8404-a86091452d48.png`. 1024px masters and 512px UI assets.

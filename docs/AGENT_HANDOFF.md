@@ -432,6 +432,8 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 ### 8.2 Active work (claims) — add a row when you start, delete it when you finish
 | Since | Agent | What | Files / area | Status |
 |---|---|---|---|---|
+| 2026-12-05 | Codex | AI category icon consistency | AiIdeasSheet and PlanAISheet | In progress |
+
 
 
 
@@ -1518,3 +1520,4 @@ Changed the settings paw pad from purple to cream per user request. Added `cat-p
 - New icon `ui-car` (front-view yellow car with paw, drawn as SVG and rasterised; style follows `cat-transit`; redo with the generator if wanted). Timeline entries: drive time sits after the score on line 2 with the car icon (`travel.min`).
 - Timeline opens at an hour from the day's first entry: <7:00 → 5; 7-9 → 7; 9-12 → 9; 12-14 → 12 (the request said 14, taken as a typo — change `anchorHour` in plan.tsx if not); ≥14 → 15.
 - Header title block now sizes itself from its lines (in flow), the faces overlay it; no fixed height.
+- Ideas page: AI ideas + fit check are one 'AI 助手' tile opening a sheet with both (same as the plan page's AI assistant).

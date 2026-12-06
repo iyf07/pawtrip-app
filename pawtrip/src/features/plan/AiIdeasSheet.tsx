@@ -15,7 +15,7 @@ import { Chip } from '@/components/ui/Chip';
 import { AiTag } from './AiTag';
 import { FitBadge } from './FitBadge';
 import { SelectDot } from './Multi';
-import { catEmoji } from './model';
+import { CatIcon } from './CatIcon';
 
 /** Gemini searches a pool of new ideas (never ones the trip already has or was shown before); the member ticks the ones they like. */
 export function AiIdeasSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
@@ -92,7 +92,7 @@ export function AiIdeasSheet({ visible, onClose }: { visible: boolean; onClose: 
           {list.map((i, n) => ({ i, n })).filter(({ i }) => i.score >= min).map(({ i, n }) => (
             <Pressable key={`${i.title}-${n}`} onPress={() => flip(n)} accessibilityRole="checkbox" accessibilityState={{ checked: picked.includes(n) }} accessibilityLabel={i.title} style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start', paddingVertical: 10 }}>
               <SelectDot on={picked.includes(n)} />
-              <Text plain size={20}>{catEmoji(i.cat)}</Text>
+              <CatIcon cat={i.cat} size={20} />
               <View style={{ flex: 1, minWidth: 0 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><AiTag /><FitBadge score={i.score} /><Text weight={800} style={{ flexShrink: 1 }}>{i.title}</Text></View>
                 {i.time_note ? <Meta weight={700}>{i.time_note}</Meta> : null}

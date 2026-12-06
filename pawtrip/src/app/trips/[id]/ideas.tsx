@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { PageSkeleton } from '@/components/ui/Skeleton';
 import { Card } from '@/components/ui/Card';
+import { Sheet } from '@/components/ui/Sheet';
 import { BentoAction, BentoCard, RoundButton } from '@/features/circle/Bento';
 import { useTripTone } from '@/features/trip/tone';
 import { useTransformTarget } from '@/lib/container-transform';
@@ -45,6 +46,7 @@ export default function Ideas() {
   useEffect(() => { if (!edit) multi.stop(); }, [edit]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => setIdeaEdit(false), []);
   const [aiOpen, setAiOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const { lang } = useT();
   const score = useScoreItems(trip.id);
   const checkFit = () => score.mutate(lang, { onSuccess: (n) => toast(t('fit.checked', { n })), onError: () => toast(t('common.saveFailed')) });
@@ -90,7 +92,14 @@ export default function Ideas() {
         null
       )}
 
-      {!itemsLoading && !itemsError ? <View style={{ flexDirection: 'row', marginTop: 16 }}><BentoAction icon={<Icon name="tab-plan" size={40} />} label={t('ideas.ai.title')} onPress={() => setAiOpen(true)} /><BentoAction icon={<Icon name="tab-members" size={40} />} label={t('fit.check')} onPress={checkFit} /></View> : null}
+      {!itemsLoading && !itemsError ? <View style={{ flexDirection: 'row', marginTop: 16 }}><BentoAction icon={<Icon name="tab-plan" size={40} />} label={t('ai.assistant')} onPress={() => setMenuOpen(true)} /></View> : null}
+      <Sheet visible={menuOpen} onClose={() => setMenuOpen(false)}>
+        <Text weight={800} size={22} style={{ marginBottom: 12 }}>{t('ai.assistant')}</Text>
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <BentoAction icon={<Icon name="tab-plan" size={36} />} label={t('ideas.ai.title')} onPress={() => { setMenuOpen(false); setAiOpen(true); }} />
+          <BentoAction icon={<Icon name="tab-members" size={36} />} label={t('fit.check')} onPress={() => { setMenuOpen(false); checkFit(); }} />
+        </View>
+      </Sheet>
       <AiIdeasSheet visible={aiOpen} onClose={() => setAiOpen(false)} />
 
       {deleted.length > 0 ? (

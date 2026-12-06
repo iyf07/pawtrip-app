@@ -21,6 +21,9 @@ const SOURCES = {
   'dog-int-snow': require('../../../assets/icons/dog-int-snow.png'),
   'dog-int-sand': require('../../../assets/icons/dog-int-sand.png'),
   'dog-int-sunbathing': require('../../../assets/icons/dog-int-sunbathing.png'),
+  'dog-int-trails': require('../../../assets/icons/dog-int-trails.png'),
+  'dog-int-camping': require('../../../assets/icons/dog-int-camping.png'),
+  'dog-int-treats': require('../../../assets/icons/dog-int-treats.png'),
   'dog-int-swimming': require('../../../assets/icons/dog-int-swimming.png'),
   'dog-int-fetch': require('../../../assets/icons/dog-int-fetch.png'),
   'int-chinese': require('../../../assets/icons/int-chinese.png'),
@@ -193,7 +196,7 @@ export type IconName = keyof typeof SOURCES;
 /** Whether an icon with this name exists yet (some icon sets are added batch by batch). */
 export const hasIcon = (name: string): name is IconName => name in SOURCES;
 
-const LINE_ICONS = new Set<IconName>(['ui-archive', 'ui-dog-warning', 'nav-settings']);
+const LINE_ICONS = new Set<IconName>(['ui-archive', 'ui-dog-warning']);
 
 export function Icon({ name, size = 32, style }: { name: IconName; size?: number; style?: StyleProp<ImageStyle> }) {
   const th = useTheme();

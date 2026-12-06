@@ -840,3 +840,6 @@ Halal and kosher: `exec-46599a95-cfe7-4e3d-a874-aa3700c1e8c3.png`, `exec-85ae9f5
 
 ### 2026-12-05 — Dog outdoor activities
 `dog-int-paddling`, `dog-int-snow`, `dog-int-sand`, `dog-int-sunbathing`: individually generated mascot illustrations with paws integrated into puddle, snow, sand and sun; mapped in dog-interests.ts. Originals in `~/.codex/generated_images/01a1e05e-fe0c-76b2-a836-a350c627f44b/`: `exec-8b4bfa8a-4236-4d82-a106-8a8cd1a216f3.png`, `exec-1e4b07d7-5aa2-4042-bd73-cc07d990ecfc.png`, `exec-17be72d9-05f9-4b2d-9673-efbe2f47c6fd.png`, `exec-96fce145-b6b9-4427-b72b-93d9a8fa5f3f.png`. 1024px masters and 512px UI assets.
+
+### 2026-12-05 — Remaining dog interests and settings
+`dog-int-trails`, `dog-int-camping`, `dog-int-treats`: standalone mascot illustrations with paw integrated into trail, tent flap and biscuit. Originals in `~/.codex/generated_images/01a1e05e-fe0c-76b2-a836-a350c627f44b/`: `exec-f1b57cd7-8e9a-4a1d-8baf-5fce43311e41.png`, `exec-ff9672ed-e343-4e3f-a5f1-e255ab28886d.png`, `exec-2b516ab5-0f14-4a9d-8a70-ecd96cc739d5.png`. 1024px masters and 512px UI assets. `nav-settings` uses its existing colored image with tint removed; no new image generated for it.

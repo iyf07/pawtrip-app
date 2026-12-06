@@ -214,6 +214,8 @@ All icons are to be redone/checked against `docs/icon-style-rules.md` (rules 1�
 
 ## 6. State of the project (update whenever it changes)
 
+- 2026-12-05: Settings navigation icon keeps its original colored paw gear instead of being tinted monochrome; dog trails, camping and treats now have standalone mascot icons. Five-level scales remain paused.
+
 - 2026-12-05: Dog paddling, snow, sand and sunbathing interests use standalone mascot icons; paddling depicts standing in shallow water rather than swimming. Five-level scales remain paused.
 
 - 2026-12-05: Dog park, sniffing, sleeping and off-leash interests now use standalone mascot icons rather than 5-level scale art. Off-leash interest does not imply recall ability; scale redesign remains paused.
@@ -442,7 +444,6 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 
 
 
-| 2026-12-05 | Codex | Dog interests and settings icon | dog trail, camping, treats assets, registry/constants and nav-settings tint | In progress |
 
 ### 8.3 Rules
 - **Pull before you start, push small and often**; if `git push` is rejected, rebase and re-check, never force-push.
@@ -1487,3 +1488,6 @@ Generated and integrated four standalone icons for paddling, snow, sand and sunb
 - Face group: opened row is centred on the header's MEASURED middle (measureInWindow of the group and the header wrapper), replacing the title's spot. Not browser-verified.
 - Face group cells denser: CELL 56 / MIN_CELL 44 (long names shorten with …).
 - Face group: cells squeeze to the centred space (headerW - 2*sideWidth) before falling back to right-aligned, so 5 faces stay centred on a phone (screenshot showed right-aligned).
+
+### 2026-12-05 (Codex) — dog interests and settings icon
+Removed nav-settings from LINE_ICONS so the existing colored paw gear displays consistently with navigation icons. Generated and integrated three dog-interest icons (trails, camping, treats), compared browser preview at 28/48px and nav icons at 36px; tsc and ESLint passed. Claim released.

@@ -451,6 +451,7 @@ export const en: Partial<Dict> = {
   "add.setTime": "Set a time",
   "add.setNights": "Set nights",
   "add.checkIn": "Check-in time",
+  "item.link": "Web page",
   "multi.select": "Select",
   "multi.done": "Done",
   "stay.in": "Check-in",

@@ -92,6 +92,7 @@ export const useApplyDraft = (tripId: string | undefined) =>
       emoji: catEmoji(i.cat),
       addr: i.where,
       ...(i.lat != null && i.lon != null ? { lat: i.lat, lon: i.lon } : {}),
+      url: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${i.title} ${i.where}`)}`, // a link to the exact place
       notes: i.why,
       date: days[i.day],
       start_min: i.start_min,

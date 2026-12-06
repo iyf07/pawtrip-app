@@ -424,6 +424,8 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 
 
 
+| 2026-12-05 | Codex | More activity interest icons | int-live_music, int-water_sports, int-spa, int-breweries assets and docs | In progress |
+
 ### 8.3 Rules
 - **Pull before you start, push small and often**; if `git push` is rejected, rebase and re-check, never force-push.
 - **Deploying**: check 8.2 (no one else mid-deploy), pull, verify, deploy, then say so in the log. If two agents change the same area, merge before deploying.
@@ -1406,3 +1408,6 @@ Generated market, museum, workshop and amusement icons individually using existi
 - AI items (`items.source = 'ai-plan'`, `ItemView.ai`) carry an "AI" tag (`AiTag`) on timeline blocks, to-do lines, idea rows and the detail. The plan box "全部转为想法" is now "移除所有 AI 内容" (`useRemoveAi`, soft delete of every ai-plan item, plans and ideas).
 - Multi-select delete (`features/plan/Multi.tsx`): "多选" chip on the ideas page and at the top of the to-do list; tick rows, red delete tile (`useDeleteMany`, soft delete).
 - AI addresses: `plan-trip` now requires a full street address (number + street + city/state/ZIP, ≥10 chars with a digit, within 30 mi per prompt) and drops entries without one. The app additionally geocodes every draft address (Mapbox) and drops entries more than 50 miles from the trip place or not found (`PlanAISheet.verify`), and saves the found lat/lon. Not seen in the browser.
+
+### later 114 (Claude)
+- AI planner range: the sheet picks a start day + time and an end day + time (`fromDay`/`toDay` to `plan-trip`; first day no earlier than the start time, last day no later than the end time, middle days 08:00–22:00). Titles must be the plain name of the place/activity (no adjectives, no invented names). Each accepted entry stores `items.url` (migration 20261205190000), a Google Maps search link built from title + address; the detail sheet shows it as a "网页" row that opens it. We do not ask the model for official websites (it would invent them). Not seen in the browser.

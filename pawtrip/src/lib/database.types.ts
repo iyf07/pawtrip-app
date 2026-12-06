@@ -440,6 +440,7 @@ export type Database = {
           travel_min: number | null
           trip_id: string
           type: string
+          url: string | null
         }
         ComputedFields: never
         Insert: {
@@ -474,6 +475,7 @@ export type Database = {
           travel_min?: number | null
           trip_id: string
           type: string
+          url?: string | null
         }
         Update: {
           addr?: string
@@ -507,6 +509,7 @@ export type Database = {
           travel_min?: number | null
           trip_id?: string
           type?: string
+          url?: string | null
         }
         Relationships: [
           {

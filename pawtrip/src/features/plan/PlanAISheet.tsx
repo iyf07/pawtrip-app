@@ -15,7 +15,7 @@ import { parseIso, weekdayShort } from '@/lib/dates';
 import { geocodeOne, milesBetween } from '@/lib/mapbox';
 
 import { catEmoji } from './model';
-import { TimeField } from './TimeFields';
+import { DayChips, TimeField } from './TimeFields';
 
 /** The leader describes what they want (optional); Gemini drafts the whole trip from everyone's preferences, the dogs' traits,
  *  the weather and what is already planned. The leader reviews the draft and adds it to the plan in one go. */
@@ -23,12 +23,14 @@ export function PlanAISheet({ visible, onClose }: { visible: boolean; onClose: (
   const { t, lang, locale } = useT();
   const toast = useToast();
   const { fmtRange } = useTimeFmt();
-  const { trip, setDay } = useTripCtx();
+  const { trip, setDay, days } = useTripCtx();
   const generate = usePlanDraft(trip.id);
   const apply = useApplyDraft(trip.id);
   const [request, setRequest] = useState('');
   const [from, setFrom] = useState(9 * 60); // daily window the plan must stay inside
   const [to, setTo] = useState(21 * 60);
+  const [fromDay, setFromDay] = useState(0); // planning runs from (this day, start time) to (that day, end time)
+  const [toDay, setToDay] = useState(Math.max(0, days.length - 1));
   const [draft, setDraft] = useState<PlanDraft | null>(null);
   const [failed, setFailed] = useState<PlanError | null>(null);
 
@@ -48,7 +50,7 @@ export function PlanAISheet({ visible, onClose }: { visible: boolean; onClose: (
   };
   const run = () => {
     setFailed(null);
-    generate.mutate({ request, lang, from, to }, {
+    generate.mutate({ request, lang, from, to, fromDay, toDay }, {
       onSuccess: async (d) => {
         setChecking(true);
         try {
@@ -102,9 +104,13 @@ export function PlanAISheet({ visible, onClose }: { visible: boolean; onClose: (
         </View>
       ) : (
         <View style={{ gap: 14 }}>
-          <View style={{ flexDirection: 'row', gap: 12 }}>
-            <TimeField label={t('add.start')} value={from} onChange={(m) => { setFrom(m); if (m >= to) setTo(Math.min(m + 60, 23 * 60)); }} />
-            <TimeField label={t('add.end')} value={to} onChange={(m) => { setTo(m); if (m <= from) setFrom(Math.max(m - 60, 6 * 60)); }} />
+          <View style={{ gap: 8 }}>
+            <DayChips days={days} value={fromDay} onChange={(i) => { setFromDay(i); if (toDay < i) setToDay(i); }} />
+            <TimeField label={t('add.start')} value={from} onChange={setFrom} />
+          </View>
+          <View style={{ gap: 8 }}>
+            <DayChips days={days} value={toDay} onChange={(i) => { setToDay(i); if (fromDay > i) setFromDay(i); }} />
+            <TimeField label={t('add.end')} value={to} onChange={setTo} />
           </View>
         <Field
           value={request}

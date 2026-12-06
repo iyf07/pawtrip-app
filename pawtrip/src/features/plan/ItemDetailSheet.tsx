@@ -1,6 +1,6 @@
 import { router, usePathname } from 'expo-router';
 import { useState } from 'react';
-import { Linking, ScrollView, View } from 'react-native';
+import { Linking, Pressable, ScrollView, View } from 'react-native';
 
 import { useAddComment, usePatchItem, useSetDeleted, useSetDogMode, useSetMood, useSetRsvp } from '@/api/items';
 import { AddressField } from '@/components/AddressField';
@@ -407,6 +407,14 @@ function Detail({ item }: { item: ItemView }) {
           </View>
         </View>,
       )}
+
+      {item.url ? row(
+        'pin-stop',
+        t('item.link'),
+        <Pressable onPress={() => Linking.openURL(item.url)} accessibilityRole="link" accessibilityLabel={t('item.link')}>
+          <Text weight={700} color="link" numberOfLines={1}>{item.url.replace(/^https?:\/\/(www\.)?/, '')} ↗</Text>
+        </Pressable>,
+      ) : null}
 
       {row(
         'ui-note',

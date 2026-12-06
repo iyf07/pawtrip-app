@@ -9,10 +9,10 @@ export type PlanDraft = { items: DraftItem[]; days: string[] };
 /** Why a generation failed, from the Edge Function's error code. */
 export type PlanError = 'rate' | 'off' | 'busy' | 'generic';
 
-export type PlanInput = { request: string; lang: 'zh' | 'en'; from: number; to: number };
+export type PlanInput = { request: string; lang: 'zh' | 'en'; from: number; to: number; fromDay: number; toDay: number };
 
-async function ask(tripId: string, { request, lang, from, to }: PlanInput): Promise<PlanDraft> {
-  const { data, error } = await supabase.functions.invoke('plan-trip', { body: { tripId, request, lang, from, to } });
+async function ask(tripId: string, { request, lang, from, to, fromDay, toDay }: PlanInput): Promise<PlanDraft> {
+  const { data, error } = await supabase.functions.invoke('plan-trip', { body: { tripId, request, lang, from, to, fromDay, toDay } });
   if (error) {
     let code = '';
     try { code = (await (error as { context?: Response }).context?.json())?.error ?? ''; } catch { /* no body */ }

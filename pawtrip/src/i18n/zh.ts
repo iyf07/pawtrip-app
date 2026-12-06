@@ -451,6 +451,7 @@ export const zh = {
   "add.setTime": "设定时间",
   "add.setNights": "设定入住",
   "add.checkIn": "入住时间",
+  "item.link": "网页",
   "multi.select": "多选",
   "multi.done": "完成",
   "stay.in": "入住",

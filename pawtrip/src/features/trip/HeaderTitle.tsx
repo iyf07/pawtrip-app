@@ -41,7 +41,6 @@ export function HeaderTitle({ trip, title, lines, open, onToggle, accessibilityL
   const { wide } = useLayout();
   const { t } = useT();
   const [w, setW] = useState(0);
-  const H = (wide ? 44 : 40) + lines.length * 19 + 6; // room for the title and every line under it, none cut off
   const faces = [
     ...trip.trip_members.map((m) => ({ key: `p-${m.user_id}`, name: m.profiles?.display_name ?? '', person: { id: m.user_id, url: m.profiles?.avatar_url } })),
     ...trip.trip_dogs.flatMap((d) => (d.dogs ? [{ key: `d-${d.dog_id}`, name: d.dogs.name ?? '', dogUrl: d.dogs.photo_url }] : [])),
@@ -54,8 +53,8 @@ export function HeaderTitle({ trip, title, lines, open, onToggle, accessibilityL
       accessibilityRole="button"
       accessibilityState={{ expanded: open }}
       accessibilityLabel={`${accessibilityLabel} · ${t('people', { n: trip.trip_members.length })} · ${t('dogs', { n: trip.trip_dogs.length })}`}
-      style={{ flex: 1, height: H, overflow: 'hidden' }}>
-      <View pointerEvents="none" style={fill}>
+      style={{ flex: 1, overflow: 'hidden', paddingVertical: 4, justifyContent: 'center' }}>
+      <View pointerEvents="none" style={{ alignItems: 'center' }}>
         <Rise on={!open} i={0}><Text weight={800} size={wide ? TYPE.pageWide : TYPE.page} numberOfLines={1}>{title}</Text></Rise>
         {lines.map((l, k) => <Rise key={k} on={!open} i={k + 1}><Text weight={700} size={13} color="muted" numberOfLines={1}>{l}</Text></Rise>)}
       </View>

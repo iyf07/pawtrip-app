@@ -85,8 +85,8 @@ export default function Plan() {
 
   // open scrolled to the first item of the day (or 7 AM)
   const firstStart = dayList.length ? Math.min(...dayList.map((i) => i.start!)) : 9 * 60;
-  // the timeline opens at an hour that suits when the day starts: before 7 → 5; 7-9 → 7; 9-12 → 9; 12-14 → 12; after 14 → 15
-  const anchorHour = firstStart < 7 * 60 ? 5 : firstStart < 9 * 60 ? 7 : firstStart < 12 * 60 ? 9 : firstStart < 14 * 60 ? 12 : 15;
+  // the timeline opens at an hour that suits when the day starts: before 7 → 6; 7-9 → 7; 9-12 → 9; 12-14 → 12; after 14 → 14
+  const anchorHour = firstStart < 7 * 60 ? 6 : firstStart < 9 * 60 ? 7 : firstStart < 12 * 60 ? 9 : firstStart < 14 * 60 ? 12 : 14;
   const firstY = sc.yOf(anchorHour * 60) + PX / 2;
 
   const grid = (

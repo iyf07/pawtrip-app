@@ -818,6 +818,36 @@ export type Database = {
           },
         ]
       }
+      trip_dress: {
+        Row: {
+          dogs: string
+          people: string
+          trip_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          dogs?: string
+          people?: string
+          trip_id: string
+          updated_at?: string
+        }
+        Update: {
+          dogs?: string
+          people?: string
+          trip_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trip_dress_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: true
+            referencedRelation: "trips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       trip_groups: {
         Row: {
           added_at: string

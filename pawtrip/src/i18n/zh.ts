@@ -463,6 +463,8 @@ export const zh = {
   "fit.flag": "不推荐",
   "fit.check": "匹配度审核",
   "ai.assistant": "AI 助手",
+  "dress.title": "穿衣指南",
+  "dress.refresh": "重新生成",
   "fit.checked": "已审核 {n} 项",
   "fit.all": "全部",
   "fit.6": "6 分以上",

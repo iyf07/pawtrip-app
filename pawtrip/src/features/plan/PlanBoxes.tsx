@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
 import { useEffect, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { ActivityIndicator, ScrollView, View } from 'react-native';
 
+import { useDress, useMakeDress } from '@/api/dress';
 import { useRemoveAi } from '@/api/items';
 import { useScoreItems } from '@/api/ideas';
 import { TripMap } from '@/components/TripMap';
@@ -11,13 +12,14 @@ import { Icon } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
 import { ConfirmSheet, Sheet } from '@/components/ui/Sheet';
 import { useToast } from '@/components/ui/Toast';
-import { BENTO_GAP, BENTO_RADIUS, BentoAction, bentoUnits, Tile, TileHeader } from '@/features/circle/Bento';
+import { BENTO_GAP, BENTO_RADIUS, BentoAction, RoundButton, bentoUnits, Tile, TileHeader } from '@/features/circle/Bento';
 import { useTripCtx } from '@/features/trip/TripContext';
 import { useTripTone } from '@/features/trip/tone';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
 import { TYPE } from '@/constants/type';
 import { useT } from '@/i18n';
+import { useWeather } from '@/lib/weather';
 import { TransformBox } from '@/lib/container-transform';
 
 import { PlanAISheet } from './PlanAISheet';
@@ -34,6 +36,12 @@ export function PlanBoxes({ width }: { width: number }) {
   const clear = useRemoveAi(trip.id);
   const score = useScoreItems(trip.id);
   const { pins, line, center } = useDayMap();
+  const { days } = useTripCtx();
+  const weather = useWeather(trip, days);
+  const dress = useDress(trip.id);
+  const makeDress = useMakeDress(trip.id);
+  const wxDays = Object.values(weather.data ?? {});
+  const makeGuide = () => { if (makeDress.isPending || wxDays.length === 0) return; makeDress.mutate({ lang, days: wxDays }, { onError: () => toast(t('common.saveFailed')) }); };
   const [ai, setAi] = useState(false);
   const [menu, setMenu] = useState(false);
   const [ask, setAsk] = useState(false);
@@ -102,8 +110,23 @@ export function PlanBoxes({ width }: { width: number }) {
           </Tile>
         )}
       </TransformBox>
+      {/* dress guide: 2×1, what the people (row one) and the dogs (row two) should wear and bring for the forecast; tap to make it */}
+      <Tile index={3} width={2 * w + BENTO_GAP} height={h} tone="lime" accessibilityLabel={t('dress.title')} onPress={dress.data ? undefined : makeGuide}>
+        <View style={pad}>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <View style={{ flex: 1 }}><TileHeader ink={th.onTint} title={t('dress.title')} /></View>
+            {dress.data && !makeDress.isPending ? <RoundButton glass glyph="↻" label={t('dress.refresh')} onPress={makeGuide} /> : null}
+          </View>
+          {makeDress.isPending ? <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator color={th.onTint} /></View> : dress.data ? (
+            <View style={{ flex: 1, justifyContent: 'center', gap: 10 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><Icon name="tab-members" size={28} /><Text weight={700} size={TYPE.body} numberOfLines={2} style={{ flex: 1, color: th.onTint }}>{dress.data.people}</Text></View>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><Icon name="nav-dogs" size={28} /><Text weight={700} size={TYPE.body} numberOfLines={2} style={{ flex: 1, color: th.onTint }}>{dress.data.dogs}</Text></View>
+            </View>
+          ) : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="tab-plan" size={44} /></View>}
+        </View>
+      </Tile>
       {/* AI assistant: 2×1, opens the three AI actions */}
-      <Tile index={3} width={2 * w + BENTO_GAP} height={h} tone="peach" accessibilityLabel={t('ai.assistant')} onPress={() => setMenu(true)}>
+      <Tile index={4} width={2 * w + BENTO_GAP} height={h} tone="peach" accessibilityLabel={t('ai.assistant')} onPress={() => setMenu(true)}>
         <View style={pad}>
           <TileHeader ink={th.onTint} title={t('ai.assistant')} />
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="tab-plan" size={44} /></View>

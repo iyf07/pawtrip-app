@@ -852,3 +852,6 @@ Parking: warm sand car between parking-space lines with a paw-shaped windshield 
 
 ### 2026-12-05 — spouse relationship
 `rel-spouse`: interlocking gold rings with integrated cream paw, transparent UI asset and master; source `exec-d63ee78f-017c-400d-b25d-4e5e80edfd7c.png`. Not registered or used yet; complete other relationship icons before uniform integration.
+
+### 2026-12-06 — relationship artwork
+Generated transparent assets and 1024/512 variants for lover (`exec-8fc20952-dbd5-4376-918a-1ccf2f5c3a6d.png`), family (`exec-199084d5-2c1b-4dd5-921b-1737e530b45b.png`) and neighbor (`exec-eac779db-5e0a-4b59-a19c-6427cf419de3.png`). Not registered; complete relationship set before integration.

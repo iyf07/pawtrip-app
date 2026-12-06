@@ -447,6 +447,7 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 
 
 
+
 ### 8.3 Rules
 - **Pull before you start, push small and often**; if `git push` is rejected, rebase and re-check, never force-push.
 - **Deploying**: check 8.2 (no one else mid-deploy), pull, verify, deploy, then say so in the log. If two agents change the same area, merge before deploying.
@@ -1532,3 +1533,6 @@ AI ideas and AI plan draft now render CatIcon for their categories, including pa
 - Dress guide failing in production: every Gemini call (ai-ideas too) returns 429 right now, i.e. the shared Gemini key's quota, not the function; dress-guide logs Gemini's reply (`console.error('gemini', …)`) and the app says AI is busy on 429. Check the Gemini API quota / billing.
 - Gemini model: Supabase secrets `GEMINI_PLAN_MODEL` and `GEMINI_MODEL` = `gemini-3.1-flash-lite` (free-tier `gemini-flash-latest` was out of its 20/day). `gemini-flash-lite-latest` (the old `recommend` default) and `gemini-2.5-flash-lite` answer 502 on this key. Change with `supabase secrets set GEMINI_PLAN_MODEL=… --project-ref nlwwumikbycwqrwoaqxm`.
 - Fewer model calls: AI ideas is one request again (20 ideas = 1 generate + 1 score call); the batch/stop code stays (`IDEA_BATCHES = 1`).
+
+### 2026-12-06 (Codex) — relationship icon artwork
+Generated `rel-lover`, `rel-family`, `rel-neighbor` master/UI assets, with integrated paws. Browser compared at 32px with existing `rel-spouse`. Four of ten relationship icons have artwork; they remain unregistered pending completion of the set. Claim released.

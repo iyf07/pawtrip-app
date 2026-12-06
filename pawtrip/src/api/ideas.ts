@@ -25,11 +25,13 @@ async function ask(tripId: string, request: string, lang: 'zh' | 'en', count: nu
 /** A pool of new ideas for the trip (nothing is saved until the member picks some). */
 export const useAiIdeas = (tripId: string | undefined) => useMutation({
   /** Searches in small batches; each batch is handed to `onBatch` as soon as it is ready. Resolves to how many came in. */
-  mutationFn: async (v: { request: string; lang: 'zh' | 'en'; onBatch: (items: IdeaDraft[]) => Promise<number> | number }) => {
+  mutationFn: async (v: { request: string; lang: 'zh' | 'en'; onBatch: (items: IdeaDraft[]) => Promise<number> | number; stopped?: () => boolean }) => {
     let got = 0;
-    for (let b = 0; b < IDEA_BATCHES; b++) {
+    for (let b = 0; b < IDEA_BATCHES && !v.stopped?.(); b++) {
       try {
-        got += await v.onBatch(await ask(tripId!, v.request, v.lang, IDEA_BATCH, b > 0));
+        const items = await ask(tripId!, v.request, v.lang, IDEA_BATCH, b > 0);
+        if (v.stopped?.()) break;
+        got += await v.onBatch(items);
       } catch (e) {
         if (got === 0) throw e; // a later batch failing keeps what already came in
         break;

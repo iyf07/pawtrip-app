@@ -469,6 +469,8 @@ export const zh = {
   "ideas.ai.go": "搜索想法",
   "ideas.ai.add": "加入想法（{n}）",
   "ideas.ai.more": "再搜一批",
+  "ideas.ai.stop": "停止搜索",
+  "ideas.ai.retype": "重新输入",
   "item.link": "网页",
   "multi.select": "多选",
   "multi.done": "完成",

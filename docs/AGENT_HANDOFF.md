@@ -1480,3 +1480,4 @@ Generated and registered four mascot-based dog interest icons (dog park, sniffin
 
 ### 2026-12-05 (Codex) — dog outdoor activity icons
 Generated and integrated four standalone icons for paddling, snow, sand and sunbathing, based on the approved mascot. Compared with swimming at 28/48px in browser; tsc and ESLint passed. Claim released.
+- AI ideas sheet: 'stop searching' while running (runId ignores late answers; keeps what came in) and 'edit request' to go back to the prompt. Not browser-verified.

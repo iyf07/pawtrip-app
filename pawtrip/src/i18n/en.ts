@@ -469,6 +469,8 @@ export const en: Partial<Dict> = {
   "ideas.ai.go": "Search ideas",
   "ideas.ai.add": "Add as ideas ({n})",
   "ideas.ai.more": "Search more",
+  "ideas.ai.stop": "Stop searching",
+  "ideas.ai.retype": "Edit request",
   "item.link": "Web page",
   "multi.select": "Select",
   "multi.done": "Done",

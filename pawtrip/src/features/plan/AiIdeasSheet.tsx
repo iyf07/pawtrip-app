@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { useAiIdeas, useSaveIdeas, type IdeaDraft, type IdeaError } from '@/api/ideas';
@@ -31,21 +31,27 @@ export function AiIdeasSheet({ visible, onClose }: { visible: boolean; onClose: 
   const [min, setMin] = useState(0); // the member filters by score; nothing is hidden for them
   const shown = (list ?? []).map((i, n) => (i.score >= min ? n : -1)).filter((n) => n >= 0); // what the filter shows; select-all works on these
   const allOn = shown.length > 0 && shown.every((n) => picked.includes(n));
-  const busy = search.isPending || save.isPending;
+  const [running, setRunning] = useState(false);
+  const runId = useRef(0); // a stopped search is ignored when its answer arrives
+  const busy = running || save.isPending;
+  const stop = () => { runId.current += 1; setRunning(false); };
 
   const run = () => {
     setFailed(null);
-    setList([]); setPicked([]); setMin(0);
+    const id = ++runId.current;
+    setRunning(true);
+    if (!list || list.length === 0) { setList([]); setPicked([]); setMin(0); }
     search.mutate({
-      request, lang,
+      request, lang, stopped: () => runId.current !== id,
       onBatch: async (items) => {
         const ok = trip.lat != null && trip.lon != null ? await keepNear(items, { lat: trip.lat, lon: trip.lon }) : items;
+        if (runId.current !== id) return 0;
         setList((l) => [...(l ?? []), ...ok]); // each batch shows as soon as it is placed
         return ok.length;
       },
     }, {
-      onSuccess: (n) => { if (n === 0) { setFailed('generic'); setList(null); } },
-      onError: (e) => { setList(null); setFailed((e as { kind?: IdeaError }).kind ?? 'generic'); },
+      onSuccess: (n) => { if (runId.current !== id) return; setRunning(false); if (n === 0 && !(list && list.length)) { setFailed('generic'); setList(null); } },
+      onError: (e) => { if (runId.current !== id) return; setRunning(false); if (!(list && list.length)) setList(null); setFailed((e as { kind?: IdeaError }).kind ?? 'generic'); },
     });
   };
   const flip = (n: number) => setPicked((p) => (p.includes(n) ? p.filter((x) => x !== n) : [...p, n]));
@@ -60,11 +66,16 @@ export function AiIdeasSheet({ visible, onClose }: { visible: boolean; onClose: 
   const footer = list ? (
     <View style={{ gap: 8, paddingHorizontal: 16, paddingBottom: 16 }}>
       <Button label={t('ideas.ai.add', { n: picked.length })} block disabled={picked.length === 0} loading={save.isPending} onPress={add} />
-      <Button label={t('ideas.ai.more')} variant="text" disabled={save.isPending} loading={search.isPending} onPress={run} />
+      {running ? <Button label={t('ideas.ai.stop')} variant="text" onPress={stop} /> : (
+        <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 8 }}>
+          <Button label={t('ideas.ai.more')} variant="text" disabled={save.isPending} onPress={run} />
+          <Button label={t('ideas.ai.retype')} variant="text" disabled={save.isPending} onPress={() => { setList(null); setPicked([]); }} />
+        </View>
+      )}
     </View>
   ) : (
     <View style={{ paddingHorizontal: 16, paddingBottom: 16 }}>
-      <Button label={t('ideas.ai.go')} block loading={busy} onPress={run} />
+      {running ? <Button label={t('ideas.ai.stop')} block variant="text" onPress={stop} /> : <Button label={t('ideas.ai.go')} block loading={save.isPending} onPress={run} />}
     </View>
   );
 

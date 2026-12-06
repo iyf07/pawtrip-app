@@ -1536,3 +1536,4 @@ AI ideas and AI plan draft now render CatIcon for their categories, including pa
 
 ### 2026-12-06 (Codex) — relationship icon artwork
 Generated `rel-lover`, `rel-family`, `rel-neighbor` master/UI assets, with integrated paws. Browser compared at 32px with existing `rel-spouse`. Four of ten relationship icons have artwork; they remain unregistered pending completion of the set. Claim released.
+- Backend: every Gemini call goes through `_shared/gemini.ts` `geminiFetch`: the chosen model first, then (on 404/429/5xx) `GEMINI_FALLBACK_MODELS` (default gemini-3.1-flash-lite, gemini-3.1-flash-lite-preview, gemini-flash-latest). Verified with a bogus primary model.

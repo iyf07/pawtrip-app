@@ -83,7 +83,7 @@ export const useSetDeleted = (tripId: string | undefined) =>
 
 /** Put the accepted planner entries into the plan (leader only: they go in confirmed). Dogs default to going along. */
 export const useApplyDraft = (tripId: string | undefined) =>
-  useItemMutation(tripId, async ({ items, days }: { items: DraftItem[]; days: string[] }) => {
+  useItemMutation(tripId, async ({ items, days }: { items: (DraftItem & { lat?: number; lon?: number })[]; days: string[] }) => {
     const rows = items.map((i) => ({
       trip_id: tripId!,
       type: typeOfCat(i.cat as CatKey),
@@ -91,6 +91,7 @@ export const useApplyDraft = (tripId: string | undefined) =>
       title: i.title,
       emoji: catEmoji(i.cat),
       addr: i.where,
+      ...(i.lat != null && i.lon != null ? { lat: i.lat, lon: i.lon } : {}),
       notes: i.why,
       date: days[i.day],
       start_min: i.start_min,
@@ -103,19 +104,20 @@ export const useApplyDraft = (tripId: string | undefined) =>
     return rows.length;
   });
 
-/** Turn every plan entry (anything scheduled or confirmed, stays included) back into an unscheduled idea. Votes and comments stay.
- *  Same effect on an item as `move_trip` has; the trip leader only (the database refuses anyone else). Resolves to how many changed. */
-export const useClearPlan = (tripId: string | undefined) =>
+/** Remove everything the AI planner drafted (plan entries and ideas): a soft delete, so "recently deleted" can bring them back. Resolves to how many. */
+export const useRemoveAi = (tripId: string | undefined) =>
   useItemMutation(tripId, async () => {
-    const { data, error } = await supabase
-      .from('items')
-      .update({ date: null, start_min: null, end_min: null, stay_from: null, stay_to: null, confirmed: false })
-      .eq('trip_id', tripId!)
-      .is('deleted_at', null)
-      .or('confirmed.eq.true,date.not.is.null,stay_from.not.is.null')
-      .select('id');
+    const { data, error } = await supabase.from('items').update({ deleted_at: new Date().toISOString() }).eq('trip_id', tripId!).eq('source', 'ai-plan').is('deleted_at', null).select('id');
     if (error) throw error;
     return data.length;
+  });
+
+/** Delete several entries at once (a soft delete, like one by one). */
+export const useDeleteMany = (tripId: string | undefined) =>
+  useItemMutation(tripId, async (ids: string[]) => {
+    const { error } = await supabase.from('items').update({ deleted_at: new Date().toISOString() }).in('id', ids);
+    if (error) throw error;
+    return ids.length;
   });
 
 export const useSetRsvp = (tripId: string | undefined) => {

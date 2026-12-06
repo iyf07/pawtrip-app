@@ -26,6 +26,8 @@ import { useT } from '@/i18n';
 import { parseIso, todayIso, weekdayShort } from '@/lib/dates';
 import { tempOut, useWeather } from '@/lib/weather';
 import { Reveal } from '@/components/ui/Reveal';
+import { MultiBar, SelectDot, useMulti } from '@/features/plan/Multi';
+import { AiTag } from '@/features/plan/AiTag';
 import { PlanActions } from '@/features/plan/PlanActions';
 import { DayHeader, DayStrip, DayWindow, useDayBox } from '@/features/plan/DayBox';
 import { PlanBoxes } from '@/features/plan/PlanBoxes';
@@ -172,8 +174,10 @@ export default function Plan() {
   const timed = [...dayList].sort((a, b) => a.start! - b.start!);
   const toggleBox = () => { box.toggle(); scroller.current?.scrollTo({ y: box.open ? 0 : Math.max(0, firstY - PX / 2), animated: true }); };
   const doneBy = (it: ItemView) => days[day] < today || (days[day] === today && (it.end ?? it.start!) <= nowMin); // finished: the day is past, or its time is
+  const multi = useMulti();
   const todo = (
     <ScrollView key={day} nestedScrollEnabled showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingBottom: 8 }}>
+      <MultiBar m={multi} count={timed.length} />
       {timed.length === 0 ? <View style={{ alignItems: 'center', paddingTop: 24 }}><Icon name="mascot-day" size={96} /></View> : null}
       {timed.map((it, ti) => {
         const done = doneBy(it);
@@ -181,11 +185,15 @@ export default function Plan() {
         return (
           // a plain to-do line: when, and what; finished ones are struck through. A tap opens the whole-day timeline.
           <Reveal key={`${days[day]}:${it.id}`} index={ti}>
-          <Pressable onPress={toggleBox} accessibilityRole="button" accessibilityLabel={it.title} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10, opacity: done ? 0.5 : 1 }}>
+          <Pressable onPress={multi.on ? () => multi.flip(realId(it.id)) : toggleBox} accessibilityRole="button" accessibilityLabel={it.title} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10, opacity: done ? 0.5 : 1 }}>
+            {multi.on ? <SelectDot on={multi.sel.includes(realId(it.id))} /> : null}
             <View style={{ width: 8, height: 8, borderRadius: 4, marginTop: 7, backgroundColor: now ? th.danger : th.line }} />
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text weight={800} size={TYPE.meta} color="muted" numberOfLines={1} style={{ textDecorationLine: done ? 'line-through' : 'none' }}>{fmtRange(it.start!, it.end ?? it.start! + 60)}</Text>
-              <Text weight={800} size={TYPE.body} numberOfLines={2} style={{ textDecorationLine: done ? 'line-through' : 'none' }}>{it.title}</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                {it.ai ? <AiTag /> : null}
+                <Text weight={800} size={TYPE.body} numberOfLines={2} style={{ flex: 1, textDecorationLine: done ? 'line-through' : 'none' }}>{it.title}</Text>
+              </View>
             </View>
           </Pressable>
           </Reveal>
@@ -533,6 +541,7 @@ function Block({ item, col, n, travel, index, y0 }: { y0: number; item: ItemView
         }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1, paddingRight: n > 1 ? 0 : 44 }}>
           <Text plain size={short ? 16 : 18}>{catEmoji(item.cat)}</Text>
+          {item.ai ? <AiTag /> : null}
           <Text weight={item.confirmed ? 800 : 700} size={15} numberOfLines={short ? 1 : 2} style={{ flexShrink: 1 }}>
             {item.title}
           </Text>

@@ -44,6 +44,7 @@ import {
 import { Icon, type IconName } from '@/components/ui/Icon';
 
 import { CatIcon } from './CatIcon';
+import { AiTag } from './AiTag';
 import { WhenFields, type When } from './TimeFields';
 import { InfoTip } from '@/components/ui/InfoTip';
 
@@ -244,6 +245,7 @@ function Detail({ item }: { item: ItemView }) {
             {t(item.confirmed ? 'st.planned' : 'st.idea')}
           </Text>
         </View>
+        {item.ai ? <AiTag size={12} /> : null}
       </View>
 
       {conflicts.map((o) => alert(th.dangerBg, t('item.overlap', { name: o.title, min: overlapMin(item, o) }), 'ui-warning'))}

@@ -12,6 +12,7 @@ import { useTripCtx } from '@/features/trip/TripContext';
 import { useTimeFmt } from '@/hooks/use-prefs';
 import { useT, type Key } from '@/i18n';
 import { parseIso, weekdayShort } from '@/lib/dates';
+import { geocodeOne, milesBetween } from '@/lib/mapbox';
 
 import { catEmoji } from './model';
 import { TimeField } from './TimeFields';
@@ -31,10 +32,32 @@ export function PlanAISheet({ visible, onClose }: { visible: boolean; onClose: (
   const [draft, setDraft] = useState<PlanDraft | null>(null);
   const [failed, setFailed] = useState<PlanError | null>(null);
 
-  const close = () => { if (!generate.isPending && !apply.isPending) onClose(); };
+  const [checking, setChecking] = useState(false);
+  const close = () => { if (!generate.isPending && !apply.isPending && !checking) onClose(); };
+  // every entry must be a real, findable address within 50 miles of the trip's place (the model sometimes drifts to another city)
+  const verify = async (d: PlanDraft): Promise<PlanDraft> => {
+    if (trip.lat == null || trip.lon == null) return d;
+    const home = { lat: trip.lat, lon: trip.lon };
+    const out: PlanDraft['items'] = [];
+    for (let n = 0; n < d.items.length; n += 6) {
+      const part = d.items.slice(n, n + 6);
+      const hits = await Promise.all(part.map((i) => geocodeOne(i.where, home)));
+      part.forEach((i, k) => { const h = hits[k]; if (h && milesBetween(home, h) <= 50) out.push({ ...i, lat: h.lat, lon: h.lon }); });
+    }
+    return { ...d, items: out };
+  };
   const run = () => {
     setFailed(null);
-    generate.mutate({ request, lang, from, to }, { onSuccess: setDraft, onError: (e) => setFailed((e as { kind?: PlanError }).kind ?? 'generic') });
+    generate.mutate({ request, lang, from, to }, {
+      onSuccess: async (d) => {
+        setChecking(true);
+        try {
+          const ok = await verify(d);
+          if (ok.items.length === 0) setFailed('generic'); else setDraft(ok);
+        } finally { setChecking(false); }
+      },
+      onError: (e) => setFailed((e as { kind?: PlanError }).kind ?? 'generic'),
+    });
   };
   const add = () => {
     if (!draft) return;
@@ -48,11 +71,11 @@ export function PlanAISheet({ visible, onClose }: { visible: boolean; onClose: (
   const footer = draft ? (
     <View style={{ gap: 8, paddingHorizontal: 16, paddingBottom: 16 }}>
       <Button label={t('plan.ai.add', { n: draft.items.length })} block loading={apply.isPending} onPress={add} />
-      <Button label={t('plan.ai.again')} variant="text" disabled={apply.isPending} loading={generate.isPending} onPress={run} />
+      <Button label={t('plan.ai.again')} variant="text" disabled={apply.isPending} loading={generate.isPending || checking} onPress={run} />
     </View>
   ) : (
     <View style={{ paddingHorizontal: 16, paddingBottom: 16 }}>
-      <Button label={t('plan.ai.go')} block loading={generate.isPending} onPress={run} />
+      <Button label={t('plan.ai.go')} block loading={generate.isPending || checking} onPress={run} />
     </View>
   );
 

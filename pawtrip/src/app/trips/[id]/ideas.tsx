@@ -20,6 +20,8 @@ import { TYPE } from '@/constants/type';
 import { useT, type Key } from '@/i18n';
 import { weekdayShort } from '@/lib/dates';
 import { relTime } from '@/lib/format';
+import { MultiBar, SelectDot, useMulti } from '@/features/plan/Multi';
+import { AiTag } from '@/features/plan/AiTag';
 import { CatIcon } from '@/features/plan/CatIcon';
 
 /** Ideas the group is still deciding on. The leader puts them in the plan from the item detail. */
@@ -34,6 +36,7 @@ export default function Ideas() {
   const [cardEl, setCardEl] = useState<ComponentRef<typeof View> | null>(null);
   useTransformTarget(cardEl, 'ideas'); // the trip-coloured shape settles onto the ideas card
 
+  const multi = useMulti();
   const ideas = items.filter((i) => isLive(i) && isIdea(i));
   const deleted = items.filter((i) => !isLive(i)).sort((a, b) => (b.deletedAt ?? 0) - (a.deletedAt ?? 0));
 
@@ -51,8 +54,9 @@ export default function Ideas() {
       {!itemsLoading && !itemsError && ideas.length > 0 ? (
         <View ref={setCardEl} collapsable={false} style={{ marginTop: 16 }}>
           <BentoCard tone={tone.tone}>
-            {ideas.map((i, n) => <IdeaRow key={i.id} item={i} first={n === 0} />)}
+            {ideas.map((i, n) => <IdeaRow key={i.id} item={i} first={n === 0} selecting={multi.on} selected={multi.sel.includes(i.id)} onToggle={() => multi.flip(i.id)} />)}
           </BentoCard>
+          <View style={{ marginTop: 8 }}><MultiBar m={multi} count={ideas.length} /></View>
         </View>
       ) : null}
       {itemsLoading ? (
@@ -105,7 +109,7 @@ export default function Ideas() {
 }
 
 /** One idea: a row in the shared list (dashed rule between rows), like the friends list. */
-function IdeaRow({ item, first }: { item: ItemView; first: boolean }) {
+function IdeaRow({ item, first, selecting, selected, onToggle }: { item: ItemView; first: boolean; selecting: boolean; selected: boolean; onToggle: () => void }) {
   const { t, locale } = useT();
   const th = useTheme();
   const { fmtMin } = useTimeFmt();
@@ -117,12 +121,16 @@ function IdeaRow({ item, first }: { item: ItemView; first: boolean }) {
       ? `${weekdayShort(days[item.stayFrom!], locale)} →`
       : `${weekdayShort(days[item.day!], locale)} ${fmtMin(item.start!)}`;
   return (
-    <Pressable onPress={() => openItem(item.id)} accessibilityRole="button" accessibilityLabel={item.title} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderTopWidth: first ? 0 : 1.5, borderStyle: 'dashed', borderColor: th.line }}>
+    <Pressable onPress={selecting ? onToggle : () => openItem(item.id)} accessibilityRole="button" accessibilityLabel={item.title} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderTopWidth: first ? 0 : 1.5, borderStyle: 'dashed', borderColor: th.line }}>
+      {selecting ? <SelectDot on={selected} /> : null}
       <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: c.tint, alignItems: 'center', justifyContent: 'center' }}>
         <CatIcon cat={item.cat} size={30} />
       </View>
       <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
-        <Text weight={800} size={TYPE.body} numberOfLines={2}>{item.title}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          {item.ai ? <AiTag /> : null}
+          <Text weight={800} size={TYPE.body} numberOfLines={2} style={{ flexShrink: 1 }}>{item.title}</Text>
+        </View>
         <Meta numberOfLines={1}>{t(`cat.${item.cat}` as Key)} · {when}</Meta>
         <FacePile item={item} size={22} />
       </View>

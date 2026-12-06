@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { useClearPlan } from '@/api/items';
+import { useRemoveAi } from '@/api/items';
 import { Button } from '@/components/ui/Button';
 import { ConfirmSheet } from '@/components/ui/Sheet';
 import { useToast } from '@/components/ui/Toast';
@@ -16,10 +16,10 @@ export function PlanActions() {
   const { t } = useT();
   const toast = useToast();
   const { trip, items } = useTripCtx();
-  const clear = useClearPlan(trip.id);
+  const clear = useRemoveAi(trip.id);
   const [ask, setAsk] = useState(false);
   const [ai, setAi] = useState(false);
-  const planned = items.filter((i) => isLive(i) && i.confirmed).length;
+  const planned = items.filter((i) => isLive(i) && i.ai).length; // what the AI drafted, plan entries and ideas
 
   return (
     <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 8, paddingTop: 8 }}>

@@ -1401,3 +1401,8 @@ Regenerated hiking, camping, beaches and wildlife individually, checked alongsid
 
 ### 2026-12-05 (Codex) — activity interest icons
 Generated market, museum, workshop and amusement icons individually using existing references, and reviewed at 24/48px in browser. TypeScript and ESLint passed. Claim released.
+
+### later 113 (Claude)
+- AI items (`items.source = 'ai-plan'`, `ItemView.ai`) carry an "AI" tag (`AiTag`) on timeline blocks, to-do lines, idea rows and the detail. The plan box "全部转为想法" is now "移除所有 AI 内容" (`useRemoveAi`, soft delete of every ai-plan item, plans and ideas).
+- Multi-select delete (`features/plan/Multi.tsx`): "多选" chip on the ideas page and at the top of the to-do list; tick rows, red delete tile (`useDeleteMany`, soft delete).
+- AI addresses: `plan-trip` now requires a full street address (number + street + city/state/ZIP, ≥10 chars with a digit, within 30 mi per prompt) and drops entries without one. The app additionally geocodes every draft address (Mapbox) and drops entries more than 50 miles from the trip place or not found (`PlanAISheet.verify`), and saves the found lat/lon. Not seen in the browser.

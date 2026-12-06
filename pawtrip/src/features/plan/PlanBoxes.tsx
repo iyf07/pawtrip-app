@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
-import { useClearPlan } from '@/api/items';
+import { useRemoveAi } from '@/api/items';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { ConfirmSheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
@@ -24,10 +24,10 @@ export function PlanBoxes({ width }: { width: number }) {
   const th = useTheme();
   const toast = useToast();
   const { trip, items } = useTripCtx();
-  const clear = useClearPlan(trip.id);
+  const clear = useRemoveAi(trip.id);
   const [ai, setAi] = useState(false);
   const [ask, setAsk] = useState(false);
-  const planned = items.filter((i) => isLive(i) && i.confirmed).length;
+  const planned = items.filter((i) => isLive(i) && i.ai).length; // what the AI drafted, plan entries and ideas
   const ideas = items.filter((i) => isLive(i) && isIdea(i)); // still waiting to go in the plan
   const go = (name: 'map' | 'ideas' | 'group') => router.navigate({ pathname: `/trips/[id]/${name}`, params: { id: trip.id } });
 

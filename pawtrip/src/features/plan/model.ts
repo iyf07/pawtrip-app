@@ -35,6 +35,7 @@ export const MOODS: [Mood, string][] = [
 export const ALONE_CAP_MIN: Record<number, number> = { 1: 0, 2: 60, 3: 240, 4: 360, 5: 480 };
 
 export type ItemRow = {
+  source?: string | null;
   id: string;
   trip_id: string;
   type: string;
@@ -69,6 +70,8 @@ export type ItemRow = {
 };
 
 export type ItemView = {
+  /** drafted by the AI planner */
+  ai: boolean;
   id: string;
   type: ItemType;
   cat: CatKey;
@@ -130,6 +133,7 @@ export function buildItems(rows: ItemRow[], days: string[]): ItemView[] {
         checkOut: stayFrom == null ? null : r.check_out_min,
         checkInEnd: stayFrom == null ? null : r.check_in_end_min,
         checkOutEnd: stayFrom == null ? null : r.check_out_end_min,
+        ai: r.source === 'ai-plan',
         addr: r.addr,
         notes: r.notes,
         travel: r.travel_min,

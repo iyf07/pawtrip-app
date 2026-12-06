@@ -91,6 +91,13 @@ export async function searchAddresses(query: string, near: Near, _lang: string, 
   return (json2.features ?? []).map(pick);
 }
 
+/** Straight-line distance in miles. */
+export function milesBetween(a: { lat: number; lon: number }, b: { lat: number; lon: number }) {
+  const r = (d: number) => (d * Math.PI) / 180;
+  const h = Math.sin(r(b.lat - a.lat) / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(r(b.lon - a.lon) / 2) ** 2;
+  return 3958.8 * 2 * Math.asin(Math.sqrt(h));
+}
+
 /** First match for a free-text address, or null. Used to place items that were typed without picking a suggestion. */
 export async function geocodeOne(query: string, near: Near): Promise<{ lat: number; lon: number } | null> {
   try {

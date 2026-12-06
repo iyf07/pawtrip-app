@@ -828,3 +828,6 @@ Halal and kosher: `exec-46599a95-cfe7-4e3d-a874-aa3700c1e8c3.png`, `exec-85ae9f5
 
 ### 2026-12-05 — Dog mood status
 `mood-yay`, `mood-ok`, `mood-meh`: generated individually from the approved mascot, same composition and scarf with integrated paw knot; happy, neutral and unhappy expressions. Originals in `~/.codex/generated_images/01a1e05e-fe0c-76b2-a836-a350c627f44b/`: `exec-97cb4195-1be6-42b6-b3b8-c7e41f6eb270.png`, `exec-693728e8-bc95-47a8-be2d-4e1951c9a9d1.png`, `exec-524aeeb2-c201-4860-ba73-60cab4b865ee.png`. 1024px masters and 512px UI assets.
+
+### 2026-12-05 — Dog arrangement status
+`dog-with`, `dog-alone`, `dog-sitter`: individually generated compact illustrations based on the approved mascot, with integrated paws. Originals in `~/.codex/generated_images/01a1e05e-fe0c-76b2-a836-a350c627f44b/`: `exec-3edb366f-1172-48f5-802f-d490d1b28859.png`, `exec-9bbb5005-cafb-4fa7-b3f7-c677326e36ad.png`, `exec-25e6912a-a457-4ada-b246-1fe0082f4872.png`. 1024px masters and 512px UI assets; previewed at 15/24/48px.

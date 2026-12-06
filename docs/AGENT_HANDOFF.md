@@ -214,6 +214,8 @@ All icons are to be redone/checked against `docs/icon-style-rules.md` (rules 1�
 
 ## 6. State of the project (update whenever it changes)
 
+- 2026-12-05: Refreshed dog travel-arrangement icons (with, alone, sitter) using mascot and integrated paws; checked compact 15px avatar-badge usage. Five-level scales remain paused.
+
 - 2026-12-05: Refreshed three dog mood status icons from approved mascot. They are rendered as small as 15px in FacePile, where expression detail is limited. Five-level scales remain paused.
 
 - 2026-12-05: Refreshed live music, water sports, spa and brewery interest icons with integrated paws. Five-level scales remain paused.
@@ -430,7 +432,6 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 
 
 
-| 2026-12-05 | Codex | Dog trip-arrangement icons | dog-with, dog-alone, dog-sitter assets and docs | In progress |
 
 ### 8.3 Rules
 - **Pull before you start, push small and often**; if `git push` is rejected, rebase and re-check, never force-push.
@@ -1431,3 +1432,6 @@ Generated happy, neutral, unhappy states using the approved brown-and-white masc
 ### later 116 (Claude)
 - Match score 0-10 (`items.fit_score` / `fit_note`, migration 20261205210000). Bands: 9-10 almost a must, 6-8 go if there is time, 3-5 optional, 0-2 not recommended / red flag (`FitBadge`, `fitBand`). Preferences are priorities, not strict rules: nothing is hidden or gated by the server; `ai-ideas`, `plan-trip` and `recommend` return every idea/entry with a score + one-line reason (sorted by score) and the user decides. AI ideas sheet has filter chips (all / 6+ / 9+); the AI plan draft has tick boxes (≤2 start unticked); home picks show the badge.
 - New Edge Function `score-items` + `useScoreItems`: audits every existing entry of the trip against everyone's and the dogs' preferences and stores score + reason (admin write, no edited_by change). Buttons: "匹配度审核" on the ideas page and as a plan box. Badges appear on timeline blocks, to-do lines, idea rows and the detail. Not seen in the browser; not run against Gemini yet.
+
+### 2026-12-05 (Codex) — dog arrangement icons
+Generated accompanying, alone and caretaker status art from mascot reference; simplified the first concepts after checking 15px badges. Alone shows a resting dog without a halo. Browser preview and TypeScript/ESLint passed. Claim released.

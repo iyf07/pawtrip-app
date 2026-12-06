@@ -214,6 +214,8 @@ All icons are to be redone/checked against `docs/icon-style-rules.md` (rules 1�
 
 ## 6. State of the project (update whenever it changes)
 
+- 2026-12-05: Dog paddling, snow, sand and sunbathing interests use standalone mascot icons; paddling depicts standing in shallow water rather than swimming. Five-level scales remain paused.
+
 - 2026-12-05: Dog park, sniffing, sleeping and off-leash interests now use standalone mascot icons rather than 5-level scale art. Off-leash interest does not imply recall ability; scale redesign remains paused.
 
 - 2026-12-05: Refreshed empty interest, no-dietary-restriction and discovery icons with integrated paws. Empty diet remains a neutral plate, not a food-map or allergy icon. Five-level scales remain paused.
@@ -439,7 +441,6 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 
 
 
-| 2026-12-05 | Codex | Dog outdoor activity icons | dog-int-paddling, snow, sand, sunbathing assets and registry/constants/docs | In progress |
 
 ### 8.3 Rules
 - **Pull before you start, push small and often**; if `git push` is rejected, rebase and re-check, never force-push.
@@ -1476,3 +1477,6 @@ Generated and registered four mascot-based dog interest icons (dog park, sniffin
 - Ideas pencil turns into the save/check icon (label "完成") while editing. Not browser-verified.
 - Plan page multi-select toggle is now the same pencil/check round button (MultiBar).
 - Face group opened row: centred only while it fits between the side buttons, otherwise right-aligned and growing left (room = headerW - sideWidth - 24). Not browser-verified.
+
+### 2026-12-05 (Codex) — dog outdoor activity icons
+Generated and integrated four standalone icons for paddling, snow, sand and sunbathing, based on the approved mascot. Compared with swimming at 28/48px in browser; tsc and ESLint passed. Claim released.

@@ -1445,3 +1445,7 @@ Generated accompanying, alone and caretaker status art from mascot reference; si
 
 ### 2026-12-05 (Codex) — empty preference icons
 Generated and integrated empty-interest, empty-diet and empty-discover icons, with neutral diet meaning and mascot-based discovery. Reviewed in browser at 24/48px; TypeScript and ESLint passed. Claim released.
+
+### later 118 (Claude)
+- "生成失败": two real causes found by calling the functions with a test trip (testing01, trip "QA Philly"). (1) `plan-trip` took >55 s and timed out (Gemini hidden thinking + larger output); now `thinkingConfig.thinkingBudget = 0` on plan-trip / ai-ideas / score-items and a 100 s timeout: a 3-day plan returns in ~13 s. (2) Mapbox Search Box `forward` rejects the `autocomplete` parameter (400), so address search always fell back to Geocoding and merchant-name search never worked; removed it (verified: "starbucks" lists the nearest branches; the 50-mile gate geocodes the AI addresses correctly).
+- QA recipe that works: sign in with the REST password grant (publishable key from `.env.local`) as testing01 and POST to `/functions/v1/<fn>` with `Origin: https://pawtrip.expo.app`; a test trip "QA Philly" exists for testing01 (Philadelphia, Dec 6-8 2026).

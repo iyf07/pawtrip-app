@@ -72,7 +72,7 @@ export async function searchAddresses(query: string, near: Near, _lang: string, 
   };
   // 1. Search Box: businesses by name (a merchant such as "Starbucks" lists the nearest branches), trails, sights and addresses
   const sb =
-    `https://api.mapbox.com/search/searchbox/v1/forward?q=${encodeURIComponent(q)}&limit=10&autocomplete=true&types=poi,address,street,place,locality${prox}` +
+    `https://api.mapbox.com/search/searchbox/v1/forward?q=${encodeURIComponent(q)}&limit=10&types=poi,address,street,place,locality${prox}` +
     `&country=${COUNTRY}&language=${LANGUAGE}&access_token=${TOKEN}`;
   const res = await fetch(sb, { signal });
   if (res.ok) {

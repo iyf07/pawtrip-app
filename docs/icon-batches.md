@@ -861,3 +861,6 @@ Replaced all nine `pack-*` placeholders: docs (9c7f0ff2), clothes (ff3a0ab3), to
 
 ### 2026-12-06 — remaining relationship icons
 Generated brother (f44db48c), sister (b671b18b), bestie (8035ce37), pal (237ab411), classmate (0272fff5), colleague (0c94eae6), saved UI assets and masters. All ten registered and used in relationship request notifications; current friends page has no relation selector. Standalone 28px preview.
+
+### 2026-12-06 — departure time scale
+Five related paw-clock illustrations: levels 1–5 sources 718c9c19, 4e1e824a, 31c5b045, bc8f1dbd, 43f0303a. Long hand at 12; short hand at 6, 8, 10, 1, 3 respectively. Flat transparent 512 UI + 1024 masters; checked 32px in standalone browser preview.

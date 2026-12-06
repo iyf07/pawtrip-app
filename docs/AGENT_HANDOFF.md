@@ -432,7 +432,6 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 ### 8.2 Active work (claims) — add a row when you start, delete it when you finish
 | Since | Agent | What | Files / area | Status |
 |---|---|---|---|---|
-| 2026-12-06 | Codex | Five-level departure scale icons | scale-morning-1 through 5 masters and assets | In progress |
 
 
 
@@ -1558,3 +1557,6 @@ Replaced the nine `pack-*` placeholder PNGs with generated paw-integrated catego
 Generated remaining six relationship assets and registered all ten `rel-*` icons. Relation request notifications use the matching icon. Current friends page has no relationship selector, so no selector chips were changed; restore integration there if the selector returns. Compared all ten in standalone browser preview, not a live notification. Claim released.
 - Packing rows: ticked and not-applicable both fade slowly (600 ms) and get an animated strike-through (`PackLabel`); the re-sort follows 700 ms later and the row glides to its new place (450 ms, `PackRow` FLIP). The round tick dot is gone (swipe replaces it).
 - Packing swipe is progressive: dragging right draws the strike line left→right, dragging left greys the name from the right edge inward (both full at the 40 % trigger distance; `DragContext` in `PackRow.tsx`).
+
+### 2026-12-06 (Codex) — departure scale redesign
+User resumed five-level scale redesign. Replaced `scale-morning-1..5` with matching paw-shaped clock art showing 6, 8, 10, 13 and 15 o'clock respectively, respecting displayed ranges; standalone 32px browser preview. All other scale sets remain to be redesigned. Claim released.

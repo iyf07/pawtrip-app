@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { CatKey } from '@/constants/theme';
 import { Pressable, View } from 'react-native';
 
 import { useApplyDraft } from '@/api/items';
@@ -88,7 +89,7 @@ export function PlanAISheet({ visible, onClose }: { visible: boolean; onClose: (
               {d.list.map((i) => (
                 <Pressable key={keyOf(i)} onPress={() => setOff((o) => (o.includes(keyOf(i)) ? o.filter((x) => x !== keyOf(i)) : [...o, keyOf(i)]))} accessibilityRole="checkbox" accessibilityState={{ checked: !off.includes(keyOf(i)) }} accessibilityLabel={i.title} style={{ flexDirection: 'row', gap: 10, marginTop: 8, opacity: off.includes(keyOf(i)) ? 0.5 : 1 }}>
                   <SelectDot on={!off.includes(keyOf(i))} />
-                  <CatIcon cat={i.cat} size={22} />
+                  <CatIcon cat={i.cat as CatKey} size={22} />
                   <View style={{ flex: 1, minWidth: 0 }}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><FitBadge score={i.score} /><Text weight={800} style={{ flexShrink: 1 }}>{i.title}</Text></View>
                     <Meta weight={700}>{fmtRange(i.start_min, i.end_min)}{i.where ? ` · ${i.where}` : ''}</Meta>

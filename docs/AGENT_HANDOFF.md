@@ -214,6 +214,8 @@ All icons are to be redone/checked against `docs/icon-style-rules.md` (rules 1�
 
 ## 6. State of the project (update whenever it changes)
 
+- 2026-12-05: Refreshed three dog mood status icons from approved mascot. They are rendered as small as 15px in FacePile, where expression detail is limited. Five-level scales remain paused.
+
 - 2026-12-05: Refreshed live music, water sports, spa and brewery interest icons with integrated paws. Five-level scales remain paused.
 
 - 2026-12-05: Refreshed market, museum, workshop and amusement interest icons with integrated paws. Five-level scales remain paused.
@@ -420,6 +422,7 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 ### 8.2 Active work (claims) — add a row when you start, delete it when you finish
 | Since | Agent | What | Files / area | Status |
 |---|---|---|---|---|
+
 
 
 
@@ -1415,3 +1418,6 @@ Generated market, museum, workshop and amusement icons individually using existi
 
 ### 2026-12-05 (Codex) — more activity interest icons
 Generated live music, water sports, spa and brewery icons individually from the market style reference. Checked 24/48px browser preview, TypeScript and ESLint. Claim released.
+
+### 2026-12-05 (Codex) — dog mood icons
+Generated happy, neutral, unhappy states using the approved brown-and-white mascot with matching scarf and paw-shaped knot. Browser preview at 15/24/48px; expressions are subtle at 15px. TypeScript and ESLint passed. Claim released.

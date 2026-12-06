@@ -825,3 +825,6 @@ Halal and kosher: `exec-46599a95-cfe7-4e3d-a874-aa3700c1e8c3.png`, `exec-85ae9f5
 
 ### 2026-12-05 — More activity interests
 `int-live_music`, `int-water_sports`, `int-spa`, `int-breweries`: individually generated from the market reference, paws integrated into guitar sound hole, water ripples, bath water and beer bubbles. Originals in `~/.codex/generated_images/01a1e05e-fe0c-76b2-a836-a350c627f44b/`: `exec-f97265b7-85c2-46bf-b51a-ac6f70262385.png`, `exec-ef56be16-791f-4b3e-9dc5-89e2d74296e2.png`, `exec-d4cc2042-57f7-42ac-99bb-7596649645af.png`, `exec-2984dfde-af22-403c-8404-a86091452d48.png`. 1024px masters and 512px UI assets.
+
+### 2026-12-05 — Dog mood status
+`mood-yay`, `mood-ok`, `mood-meh`: generated individually from the approved mascot, same composition and scarf with integrated paw knot; happy, neutral and unhappy expressions. Originals in `~/.codex/generated_images/01a1e05e-fe0c-76b2-a836-a350c627f44b/`: `exec-97cb4195-1be6-42b6-b3b8-c7e41f6eb270.png`, `exec-693728e8-bc95-47a8-be2d-4e1951c9a9d1.png`, `exec-524aeeb2-c201-4860-ba73-60cab4b865ee.png`. 1024px masters and 512px UI assets.

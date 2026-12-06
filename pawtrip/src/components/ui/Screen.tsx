@@ -113,10 +113,12 @@ type HeaderProps = {
   left?: ReactNode;
   showLeftInShell?: boolean;
   right?: ReactNode;
+  /** replaces the whole title block */
+  center?: ReactNode;
 };
 
 /** 3-column header: left action, centred title, right action. */
-export function Header({ titleFade, bottomPad = 4, title, titleSize, sideWidth = 64, onTitlePress, titleAccessibilityLabel, subtitle, subtitleNode, left, showLeftInShell = false, right }: HeaderProps) {
+export function Header({ titleFade, bottomPad = 4, title, titleSize, sideWidth = 64, onTitlePress, titleAccessibilityLabel, subtitle, subtitleNode, left, showLeftInShell = false, right, center }: HeaderProps) {
   const t = useTheme();
   const inShell = useInShell(); // no back links beside the rail
   const { wide } = useLayout();
@@ -135,12 +137,12 @@ export function Header({ titleFade, bottomPad = 4, title, titleSize, sideWidth =
         backgroundColor: t.bg,
       }}>
       <View style={{ minWidth: sideWidth, alignItems: 'flex-start' }}>{inShell && !showLeftInShell ? null : left}</View>
-      <Animated.View pointerEvents={titleFade ? undefined : 'auto'} style={{ flex: 1, alignSelf: 'stretch', opacity: titleFade ?? 1 }}>
+      {center ? <View style={{ flex: 1, alignSelf: 'stretch' }}>{center}</View> : <Animated.View pointerEvents={titleFade ? undefined : 'auto'} style={{ flex: 1, alignSelf: 'stretch', opacity: titleFade ?? 1 }}>
         <Pressable onPress={onTitlePress} disabled={!onTitlePress} accessibilityRole={onTitlePress ? 'button' : undefined} accessibilityLabel={titleAccessibilityLabel ?? title} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
           {title ? <Text weight={800} size={titleSize ?? (wide ? TYPE.pageWide : TYPE.page)} numberOfLines={1}>{title}</Text> : null}
           {subtitleNode ?? (subtitle ? <Text size={13} color="muted" numberOfLines={1}>{subtitle}</Text> : null)}
         </Pressable>
-      </Animated.View>
+      </Animated.View>}
       <View style={{ minWidth: sideWidth, alignItems: 'flex-end' }}>{right}</View>
     </View>
   );

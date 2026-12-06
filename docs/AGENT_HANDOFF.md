@@ -1494,3 +1494,7 @@ Removed nav-settings from LINE_ICONS so the existing colored paw gear displays c
 
 ### 2026-12-05 (Codex) — settings icon replacement
 User reported settings still looked unchanged: the preceding batch only restored the existing icon's color and was not yet deployed. Generated a new colored paw-centered gear and replaced the navigation asset and master; checked the navigation preview. Claim released.
+
+### later 123 (Claude)
+- Trip sub-page header: the face stack at the top right is gone on every page. The title block (page title, name · dates, place) is `features/trip/HeaderTitle.tsx`; tap it and the lines rise away while the faces (people, dogs, with names) rise in one by one in the centre; tap again to swap back. `TripFaces.tsx` deleted.
+- Right slot: plan and ideas pages show pencil (select mode) + plus (new idea); map/group show nothing. Plan page select mode now uses the same `ideaEdit` store as ideas (`useMulti().on`); `MultiBar` only shows the delete tile. Select mode and opened faces reset on page change. Not browser-verified.

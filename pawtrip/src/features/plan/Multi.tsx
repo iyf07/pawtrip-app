@@ -4,9 +4,10 @@ import { View } from 'react-native';
 import { useDeleteMany } from '@/api/items';
 import { Text } from '@/components/ui/Text';
 import { useToast } from '@/components/ui/Toast';
-import { BentoAction, RoundButton } from '@/features/circle/Bento';
+import { BentoAction } from '@/features/circle/Bento';
 import { useTripCtx } from '@/features/trip/TripContext';
 import { useTheme } from '@/hooks/use-theme';
+import { setIdeaEdit, useIdeaEdit } from './ideaEdit';
 import { useT } from '@/i18n';
 
 /** Multi-select: a mode, the chosen ids, and the delete. */
@@ -15,12 +16,12 @@ export function useMulti() {
   const del = useDeleteMany(trip.id);
   const toast = useToast();
   const { t } = useT();
-  const [on, setOn] = useState(false);
+  const on = useIdeaEdit(); // the header's pencil flips it
   const [sel, setSel] = useState<string[]>([]);
   const flip = (id: string) => setSel((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
-  const stop = () => { setOn(false); setSel([]); };
+  const stop = () => { setIdeaEdit(false); setSel([]); };
   const remove = () => del.mutate(sel, { onSuccess: () => { stop(); toast(t('toast.removed')); }, onError: () => toast(t('common.saveFailed')) });
-  return { on, sel, flip, start: () => setOn(true), stop, remove, busy: del.isPending };
+  return { on, sel, flip, start: () => setIdeaEdit(true), stop, remove, busy: del.isPending };
 }
 
 /** The round tick shown on a row while selecting. */
@@ -33,16 +34,9 @@ export function SelectDot({ on }: { on: boolean }) {
   );
 }
 
-/** "Select" / "Done" toggle and, when something is chosen, the red delete tile. */
+/** When something is chosen, the red delete tile (the pencil in the header turns select mode on and off). */
 export function MultiBar({ m, count }: { m: ReturnType<typeof useMulti>; count: number }) {
   const { t } = useT();
-  if (count === 0) return null;
-  return (
-    <View style={{ gap: 10 }}>
-      <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
-        <RoundButton icon={m.on ? 'ui-save' : 'ui-pencil'} label={m.on ? t('family.done') : t('ideas.edit')} onPress={m.on ? m.stop : m.start} />
-      </View>
-      {m.on && m.sel.length > 0 ? <View style={{ flexDirection: 'row' }}><BentoAction danger label={`${t('item.remove')} (${m.sel.length})`} onPress={m.remove} /></View> : null}
-    </View>
-  );
+  if (count === 0 || !m.on || m.sel.length === 0) return null;
+  return <View style={{ flexDirection: 'row' }}><BentoAction danger label={`${t('item.remove')} (${m.sel.length})`} onPress={m.remove} /></View>;
 }

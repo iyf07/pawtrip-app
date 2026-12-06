@@ -18,7 +18,7 @@ const PINS: Record<string, number> = {
 const TOKEN = process.env.EXPO_PUBLIC_MAPBOX_TOKEN;
 
 /** Mapbox GL map for the web. mapbox-gl is loaded on demand (it needs `window`, and Expo renders on a server first). */
-export function TripMap({ pins, line, center, dark, onPin, height }: TripMapProps) {
+export function TripMap({ pins, line, center, dark, onPin, height, mini }: TripMapProps) {
   const box = useRef<HTMLDivElement | null>(null);
   const [map, setMap] = useState<Map | null>(null);
   const gl = useRef<MapboxGL | null>(null);
@@ -43,9 +43,10 @@ export function TripMap({ pins, line, center, dark, onPin, height }: TripMapProp
         style: dark ? 'mapbox://styles/mapbox/dark-v11' : 'mapbox://styles/mapbox/outdoors-v12',
         center: [center?.lon ?? -98, center?.lat ?? 39],
         zoom: center ? 10 : 3,
-        attributionControl: true,
+        attributionControl: !mini,
+        interactive: !mini,
       });
-      created.addControl(new mb.NavigationControl({ showCompass: false }), 'bottom-right');
+      if (!mini) created.addControl(new mb.NavigationControl({ showCompass: false }), 'bottom-right');
       setMap(created);
     });
     return () => {
@@ -79,15 +80,15 @@ export function TripMap({ pins, line, center, dark, onPin, height }: TripMapProp
       el.type = 'button';
       el.setAttribute('aria-label', p.label);
       const pinUrl = (n: string) => Asset.fromModule(PINS[n] as number).uri;
-      const base = 'display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;border:0;background-color:transparent;background-repeat:no-repeat;background-size:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));';
+      const base = (mini ? 'pointer-events:none;' : '') + 'display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;border:0;background-color:transparent;background-repeat:no-repeat;background-size:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));';
       if (p.kind === 'stop') {
         // the numbered stop sits in the empty circle of the pin
-        el.style.cssText = `${base}width:38px;height:46px;background-image:url(${pinUrl('pin-stop')});padding-bottom:16px;font:800 13px Nunito,system-ui,sans-serif;color:#4A3628;`;
+        el.style.cssText = `${base}width:${mini ? 22 : 38}px;height:${mini ? 27 : 46}px;background-image:url(${pinUrl('pin-stop')});padding-bottom:${mini ? 9 : 16}px;font:800 ${mini ? 8 : 13}px Nunito,system-ui,sans-serif;color:#4A3628;`;
         el.textContent = p.label;
       } else if (p.kind === 'stay') {
-        el.style.cssText = `${base}width:36px;height:44px;background-image:url(${pinUrl('pin-stay')});`;
+        el.style.cssText = `${base}width:${mini ? 20 : 36}px;height:${mini ? 24 : 44}px;background-image:url(${pinUrl('pin-stay')});`;
       } else {
-        el.style.cssText = `${base}width:36px;height:44px;background-image:url(${pinUrl('pin-idea')});`;
+        el.style.cssText = `${base}width:${mini ? 20 : 36}px;height:${mini ? 24 : 44}px;background-image:url(${pinUrl('pin-idea')});`;
       }
       el.addEventListener('click', () => onPinRef.current(p.id));
       return new mb.Marker({ element: el, anchor: 'bottom' }).setLngLat([p.lon, p.lat]).addTo(map);
@@ -120,18 +121,18 @@ export function TripMap({ pins, line, center, dark, onPin, height }: TripMapProp
     const ms = first ? 0 : 700;
     const fit = () => {
       if (pts.length === 0) {
-        if (center) map.easeTo({ center: [center.lon, center.lat], zoom: 10, duration: ms });
+        if (center) map.easeTo({ center: [center.lon, center.lat], zoom: mini ? 8 : 10, duration: ms });
       } else if (pts.length === 1) {
-        map.easeTo({ center: pts[0], zoom: 13, duration: ms });
+        map.easeTo({ center: pts[0], zoom: mini ? 10 : 13, duration: ms });
       } else {
         const b = new mb.LngLatBounds(pts[0], pts[0]);
         pts.forEach((p) => b.extend(p));
-        map.fitBounds(b, { padding: 48, maxZoom: 14, duration: ms });
+        map.fitBounds(b, { padding: mini ? 16 : 48, maxZoom: mini ? 10 : 14, duration: ms });
       }
     };
     map.resize();
     fit();
-  }, [map, pins, line, center]);
+  }, [map, pins, line, center, mini]);
 
   // a fixed height, or "fill the parent" (the parent must be position: relative)
   const style: React.CSSProperties =

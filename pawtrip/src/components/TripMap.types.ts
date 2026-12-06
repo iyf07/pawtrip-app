@@ -17,4 +17,6 @@ export type TripMapProps = {
   dark: boolean;
   onPin: (id: string) => void;
   height: number | '100%';
+  /** a small, still preview (no controls, no gestures, zoomed far out) */
+  mini?: boolean;
 };

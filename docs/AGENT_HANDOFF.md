@@ -432,6 +432,8 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 ### 8.2 Active work (claims) — add a row when you start, delete it when you finish
 | Since | Agent | What | Files / area | Status |
 |---|---|---|---|---|
+| 2026-12-05 | Codex | Parking category icon | cat-parking assets, Icon and CatIcon | In progress |
+
 
 
 
@@ -1498,3 +1500,6 @@ User reported settings still looked unchanged: the preceding batch only restored
 ### later 123 (Claude)
 - Trip sub-page header: the face stack at the top right is gone on every page. The title block (page title, name · dates, place) is `features/trip/HeaderTitle.tsx`; tap it and the lines rise away while the faces (people, dogs, with names) rise in one by one in the centre; tap again to swap back. `TripFaces.tsx` deleted.
 - Right slot: plan and ideas pages show pencil (select mode) + plus (new idea); map/group show nothing. Plan page select mode now uses the same `ideaEdit` store as ideas (`useMulti().on`); `MultiBar` only shows the delete tile. Select mode and opened faces reset on page change. Not browser-verified.
+
+### later 124 (Claude)
+- Plan page boxes (`PlanBoxes.tsx`): ideas 2×1, map 1×1 (mini still Mapbox map via `TripMap mini`, far zoomed out, only when the day has stops/stay; else the pin icon), members 1×1 (people row + dogs row, 5 each + number), AI assistant 2×1 (one sheet: AI plan / fit check / remove all AI). All box titles are top-left `TileHeader` (TYPE.box, same as the circle's boxes). Not browser-verified.

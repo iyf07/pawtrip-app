@@ -460,6 +460,7 @@ export const en: Partial<Dict> = {
   "fit.good": "Go if there is time",
   "fit.maybe": "Optional",
   "fit.flag": "Not recommended",
+  "ai.assistant": "AI assistant",
   "fit.check": "Check fit",
   "fit.checked": "Checked {n} entries",
   "fit.all": "All",

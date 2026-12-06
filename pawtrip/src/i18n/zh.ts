@@ -461,6 +461,7 @@ export const zh = {
   "fit.maybe": "可以不去",
   "fit.flag": "不推荐",
   "fit.check": "匹配度审核",
+  "ai.assistant": "AI 助手",
   "fit.checked": "已审核 {n} 项",
   "fit.all": "全部",
   "fit.6": "6 分以上",

@@ -4,56 +4,57 @@ import { ScrollView, View } from 'react-native';
 
 import { useRemoveAi } from '@/api/items';
 import { useScoreItems } from '@/api/ideas';
-import { Icon, type IconName } from '@/components/ui/Icon';
-import { ConfirmSheet } from '@/components/ui/Sheet';
+import { TripMap } from '@/components/TripMap';
+import { AvatarStack, DogStack } from '@/components/ui/Avatar';
+import { Icon } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
+import { ConfirmSheet, Sheet } from '@/components/ui/Sheet';
 import { useToast } from '@/components/ui/Toast';
-import { BENTO_GAP, bentoUnits, Tile, type Tone } from '@/features/circle/Bento';
+import { BENTO_GAP, BentoAction, bentoUnits, Tile, TileHeader } from '@/features/circle/Bento';
 import { useTripCtx } from '@/features/trip/TripContext';
 import { useTripTone } from '@/features/trip/tone';
-import { TYPE } from '@/constants/type';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
+import { TYPE } from '@/constants/type';
 import { useT } from '@/i18n';
 import { TransformBox } from '@/lib/container-transform';
 
 import { PlanAISheet } from './PlanAISheet';
+import { useDayMap } from './useDayMap';
 import { isIdea, isLive } from './model';
 
-/** The bottom of the phone plan page: every other place and action as a 1×1 box, two per row. */
+/** The bottom of the phone plan page: ideas (2×1), the map and the members (1×1 each), the AI assistant (2×1). Every box title sits top left, in the circle's box-title size. */
 export function PlanBoxes({ width }: { width: number }) {
   const { t, lang } = useT();
   const th = useTheme();
+  const dark = useColorScheme() === 'dark';
   const toast = useToast();
   const { trip, items } = useTripCtx();
   const clear = useRemoveAi(trip.id);
   const score = useScoreItems(trip.id);
+  const { pins, line, center } = useDayMap();
   const [ai, setAi] = useState(false);
+  const [menu, setMenu] = useState(false);
   const [ask, setAsk] = useState(false);
   const planned = items.filter((i) => isLive(i) && i.ai).length; // what the AI drafted, plan entries and ideas
   const ideas = items.filter((i) => isLive(i) && isIdea(i)); // still waiting to go in the plan
   const go = (name: 'map' | 'ideas' | 'group') => router.navigate({ pathname: `/trips/[id]/${name}`, params: { id: trip.id } });
-
   const mine = useTripTone(trip.status); // the ideas box wears the trip's colour (like the timeline's header)
-  const boxes: { key: string; icon: IconName; label: string; tone: Tone; color: string; transform?: boolean; onPress: () => void }[] = [
-    { key: 'map', icon: 'pin-stop', label: t('tab.map'), tone: 'mint', color: th.softMint, transform: true, onPress: () => go('map') },
-    { key: 'group', icon: 'tab-members', label: t('tab.group'), tone: 'squad', color: th.squad, transform: true, onPress: () => go('group') },
-    ...(true ? [{ key: 'ai', icon: 'tab-plan' as IconName, label: t('plan.ai.title'), tone: 'peach' as Tone, color: th.peach, onPress: () => setAi(true) }] : []),
-    ...(items.some((i) => isLive(i) && i.type !== 'stay' && i.type !== 'transit') ? [{ key: 'fit', icon: 'tab-members' as IconName, label: t('fit.check'), tone: 'lime' as Tone, color: th.lime, onPress: () => score.mutate(lang, { onSuccess: (n) => toast(t('fit.checked', { n })), onError: () => toast(t('common.saveFailed')) }) }] : []),
-    ...(planned > 0 ? [{ key: 'clear', icon: 'tab-ideas' as IconName, label: t('plan.clearAll'), tone: 'peach' as Tone, color: th.peach, onPress: () => setAsk(true) }] : []),
-  ];
+  const canCheck = items.some((i) => isLive(i) && i.type !== 'stay' && i.type !== 'transit');
   const { col: w, row: h } = bentoUnits(width - 32); // the same 1×1 as the circle and home pages
+  const pad = { flex: 1, padding: 18, gap: 6 } as const;
+  const people = trip.trip_members.map((m) => ({ id: m.user_id, name: m.profiles?.display_name, url: m.profiles?.avatar_url }));
+  const dogs = trip.trip_dogs.flatMap((d) => (d.dogs ? [{ id: d.dog_id, url: d.dogs.photo_url }] : []));
+  const hasMap = pins.some((p) => p.kind !== 'idea');
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: BENTO_GAP, marginTop: 20 }}>
       {/* ideas: 2×1, every idea as a plain line (its name only) */}
       <TransformBox tkey="ideas" color={mine.color} width={2 * w + BENTO_GAP} height={h}>
         {(open) => (
           <Tile index={0} width={2 * w + BENTO_GAP} height={h} tone={mine.tone} accessibilityLabel={t('tab.ideas')} onPress={() => open(() => go('ideas'))}>
-            <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14 }}>
-              <View style={{ alignItems: 'center', gap: 4, width: 72 }}>
-                <Icon name="tab-ideas" size={40} />
-                <Text weight={800} size={TYPE.meta} numberOfLines={1} style={{ color: th.onTint }}>{t('tab.ideas')}</Text>
-              </View>
-              {ideas.length === 0 ? <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="mascot-ideas" size={Math.min(88, h - 24)} /></View> : <ScrollView nestedScrollEnabled showsVerticalScrollIndicator={false} style={{ flex: 1, maxHeight: h - 24 }} contentContainerStyle={{ gap: 6, paddingVertical: 2 }}>
+            <View style={pad}>
+              <TileHeader ink={th.onTint} title={t('tab.ideas')} />
+              {ideas.length === 0 ? <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="mascot-ideas" size={Math.min(72, h - 80)} /></View> : <ScrollView nestedScrollEnabled showsVerticalScrollIndicator={false} style={{ flex: 1 }} contentContainerStyle={{ gap: 6 }}>
                 {ideas.map((i) => (
                   <View key={i.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                     <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: th.line }} />
@@ -65,19 +66,52 @@ export function PlanBoxes({ width }: { width: number }) {
           </Tile>
         )}
       </TransformBox>
-      {boxes.map((b, i) => (
-        <TransformBox key={b.key} tkey={b.transform ? (b.key as 'map' | 'group') : undefined} color={b.color} width={w} height={h}>
-          {(open) => (
-            <Tile index={i + 1} width={w} height={h} tone={b.tone} accessibilityLabel={b.label} onPress={b.transform ? () => open(b.onPress) : b.onPress}>
-              <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 8 }}>
-                <Icon name={b.icon} size={40} />
-                <Text weight={800} size={TYPE.body} numberOfLines={1} style={{ color: th.onTint }}>{b.label}</Text>
+      {/* map: 1×1, a small still map, far zoomed out, when there is something to show */}
+      <TransformBox tkey="map" color={th.softMint} width={w} height={h}>
+        {(open) => (
+          <Tile index={1} width={w} height={h} tone="mint" accessibilityLabel={t('tab.map')} onPress={() => open(() => go('map'))}>
+            <View style={pad}>
+              <TileHeader ink={th.onTint} title={t('tab.map')} />
+              {hasMap ? (
+                <View pointerEvents="none" style={{ flex: 1, borderRadius: 14, overflow: 'hidden', position: 'relative' }}>
+                  <TripMap mini pins={pins.filter((p) => p.kind !== 'idea')} line={line} center={center} dark={dark} onPin={() => {}} height="100%" />
+                </View>
+              ) : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="pin-stop" size={44} /></View>}
+            </View>
+          </Tile>
+        )}
+      </TransformBox>
+      {/* members: 1×1, people on the first row, dogs on the second (at most five each, the rest a number) */}
+      <TransformBox tkey="group" color={th.squad} width={w} height={h}>
+        {(open) => (
+          <Tile index={2} width={w} height={h} tone="squad" accessibilityLabel={t('tab.group')} onPress={() => open(() => go('group'))}>
+            <View style={pad}>
+              <TileHeader ink={th.onTint} title={t('tab.group')} />
+              <View style={{ flex: 1, justifyContent: 'center', gap: 8 }}>
+                <AvatarStack people={people} max={5} size={24} border={th.squad} />
+                <DogStack dogs={dogs} max={5} size={24} border={th.squad} />
               </View>
-
-            </Tile>
-          )}
-        </TransformBox>
-      ))}
+            </View>
+          </Tile>
+        )}
+      </TransformBox>
+      {/* AI assistant: 2×1, opens the three AI actions */}
+      <Tile index={3} width={2 * w + BENTO_GAP} height={h} tone="peach" accessibilityLabel={t('ai.assistant')} onPress={() => setMenu(true)}>
+        <View style={pad}>
+          <TileHeader ink={th.onTint} title={t('ai.assistant')} />
+          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="tab-plan" size={44} /></View>
+        </View>
+      </Tile>
+      <Sheet visible={menu} onClose={() => setMenu(false)}>
+        <Text weight={800} size={22} style={{ marginBottom: 12 }}>{t('ai.assistant')}</Text>
+        <View style={{ gap: 10 }}>
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <BentoAction icon={<Icon name="tab-plan" size={36} />} label={t('plan.ai.title')} onPress={() => { setMenu(false); setAi(true); }} />
+            {canCheck ? <BentoAction icon={<Icon name="tab-members" size={36} />} label={t('fit.check')} onPress={() => { setMenu(false); score.mutate(lang, { onSuccess: (n) => toast(t('fit.checked', { n })), onError: () => toast(t('common.saveFailed')) }); }} /> : null}
+          </View>
+          {planned > 0 ? <View style={{ flexDirection: 'row' }}><BentoAction danger icon={<Icon name="tab-ideas" size={36} />} label={t('plan.clearAll')} onPress={() => { setMenu(false); setAsk(true); }} /></View> : null}
+        </View>
+      </Sheet>
       <PlanAISheet visible={ai} onClose={() => setAi(false)} />
       <ConfirmSheet visible={ask} title={t('plan.clear.title')} body={t('plan.clear.body', { n: planned })} confirmLabel={t('plan.clear.yes')} danger busy={clear.isPending}
         onConfirm={() => clear.mutate(undefined, { onSuccess: () => { setAsk(false); toast(t('plan.clear.done')); }, onError: () => toast(t('common.saveFailed')) })}

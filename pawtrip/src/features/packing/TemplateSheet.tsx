@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { byCategory, useAddTemplate, useFamilyPacking, useParsePacking, useRemoveTemplate } from '@/api/packing';
+import { byCategory, useFamilyPacking, useParsePacking, useRemoveTemplate } from '@/api/packing';
 import { Button } from '@/components/ui/Button';
-import { Chip } from '@/components/ui/Chip';
 import { Field } from '@/components/ui/Field';
 import { Icon } from '@/components/ui/Icon';
 import { Sheet } from '@/components/ui/Sheet';
@@ -21,11 +20,9 @@ export function TemplateSheet({ visible, onClose, familyId }: { visible: boolean
   const toast = useToast();
   const list = useFamilyPacking(familyId);
   const parse = useParsePacking(familyId);
-  const add = useAddTemplate(familyId);
   const remove = useRemoveTemplate();
   const [text, setText] = useState('');
   const [label, setLabel] = useState('');
-  const [category, setCategory] = useState('');
   const groups = byCategory(list.data ?? []);
   const done = (n: number) => toast(t('packing.parsed', { n }));
   const failed = (e: unknown) => toast((e as { kind?: string }).kind === 'busy' ? t('plan.ai.err.busy') : t('common.saveFailed'));
@@ -36,9 +33,7 @@ export function TemplateSheet({ visible, onClose, familyId }: { visible: boolean
   };
   const addOne = () => {
     const l = label.trim();
-    const c = (category.trim() || groups[0]?.category || t('packing.other')).slice(0, 40);
-    if (!l) return;
-    add.mutate({ category: c, label: l.slice(0, 80) }, { onSuccess: () => setLabel(''), onError: () => toast(t('common.saveFailed')) });
+    if (l) parse.mutate({ lang, text: l }, { onSuccess: () => setLabel(''), onError: failed }); // the AI picks the category
   };
   return (
     <Sheet visible={visible} tall onClose={() => { if (!parse.isPending) onClose(); }}>
@@ -63,13 +58,9 @@ export function TemplateSheet({ visible, onClose, familyId }: { visible: boolean
           ))}
         </View>
       ))}
-      <View style={{ marginTop: 20, gap: 10 }}>
-        {groups.length > 0 ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{groups.map((g) => <Chip key={g.category} label={g.category} on={category === g.category} onPress={() => setCategory(g.category)} />)}</View> : null}
-        <Field value={category} onChangeText={setCategory} placeholder={t('packing.category')} maxLength={40} accessibilityLabel={t('packing.category')} />
-        <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
-          <View style={{ flex: 1 }}><Field value={label} onChangeText={setLabel} placeholder={t('packing.item')} maxLength={80} accessibilityLabel={t('packing.item')} onSubmitEditing={addOne} /></View>
-          <Button label="+" disabled={!label.trim()} loading={add.isPending} onPress={addOne} />
-        </View>
+      <View style={{ marginTop: 20, flexDirection: 'row', gap: 10, alignItems: 'center' }}>
+        <View style={{ flex: 1 }}><Field value={label} onChangeText={setLabel} placeholder={t('packing.item')} maxLength={80} accessibilityLabel={t('packing.item')} onSubmitEditing={addOne} /></View>
+        <Button label="+" disabled={!label.trim()} loading={parse.isPending} onPress={addOne} />
       </View>
       {list.data && list.data.length === 0 ? <View style={{ alignItems: 'center', paddingVertical: 16 }}><Icon name="mascot-ideas" size={72} /></View> : null}
     </Sheet>

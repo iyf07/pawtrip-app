@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { useFamily } from '@/api/family';
-import { byCategory, useAddPacked, useAddTemplate, useFamilyPacking, useMakePackingList, useRemovePacked, useTogglePacked, useTripPacking } from '@/api/packing';
+import { byCategory, useAddTemplate, useFamilyPacking, useMakePackingList, useParsePacking, useRemovePacked, useTogglePacked, useTripPacking } from '@/api/packing';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -30,13 +30,12 @@ export default function Packing() {
   const template = useFamilyPacking(home?.id);
   const make = useMakePackingList(trip.id, home?.id);
   const toggle = useTogglePacked(trip.id, home?.id);
-  const addOne = useAddPacked(trip.id, home?.id);
+  const addOne = useParsePacking(home?.id, trip.id);
   const removeOne = useRemovePacked();
   const toTemplate = useAddTemplate(home?.id);
   const weather = useWeather(trip, days);
   const wxDays = Object.values(weather.data ?? {});
   const [label, setLabel] = useState('');
-  const [category, setCategory] = useState('');
   const tried = useRef(false);
   const groups = byCategory(list.data ?? []);
   const inTemplate = new Set((template.data ?? []).map((i) => `${i.category}|${i.label}`.toLowerCase()));
@@ -54,8 +53,7 @@ export default function Packing() {
   if (!home) return <TabBody max={720}><EmptyState icon="nav-family" title={t('family.emptyF')} /></TabBody>;
   const add = () => {
     const l = label.trim();
-    if (!l) return;
-    addOne.mutate({ category: (category.trim() || groups[0]?.category || t('packing.other')).slice(0, 40), label: l.slice(0, 80) }, { onSuccess: () => setLabel(''), onError: () => toast(t('common.saveFailed')) });
+    if (l) addOne.mutate({ lang, text: l }, { onSuccess: () => setLabel(''), onError: failed }); // the AI picks the category
   };
   return (
     <TabBody max={720}>
@@ -80,14 +78,10 @@ export default function Packing() {
             </BentoCard>
           );
         })}
-        <BentoCard index={groups.length} title={t('packing.item')}>
-          {groups.length > 0 ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{groups.map((g) => <Chip key={g.category} label={g.category} on={category === g.category} onPress={() => setCategory(g.category)} />)}</View> : null}
-          <Field value={category} onChangeText={setCategory} placeholder={t('packing.category')} maxLength={40} accessibilityLabel={t('packing.category')} />
-          <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
-            <View style={{ flex: 1 }}><Field value={label} onChangeText={setLabel} placeholder={t('packing.item')} maxLength={80} accessibilityLabel={t('packing.item')} onSubmitEditing={add} /></View>
-            <Button label="+" disabled={!label.trim()} loading={addOne.isPending} onPress={add} />
-          </View>
-        </BentoCard>
+        <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
+          <View style={{ flex: 1 }}><Field value={label} onChangeText={setLabel} placeholder={t('packing.item')} maxLength={80} accessibilityLabel={t('packing.item')} onSubmitEditing={add} /></View>
+          <Button label="+" disabled={!label.trim()} loading={addOne.isPending} onPress={add} />
+        </View>
         <Button label={t('packing.fill')} block variant="text" loading={make.isPending} disabled={wxDays.length === 0} onPress={fill} />
       </View>
       <View style={{ height: 8, backgroundColor: th.bg }} />

@@ -50,12 +50,12 @@ async function fnError(error: unknown): Promise<never> {
   throw Object.assign(new Error(code || 'failed'), { kind: code === 'model_rate_limited' || code === 'rate_limited' ? 'busy' : 'generic' });
 }
 
-/** Read a pasted or uploaded checklist into the family's template. */
-export function useParsePacking(familyId: string | undefined) {
+/** Read a pasted or uploaded checklist (or one typed item) and let the AI sort it into categories: into the family's template, or onto a trip's list when `tripId` is given. */
+export function useParsePacking(familyId: string | undefined, tripId?: string) {
   const done = useInvalidate();
   return useMutation({
     mutationFn: async (v: { lang: 'zh' | 'en'; text?: string; file?: { mime: string; data: string } }) => {
-      const { data, error } = await supabase.functions.invoke('packing-parse', { body: { familyId, ...v } });
+      const { data, error } = await supabase.functions.invoke('packing-parse', { body: { familyId, tripId, ...v } });
       if (error) return fnError(error);
       return (data as { added: number }).added;
     },

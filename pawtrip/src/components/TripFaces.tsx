@@ -51,7 +51,7 @@ export function TripFaces({ trip, size, max, expandable, open, onOpenChange, sid
   );
   if (!expandable) return row;
 
-  return <FaceGroup faces={faces} size={SIZE} open={!!open} onToggle={() => onOpenChange?.(!open)} room={headerWidth ? headerWidth - 2 * sideWidth - 16 : Math.min(width - 32 - sideWidth - 8, 560)} headerWidth={headerWidth} face={face} bare={!!bare} />;
+  return <FaceGroup faces={faces} size={SIZE} open={!!open} onToggle={() => onOpenChange?.(!open)} room={headerWidth ? headerWidth - sideWidth - 24 : Math.min(width - 32 - sideWidth - 8, 560)} centerRoom={headerWidth ? headerWidth - 2 * sideWidth - 16 : undefined} headerWidth={headerWidth} face={face} bare={!!bare} />;
 }
 
 const CELL = 72; // widest a face's cell ever gets (its name)
@@ -91,7 +91,7 @@ function FaceCell({ f, i, count, open, size, cell, foldedLeft, openLeft, face, g
 }
 
 /** At most two faces and a "+N" circle; opened, the faces spread to the left in one row (replacing the title), each with its name. */
-function FaceGroup({ faces, size, open, onToggle, room, headerWidth, face, bare }: { bare: boolean; faces: Face[]; size: number; open: boolean; onToggle: () => void; room: number; headerWidth?: number; face: (f: Face, s: number) => React.ReactNode }) {
+function FaceGroup({ faces, size, open, onToggle, room, centerRoom, headerWidth, face, bare }: { centerRoom?: number; bare: boolean; faces: Face[]; size: number; open: boolean; onToggle: () => void; room: number; headerWidth?: number; face: (f: Face, s: number) => React.ReactNode }) {
   const th = useTheme();
   const { t } = useT();
   const [q] = useState(() => new Animated.Value(1)); // the "+N" circle
@@ -115,6 +115,9 @@ function FaceGroup({ faces, size, open, onToggle, room, headerWidth, face, bare 
     else dur(o, 0, 100, 0);
   }, [open, o]);
   const slotLeft = (k: number) => k * (size + overlap);
+  // centred in the header while it fits between the two side buttons; wider than that it sits against the right edge and grows to the left
+  const rowStart = headerWidth && count * cell <= (centerRoom ?? 0) ? groupW + 16 - headerWidth / 2 - (count * cell) / 2 : groupW + 8 - count * cell;
+  const scrollLeft = groupW + 8 - room;
   return (
     <Pressable
       accessibilityRole="button"
@@ -127,10 +130,10 @@ function FaceGroup({ faces, size, open, onToggle, room, headerWidth, face, bare 
       {faces.map((f, i) => (
         <FaceCell key={f.key} f={f} i={i} count={count} open={open} size={size} cell={cell} face={face} ghost={overflow} bare={bare}
           foldedLeft={i < shown ? slotLeft(i) : -slotLeft(shown) - 1}
-          openLeft={Math.min(headerWidth ? groupW + 16 - headerWidth / 2 - (count * cell) / 2 : groupW - count * cell, groupW + 8 - count * cell) + i * cell + (cell - size) / 2} />
+          openLeft={rowStart + i * cell + (cell - size) / 2} />
       ))}
       {overflow ? (
-        <Animated.View pointerEvents={open ? 'auto' : 'none'} style={{ position: 'absolute', top: 0, left: Math.min(headerWidth ? groupW + 16 - headerWidth / 2 - room / 2 : groupW - room, groupW + 8 - room), width: room, height: size + 22, opacity: o, zIndex: 20 }}>
+        <Animated.View pointerEvents={open ? 'auto' : 'none'} style={{ position: 'absolute', top: 0, left: scrollLeft, width: room, height: size + 22, opacity: o, zIndex: 20 }}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 2 }}>
             {faces.map((f) => (
               <View key={f.key} style={{ width: cell, alignItems: 'center', gap: 3 }}>

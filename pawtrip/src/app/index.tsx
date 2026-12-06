@@ -16,10 +16,10 @@ import { Header, Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { useToast } from '@/components/ui/Toast';
 import { AddButton, BENTO_GAP, BentoAction, BentoCard, Tile, TileHeader, bentoUnits } from '@/features/circle/Bento';
-import { PackIcon } from '@/features/packing/PackIcon';
 import { CatIcon } from '@/features/plan/CatIcon';
 import { catEmoji, dayItems, typeOfCat } from '@/features/plan/model';
 import type { CatKey } from '@/constants/theme';
+import { PackIcon } from '@/features/packing/PackIcon';
 import { WeatherIcon } from '@/features/plan/WeatherIcon';
 import { useTimeFmt } from '@/hooks/use-prefs';
 import { useLayout } from '@/hooks/use-layout';
@@ -112,40 +112,33 @@ export default function Home() {
   );
 
   const weatherTile = (
-    <Tile index={1} width={box} height={row} tone="tint" onPress={trip ? () => router.push({ pathname: '/trips/[id]/plan', params: { id: trip.id } }) : undefined} accessibilityLabel={t('home.weather')}>
+    <Tile index={1} width={wide ? 2 * box + BENTO_GAP : width} height={row} tone="tint" onPress={trip ? () => router.push({ pathname: '/trips/[id]/plan', params: { id: trip.id } }) : undefined}>
       <View style={pad}>
-        <TileHeader ink={th.onTint} title={t('home.weather')} />
+        <TileHeader ink={th.onTint} title={`${t('home.weather')} · ${t('dress.title')}`} />
         {wx ? (
-          <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <WeatherIcon icon={wx.icon} size={44} />
-            <View>
-              <Text weight={800} size={30} style={{ color: th.onTint, lineHeight: 34 }}>{tempOut(wx.hi, unit)}°</Text>
-              <Text weight={700} size={13} style={{ color: th.onTint, opacity: 0.7 }}>{tempOut(wx.lo, unit)}°</Text>
+          <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <WeatherIcon icon={wx.icon} size={44} />
+              <View>
+                <Text weight={800} size={30} style={{ color: th.onTint, lineHeight: 34 }}>{tempOut(wx.hi, unit)}°</Text>
+                <Text weight={700} size={13} style={{ color: th.onTint, opacity: 0.7 }}>{tempOut(wx.lo, unit)}°</Text>
+              </View>
             </View>
+            {dress.data ? (
+              <View style={{ flex: 1, minWidth: 0, gap: 8 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Icon name="tab-members" size={22} /><Text weight={700} size={TYPE.meta} numberOfLines={2} style={{ flex: 1, color: th.onTint }}>{dress.data.people}</Text></View>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Icon name="nav-dogs" size={22} /><Text weight={700} size={TYPE.meta} numberOfLines={2} style={{ flex: 1, color: th.onTint }}>{dress.data.dogs}</Text></View>
+              </View>
+            ) : null}
           </View>
         ) : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><WeatherIcon icon="partly" size={48} /></View>}
       </View>
     </Tile>
   );
 
-  // the dress guide for the trip (made on the plan page): people on one line, dogs on the next
-  const dressTile = (
-    <Tile index={3} width={wide ? 2 * box + BENTO_GAP : width} height={row} tone="lime" onPress={trip ? () => router.push({ pathname: '/trips/[id]/plan', params: { id: trip.id } }) : undefined} accessibilityLabel={t('dress.title')}>
-      <View style={pad}>
-        <TileHeader ink={th.onTint} title={t('dress.title')} />
-        {dress.data ? (
-          <View style={{ flex: 1, justifyContent: 'center', gap: 10 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><Icon name="tab-members" size={28} /><Text weight={700} size={TYPE.body} numberOfLines={2} style={{ flex: 1, color: th.onTint }}>{dress.data.people}</Text></View>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><Icon name="nav-dogs" size={28} /><Text weight={700} size={TYPE.body} numberOfLines={2} style={{ flex: 1, color: th.onTint }}>{dress.data.dogs}</Text></View>
-          </View>
-        ) : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="tab-plan" size={44} /></View>}
-      </View>
-    </Tile>
-  );
-
   // my household's packing list for this trip: done / all, then the categories
   const packingTile = trip && home ? (
-    <Tile index={2} width={box} height={row} tone="aqua" accessibilityLabel={t('packing.title')} onPress={() => router.push({ pathname: '/trips/[id]/packing' as '/trips/[id]/plan', params: { id: trip.id } })}>
+    <Tile index={2} width={wide ? 2 * box + BENTO_GAP : width} height={row} tone="aqua" accessibilityLabel={t('packing.title')} onPress={() => router.push({ pathname: '/trips/[id]/packing' as '/trips/[id]/plan', params: { id: trip.id } })}>
       <View style={pad}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <View style={{ flex: 1 }}><TileHeader ink={th.onTint} title={t('packing.title')} /></View>
@@ -153,7 +146,7 @@ export default function Home() {
         </View>
         {packGroups.length === 0 ? <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="mascot-ideas" size={56} /></View> : (
           <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignContent: 'center', gap: 8 }}>
-            {packGroups.slice(0, 4).map((g) => {
+            {packGroups.slice(0, 6).map((g) => {
               const d = g.items.filter((i) => i.checked).length;
               return (
                 <View key={g.category} style={{ flexDirection: 'row', gap: 6, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.6)', opacity: d === g.items.length ? 0.55 : 1 }}>
@@ -247,14 +240,15 @@ export default function Home() {
             {heroTile}
             {wide ? (
               <>
-                <View style={{ flexDirection: 'row', gap: BENTO_GAP, alignItems: 'flex-start' }}>{weatherTile}{packingTile}{scheduleTile}</View>
-                <View style={{ flexDirection: 'row', gap: BENTO_GAP, alignItems: 'flex-start' }}>{dressTile}<View style={{ flex: 1, minWidth: 0 }}>{recommendTile}</View></View>
+                <View style={{ flexDirection: 'row', gap: BENTO_GAP, alignItems: 'flex-start' }}>{weatherTile}{packingTile}</View>
+                <View style={{ flexDirection: 'row', gap: BENTO_GAP, alignItems: 'flex-start' }}>{scheduleTile}</View>
+                {recommendTile}
               </>
             ) : (
               <>
-                <View style={{ flexDirection: 'row', gap: BENTO_GAP }}>{weatherTile}{packingTile}</View>
+                {weatherTile}
+                {packingTile}
                 {scheduleTile}
-                {dressTile}
                 {recommendTile}
               </>
             )}

@@ -432,6 +432,8 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 ### 8.2 Active work (claims) — add a row when you start, delete it when you finish
 | Since | Agent | What | Files / area | Status |
 |---|---|---|---|---|
+| 2026-12-06 | Codex | Remaining relationship icons | rel-brother, sister, bestie, pal, classmate, colleague assets | In progress |
+
 
 
 
@@ -1544,8 +1546,9 @@ Generated `rel-lover`, `rel-family`, `rel-neighbor` master/UI assets, with integ
 - App: `api/packing.ts`; family page card under the interests (`features/packing/PackingCard.tsx` + `TemplateSheet.tsx`: paste or upload, edit categories/items); trip plan page box (2×1, above the dress guide, my household's list: done/all + categories); trip sub-page `trips/[id]/packing.tsx` (category cards, tick together, AI rows get "add to template", manual add, "fill the gaps"). The list is made automatically on the first visit. Route typed with a cast because typed routes are generated at dev-server start. UI not browser-verified.
 - Packing: typed items are categorised by the AI (packing-parse takes optional tripId and reuses the categories in use); the category inputs are gone from both screens. All packing rows were cleared on the user's request (2026-12-06).
 - Home: packing list tile (my household's list for the current trip) between the weather/dress tile and the schedule tile.
-- Home order now: hero 2×1; weather 1×1 + packing 1×1 (aqua); schedule 2×1; dress guide 2×1; "AI 推荐". Packing tile is aqua (butter clashed with dogs) and has a colour-zoom (`TransformKey` 'packing') on the plan page; the trip packing page is ONE aqua card with all categories (each with a `PackIcon`, `features/packing/PackIcon.tsx`, keyword→`pack-*` icon).
+- Home layout is back to the earlier one (user asked): weather+dress merged 2×1, packing list 2×1 (aqua), schedule, "AI 推荐" (renamed). Packing tile is aqua (butter clashed with dogs) and has a colour-zoom (`TransformKey` 'packing') on the plan page; the trip packing page is ONE aqua card with all categories (each with a `PackIcon`, `features/packing/PackIcon.tsx`, keyword→`pack-*` icon).
 - Packing page: header pencil (edit names, ✕ delete; uses the shared `ideaEdit` flag) and plus (sheet from below via `packingUi.ts`: item field + "仅这次 / 加入模板", sends `toTemplate`); template items show a `FamilyTag` (gold pill with the family name). New `useRenamePacked`. Category prompts ask for short names. UI not yet checked in a browser (cloud login blocks local checks).
 
 ### 2026-12-06 (Codex) — packing category icons
 Replaced the nine `pack-*` placeholder PNGs with generated paw-integrated category artwork and 1024 masters; the existing `PackIcon` mapping picks them up. Compared all nine at 28px in a standalone browser preview; the authenticated packing screen was not exercised. Claim released.
+- Packing rows (`features/packing/PackRow.tsx`): entrance 24 px/350 ms ease-out/50 ms stagger; swipe right = tick (strike-through), swipe left = not applicable (`trip_packing.skipped`, greyed, sorted last, then ticked, per category); 60 % damping, 40 % trigger, 300 ms spring back. Categories are now a fixed set (证件 衣物 洗漱 医疗 电子设备 狗狗用品 食物 户外 其他) in both functions; migration 20261206120000 mapped old rows.

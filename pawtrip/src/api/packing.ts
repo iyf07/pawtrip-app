@@ -5,7 +5,7 @@ import { supabase } from '@/lib/supabase';
 import type { DayWx } from '@/lib/weather';
 
 export type PackItem = { id: string; category: string; label: string; sort: number };
-export type TripPackItem = PackItem & { source: 'template' | 'ai' | 'manual'; checked: boolean };
+export type TripPackItem = PackItem & { source: 'template' | 'ai' | 'manual'; checked: boolean; skipped: boolean };
 
 /** Group items by category, in the order the categories first appear. */
 export function byCategory<T extends { category: string }>(items: T[]) {
@@ -33,7 +33,7 @@ export const useTripPacking = (tripId: string | undefined, familyId: string | un
     enabled: !!tripId && !!familyId,
     refetchInterval: 6000,
     queryFn: async (): Promise<TripPackItem[]> => {
-      const { data, error } = await supabase.from('trip_packing').select('id, category, label, sort, source, checked').eq('trip_id', tripId!).eq('family_id', familyId!).order('sort');
+      const { data, error } = await supabase.from('trip_packing').select('id, category, label, sort, source, checked, skipped').eq('trip_id', tripId!).eq('family_id', familyId!).order('sort');
       if (error) throw error;
       return data as TripPackItem[];
     },
@@ -80,15 +80,23 @@ export function useMakePackingList(tripId: string | undefined, familyId: string 
 export function useTogglePacked(tripId: string | undefined, familyId: string | undefined) {
   const qc = useQueryClient();
   const { userId } = useAuth();
+  // checked and "not applicable to this trip" exclude each other
   return useMutation({
-    mutationFn: async (v: { id: string; checked: boolean }) => {
-      const { error } = await supabase.from('trip_packing').update({ checked: v.checked, checked_by: v.checked ? userId : null }).eq('id', v.id);
+    mutationFn: async (v: { id: string; checked?: boolean; skipped?: boolean }) => {
+      const patch: { checked?: boolean; checked_by?: string | null; skipped?: boolean } = {};
+      if (v.checked !== undefined) { patch.checked = v.checked; patch.checked_by = v.checked ? userId : null; if (v.checked) patch.skipped = false; }
+      if (v.skipped !== undefined) { patch.skipped = v.skipped; if (v.skipped) { patch.checked = false; patch.checked_by = null; } }
+      const { error } = await supabase.from('trip_packing').update(patch).eq('id', v.id);
       if (error) throw error;
     },
     onMutate: async (v) => {
       const key = ['packing-trip', tripId, familyId];
       await qc.cancelQueries({ queryKey: key });
-      qc.setQueryData<TripPackItem[]>(key, (old) => old?.map((i) => (i.id === v.id ? { ...i, checked: v.checked } : i)));
+      qc.setQueryData<TripPackItem[]>(key, (old) => old?.map((i) => (i.id === v.id ? {
+        ...i,
+        ...(v.checked !== undefined ? { checked: v.checked, skipped: v.checked ? false : i.skipped } : null),
+        ...(v.skipped !== undefined ? { skipped: v.skipped, checked: v.skipped ? false : i.checked } : null),
+      } : i)));
     },
     onSettled: () => qc.invalidateQueries({ queryKey: ['packing-trip', tripId, familyId] }),
   });

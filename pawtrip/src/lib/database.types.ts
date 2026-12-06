@@ -969,6 +969,7 @@ export type Database = {
           family_id: string
           id: string
           label: string
+          skipped: boolean
           sort: number
           source: string
           trip_id: string
@@ -982,6 +983,7 @@ export type Database = {
           family_id: string
           id?: string
           label: string
+          skipped?: boolean
           sort?: number
           source?: string
           trip_id: string
@@ -994,6 +996,7 @@ export type Database = {
           family_id?: string
           id?: string
           label?: string
+          skipped?: boolean
           sort?: number
           source?: string
           trip_id?: string

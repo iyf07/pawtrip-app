@@ -45,6 +45,7 @@ export type NewItem = {
   check_out_end_min?: number | null;
   fit_score?: number | null;
   fit_note?: string | null;
+  source?: string | null;
   lat?: number | null;
   lon?: number | null;
 };

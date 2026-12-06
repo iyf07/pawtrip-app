@@ -146,7 +146,7 @@ export default function Home() {
     if (!trip || added.includes(s.title)) return;
     setAdded((a) => [...a, s.title]);
     try {
-      await create.mutateAsync({ trip_id: trip.id, type: typeOfCat(s.cat as CatKey), cat: s.cat, title: s.title.slice(0, 120), addr: s.place, emoji: catEmoji(s.cat), fit_score: s.score ?? null, fit_note: s.score_note ?? null });
+      await create.mutateAsync({ trip_id: trip.id, type: typeOfCat(s.cat as CatKey), cat: s.cat, title: s.title.slice(0, 120), addr: s.place, emoji: catEmoji(s.cat), fit_score: s.score ?? null, fit_note: s.score_note ?? null, source: 'ai-plan' });
       toast(t('toast.ideaSaved'));
     } catch {
       setAdded((a) => a.filter((x) => x !== s.title));

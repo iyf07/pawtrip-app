@@ -325,7 +325,7 @@ function Detail({ item }: { item: ItemView }) {
                 <Text weight={700} style={{ flex: 1, minWidth: 80 }} numberOfLines={1}>
                   {m.id === userId ? t('group.meTag', { name: m.name }) : m.name}
                 </Text>
-                {true ? (
+                {m.id === userId || trip.creator_id === userId ? (
                   <Segmented<Rsvp | ''>
                     value={r ?? ''}
                     onChange={(v) => rsvp.mutate({ itemId: item.id, rsvp: v === '' || v === r ? null : v, as: m.id })}

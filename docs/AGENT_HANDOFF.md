@@ -1435,3 +1435,7 @@ Generated happy, neutral, unhappy states using the approved brown-and-white masc
 
 ### 2026-12-05 (Codex) — dog arrangement icons
 Generated accompanying, alone and caretaker status art from mascot reference; simplified the first concepts after checking 15px badges. Alone shows a resting dog without a halo. Browser preview and TypeScript/ESLint passed. Claim released.
+
+### later 117 (Claude): sanity check
+- Fixed: the item detail showed vote controls for other members to everyone (the database only lets the leader vote for others) → back to "me, or the leader". Home picks saved as ideas now carry the AI tag (`source: 'ai-plan'`).
+- Known, not fixed: `plan_generations` is one shared daily counter for plan-trip (10), ai-ideas (15) and score-items (15), so heavy use of one eats the others; the AI plan sheet does not stop an end time before the start time on a single day; the server's 30-mile prompt rule and the app's 50-mile gate use straight-line distance; most UI changes since later 98 have never been seen in a browser (cloud `id-login` blocks localhost via CORS, so QA needs a staging origin).

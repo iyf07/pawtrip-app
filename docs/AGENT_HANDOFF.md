@@ -1491,3 +1491,6 @@ Generated and integrated four standalone icons for paddling, snow, sand and sunb
 
 ### 2026-12-05 (Codex) — dog interests and settings icon
 Removed nav-settings from LINE_ICONS so the existing colored paw gear displays consistently with navigation icons. Generated and integrated three dog-interest icons (trails, camping, treats), compared browser preview at 28/48px and nav icons at 36px; tsc and ESLint passed. Claim released.
+
+### 2026-12-05 (Codex) — settings icon replacement
+User reported settings still looked unchanged: the preceding batch only restored the existing icon's color and was not yet deployed. Generated a new colored paw-centered gear and replaced the navigation asset and master; checked the navigation preview. Claim released.

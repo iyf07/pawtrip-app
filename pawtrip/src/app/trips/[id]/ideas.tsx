@@ -58,9 +58,9 @@ export default function Ideas() {
   // filter by category and by score, and optionally sort by score (best first)
   const [cat, setCat] = useState<CatKey | null>(null);
   const [min, setMin] = useState(0);
-  const [byScore, setByScore] = useState(false);
+  const [sort, setSort] = useState<'new' | 'score' | 'name'>('new');
   const cats = useMemo(() => [...new Set(all.map((i) => i.cat))], [all]);
-  const ideas = all.filter((i) => (!cat || i.cat === cat) && (min === 0 || (i.fitScore ?? 0) >= min)).sort((a, b) => (byScore ? (b.fitScore ?? -1) - (a.fitScore ?? -1) : 0));
+  const ideas = all.filter((i) => (!cat || i.cat === cat) && (min === 0 || (i.fitScore ?? 0) >= min)).sort((a, b) => (sort === 'score' ? (b.fitScore ?? -1) - (a.fitScore ?? -1) : sort === 'name' ? a.title.localeCompare(b.title, lang === 'zh' ? 'zh' : 'en') : 0));
   const scored = all.some((i) => i.fitScore != null);
   const deleted = items.filter((i) => !isLive(i)).sort((a, b) => (b.deletedAt ?? 0) - (a.deletedAt ?? 0));
 
@@ -79,10 +79,11 @@ export default function Ideas() {
         <View ref={setCardEl} collapsable={false} style={{ marginTop: 16 }}>
           {all.length > 3 ? (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 12, alignItems: 'center' }}>
-              <Chip label={t('fit.all')} on={!cat && min === 0 && !byScore} onPress={() => { setCat(null); setMin(0); setByScore(false); }} />
+              <Chip label={t('fit.all')} on={!cat && min === 0 && sort === 'new'} onPress={() => { setCat(null); setMin(0); setSort('new'); }} />
               {cats.length > 1 ? cats.map((c) => <Chip key={c} icon={<CatIcon cat={c} size={18} />} label="" on={cat === c} onPress={() => setCat(cat === c ? null : c)} />) : null}
               {scored ? [6, 9].map((m) => <Chip key={m} label={t(m === 6 ? 'fit.6' : 'fit.9')} on={min === m} onPress={() => setMin(min === m ? 0 : m)} />) : null}
-              {scored ? <Chip icon={<Icon name="tab-members" size={18} />} label={t('ideas.sortFit')} on={byScore} onPress={() => setByScore((v) => !v)} /> : null}
+              {scored ? <Chip icon={<Icon name="tab-members" size={18} />} label={t('ideas.sortFit')} on={sort === 'score'} onPress={() => setSort(sort === 'score' ? 'new' : 'score')} /> : null}
+              <Chip label={t('ideas.sortName')} on={sort === 'name'} onPress={() => setSort(sort === 'name' ? 'new' : 'name')} />
             </ScrollView>
           ) : null}
           <BentoCard tone={tone.tone}>

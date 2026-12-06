@@ -482,6 +482,7 @@ export const en: Partial<Dict> = {
   "fit.checked": "Checked {n} entries",
   "fit.all": "All",
   "ideas.sortFit": "Sort by score",
+  "ideas.sortName": "Sort by name",
   "fit.checking": "Checking fit…",
   "ideas.ai.searching": "Searching…",
   "fit.6": "6+",

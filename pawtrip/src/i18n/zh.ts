@@ -482,6 +482,7 @@ export const zh = {
   "fit.checked": "已审核 {n} 项",
   "fit.all": "全部",
   "ideas.sortFit": "按分数排序",
+  "ideas.sortName": "按名称排序",
   "fit.checking": "正在审核匹配度…",
   "ideas.ai.searching": "正在搜索…",
   "fit.6": "6 分以上",

@@ -4,6 +4,7 @@ import { View } from 'react-native';
 
 import { useMyProfile, useSettings } from '@/api/profile';
 import { useCreateItem, useItems } from '@/api/items';
+import { useDress } from '@/api/dress';
 import { useRecommendations } from '@/api/recommend';
 import { useTrips, type TripListItem } from '@/api/trips';
 import { FitBadge } from '@/features/plan/FitBadge';
@@ -53,6 +54,7 @@ export default function Home() {
   const weather = useWeather({ id: trip?.id ?? '', lat: trip?.lat ?? null, lon: trip?.lon ?? null, tz: trip?.tz ?? 'UTC' }, days);
   const items = useItems(trip?.id, days).items;
   const wx = weather.data?.[days[dayIdx] ?? ''];
+  const dress = useDress(trip?.id);
   const unit = settings.data?.temp_unit === 'C' ? 'C' : 'F';
 
   const { col, row: phoneRow } = bentoUnits(width);
@@ -68,10 +70,21 @@ export default function Home() {
   const heroTile = trip ? (
     <Tile index={0} width={width} height={heroH} tone="lavender" onPress={() => router.push({ pathname: '/trips/[id]/plan', params: { id: trip.id } })} accessibilityLabel={trip.name}>
       <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 18, padding: 18 }}>
-        <View style={{ alignItems: 'center', minWidth: 64 }}>
-          <Text weight={800} size={52} style={{ color: th.onTint, lineHeight: 56 }}>{underway ? dayIdx + 1 : daysBetween(today, trip.start_date)}</Text>
-          <Text weight={800} size={11} style={{ color: th.onTint, letterSpacing: 1.3, textTransform: 'uppercase' }}>{underway ? t('home.dayOf', { n: days.length }) : t('home.daysTo')}</Text>
-        </View>
+        {underway ? (
+          <View style={{ alignItems: 'center', minWidth: 72 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 3 }}>
+              {t('home.dayPre') ? <Text weight={800} size={16} style={{ color: th.onTint, lineHeight: 26, marginBottom: 6 }}>{t('home.dayPre')}</Text> : null}
+              <Text weight={800} size={64} style={{ color: th.onTint, lineHeight: 68 }}>{dayIdx + 1}</Text>
+              {t('home.daySuf') ? <Text weight={800} size={16} style={{ color: th.onTint, lineHeight: 26, marginBottom: 6 }}>{t('home.daySuf')}</Text> : null}
+            </View>
+            <Text weight={700} size={TYPE.meta} style={{ color: th.onTint, opacity: 0.7 }}>{t('home.dayTotal', { n: days.length })}</Text>
+          </View>
+        ) : (
+          <View style={{ alignItems: 'center', minWidth: 64 }}>
+            <Text weight={800} size={52} style={{ color: th.onTint, lineHeight: 56 }}>{daysBetween(today, trip.start_date)}</Text>
+            <Text weight={800} size={11} style={{ color: th.onTint, letterSpacing: 1.3, textTransform: 'uppercase' }}>{t('home.daysTo')}</Text>
+          </View>
+        )}
         <View style={{ flex: 1, minWidth: 0, gap: 8 }}>
           <View style={{ gap: 2 }}>
             <Text weight={700} size={TYPE.body} numberOfLines={1} style={{ color: th.onTint }}>{datesLabel(trip.start_date, trip.end_date, locale)}</Text>
@@ -92,16 +105,24 @@ export default function Home() {
   );
 
   const weatherTile = (
-    <Tile index={1} width={box} height={row} tone="tint">
+    <Tile index={1} width={wide ? 2 * box + BENTO_GAP : width} height={row} tone="tint" onPress={trip ? () => router.push({ pathname: '/trips/[id]/plan', params: { id: trip.id } }) : undefined}>
       <View style={pad}>
-        <TileHeader ink={th.onTint} title={t('home.weather')} />
+        <TileHeader ink={th.onTint} title={`${t('home.weather')} · ${t('dress.title')}`} />
         {wx ? (
-          <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <WeatherIcon icon={wx.icon} size={44} />
-            <View>
-              <Text weight={800} size={30} style={{ color: th.onTint, lineHeight: 34 }}>{tempOut(wx.hi, unit)}°</Text>
-              <Text weight={700} size={13} style={{ color: th.onTint, opacity: 0.7 }}>{tempOut(wx.lo, unit)}°</Text>
+          <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <WeatherIcon icon={wx.icon} size={44} />
+              <View>
+                <Text weight={800} size={30} style={{ color: th.onTint, lineHeight: 34 }}>{tempOut(wx.hi, unit)}°</Text>
+                <Text weight={700} size={13} style={{ color: th.onTint, opacity: 0.7 }}>{tempOut(wx.lo, unit)}°</Text>
+              </View>
             </View>
+            {dress.data ? (
+              <View style={{ flex: 1, minWidth: 0, gap: 8 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Icon name="tab-members" size={22} /><Text weight={700} size={TYPE.meta} numberOfLines={2} style={{ flex: 1, color: th.onTint }}>{dress.data.people}</Text></View>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Icon name="nav-dogs" size={22} /><Text weight={700} size={TYPE.meta} numberOfLines={2} style={{ flex: 1, color: th.onTint }}>{dress.data.dogs}</Text></View>
+              </View>
+            ) : null}
           </View>
         ) : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><WeatherIcon icon="partly" size={48} /></View>}
       </View>
@@ -117,7 +138,7 @@ export default function Home() {
   const shown = [currentIt, nextIt].filter((x): x is (typeof timeline)[number] => !!x);
   const whenOf = (it: (typeof timeline)[number]) => `${it.day !== dayIdx || !underway ? `${datesLabel(days[it.day!], days[it.day!], locale)} ` : ''}${fmtMin(it.start!)}`;
   const scheduleTile = (
-    <Tile index={2} width={box} height={row} tone="butter" onPress={trip ? () => router.push({ pathname: '/trips/[id]/plan', params: { id: trip.id } }) : undefined} accessibilityLabel={t('home.today')}>
+    <Tile index={2} width={wide ? 2 * box + BENTO_GAP : width} height={row} tone="butter" onPress={trip ? () => router.push({ pathname: '/trips/[id]/plan', params: { id: trip.id } }) : undefined} accessibilityLabel={t('home.today')}>
       <View style={pad}>
         <TileHeader ink={th.onTint} title={t('home.today')} />
         {shown.length === 0 ? <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="mascot-day" size={72} /></View> : (
@@ -168,7 +189,7 @@ export default function Home() {
       ))}
     </BentoCard>
   ) : (
-    <Tile index={4} width={wide ? box * 2 + BENTO_GAP : width} height={Math.round(row * 0.8)} dashed accessibilityLabel={t('home.recommend')}>
+    <Tile index={4} width={width} height={Math.round(row * 0.8)} dashed accessibilityLabel={t('home.recommend')}>
       <View style={{ flex: 1, padding: 18, gap: 10 }}>
         <TileHeader title={t('home.recommend')} />
         <View style={{ flex: 1, justifyContent: 'center', gap: 8 }}>
@@ -186,13 +207,14 @@ export default function Home() {
           <>
             {heroTile}
             {wide ? (
-              <View style={{ flexDirection: 'row', gap: BENTO_GAP, alignItems: 'flex-start' }}>
-                {weatherTile}{scheduleTile}
-                <View style={{ flex: 1, minWidth: 0 }}>{recommendTile}</View>
-              </View>
+              <>
+                <View style={{ flexDirection: 'row', gap: BENTO_GAP, alignItems: 'flex-start' }}>{weatherTile}{scheduleTile}</View>
+                {recommendTile}
+              </>
             ) : (
               <>
-                <View style={{ flexDirection: 'row', gap: BENTO_GAP }}>{weatherTile}{scheduleTile}</View>
+                {weatherTile}
+                {scheduleTile}
                 {recommendTile}
               </>
             )}

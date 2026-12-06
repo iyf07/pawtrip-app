@@ -42,7 +42,7 @@ export function PlanBoxes({ width }: { width: number }) {
   const makeDress = useMakeDress(trip.id);
   const wxDays = Object.values(weather.data ?? {});
   const tried = useRef(false); // an automatic try happens once per visit, so a failure never loops
-  const makeGuide = () => { if (makeDress.isPending || wxDays.length === 0) return; makeDress.mutate({ lang, days: wxDays }, { onError: () => toast(t('common.saveFailed')) }); };
+  const makeGuide = () => { if (makeDress.isPending || wxDays.length === 0) return; makeDress.mutate({ lang, days: wxDays }, { onError: (e) => toast((e as { context?: { status?: number } }).context?.status === 429 ? t('plan.ai.err.busy') : t('common.saveFailed')) }); };
   const [ai, setAi] = useState(false);
   const [menu, setMenu] = useState(false);
   const [ask, setAsk] = useState(false);

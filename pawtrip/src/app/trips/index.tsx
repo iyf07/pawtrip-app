@@ -4,7 +4,7 @@ import { Pressable, View } from 'react-native';
 
 import { useAuth } from '@/auth/AuthProvider';
 import { useDeleteTrip, useLeaveTrip, useTrips, type TripListItem } from '@/api/trips';
-import { TripFaces } from '@/components/TripFaces';
+import { AvatarStack, DogStack } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Icon } from '@/components/ui/Icon';
@@ -58,8 +58,9 @@ export default function Trips() {
               <Text weight={800} size={TYPE.box} numberOfLines={2} style={{ color: th.onTint }}>{trip.name}</Text>
               {cityState(trip.place) ? <Text weight={700} size={TYPE.body} numberOfLines={1} style={{ color: th.onTint, opacity: 0.7 }}>{cityState(trip.place)}</Text> : null}
             </View>
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <TripFaces trip={trip} size={26} max={4} />
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 8, rowGap: 4 }}>
+              <AvatarStack size={24} max={5} people={trip.trip_members.map((m) => ({ id: m.user_id, name: m.profiles?.display_name, url: m.profiles?.avatar_url }))} />
+              <DogStack size={24} max={5} dogs={trip.trip_dogs.flatMap((d) => (d.dogs ? [{ id: d.dog_id, url: d.dogs.photo_url }] : []))} />
             </View>
           </View>
         </Tile>

@@ -1461,3 +1461,10 @@ Generated and integrated empty-interest, empty-diet and empty-discover icons, wi
 
 ### 2026-12-05 (Codex) — standalone dog activity icons
 Generated and registered four mascot-based dog interest icons (dog park, sniffing, sleeping, off-leash) and removed their reuse of preference-scale images. Off-leash art uses a fenced field; no recall claim. Reviewed 28/48px in browser, tsc and ESLint passed. Claim released.
+
+### later 121 (Claude)
+- Ideas page: pencil button next to the plus toggles select mode (replaces the old multi-select bar); delete label is "删除想法" for ideas.
+- Scoring: shared `_shared/fit.ts` scorer used by ai-ideas / plan-trip / score-items so the same entry gets the same score (`recommend` still self-scores).
+- New category `parking` (🅿️, type `transit`, migration `20261205220000_item_cat_parking.sql`, applied). Uses the emoji until an icon exists.
+- Trips list tiles: at most 5 people + 5 dogs, rest as +N (AvatarStack / DogStack).
+- Header face group: opened row is clamped so the last name never leaves the right edge (not browser-verified; cloud login blocks local verification).

@@ -99,7 +99,7 @@ export const MAX_WIDTH = COLUMN.narrow;
 export const AVATAR_COLORS = ['#F2A65A', '#8CC7B2', '#C3A6E0', '#F29C9C', '#A9C5F2', '#E8D27A'];
 
 /** Calendar / card colours per item category: [accent, tint]. */
-export type CatKey = 'outdoors' | 'food' | 'coffee' | 'sights' | 'shopping' | 'drinks' | 'fun' | 'stay' | 'transit';
+export type CatKey = 'outdoors' | 'food' | 'coffee' | 'sights' | 'shopping' | 'drinks' | 'fun' | 'stay' | 'transit' | 'parking';
 export const CAT_COLORS: Record<'light' | 'dark', Record<CatKey, { c: string; tint: string }>> = {
   light: {
     outdoors: { c: '#3E8E57', tint: '#DCEEDF' },
@@ -111,6 +111,7 @@ export const CAT_COLORS: Record<'light' | 'dark', Record<CatKey, { c: string; ti
     drinks: { c: '#9B2C4A', tint: '#F5DCE3' },
     stay: { c: '#3D7590', tint: '#CDE7F0' },
     transit: { c: '#8F806F', tint: '#ECE3D6' },
+    parking: { c: '#4A6FA5', tint: '#DCE6F4' },
   },
   dark: {
     outdoors: { c: '#6CC48A', tint: '#1F3A28' },
@@ -122,5 +123,6 @@ export const CAT_COLORS: Record<'light' | 'dark', Record<CatKey, { c: string; ti
     drinks: { c: '#E07A95', tint: '#45202B' },
     stay: { c: '#7DB6D0', tint: '#1F3E4B' },
     transit: { c: '#B3A391', tint: '#3A322A' },
+    parking: { c: '#8FB0DE', tint: '#22324A' },
   },
 };

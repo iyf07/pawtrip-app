@@ -127,10 +127,10 @@ function FaceGroup({ faces, size, open, onToggle, room, headerWidth, face, bare 
       {faces.map((f, i) => (
         <FaceCell key={f.key} f={f} i={i} count={count} open={open} size={size} cell={cell} face={face} ghost={overflow} bare={bare}
           foldedLeft={i < shown ? slotLeft(i) : -slotLeft(shown) - 1}
-          openLeft={(headerWidth ? groupW + 16 - headerWidth / 2 - (count * cell) / 2 : groupW - count * cell) + i * cell + (cell - size) / 2} />
+          openLeft={Math.min(headerWidth ? groupW + 16 - headerWidth / 2 - (count * cell) / 2 : groupW - count * cell, groupW + 8 - count * cell) + i * cell + (cell - size) / 2} />
       ))}
       {overflow ? (
-        <Animated.View pointerEvents={open ? 'auto' : 'none'} style={{ position: 'absolute', top: 0, left: headerWidth ? groupW + 16 - headerWidth / 2 - room / 2 : groupW - room, width: room, height: size + 22, opacity: o, zIndex: 20 }}>
+        <Animated.View pointerEvents={open ? 'auto' : 'none'} style={{ position: 'absolute', top: 0, left: Math.min(headerWidth ? groupW + 16 - headerWidth / 2 - room / 2 : groupW - room, groupW + 8 - room), width: room, height: size + 22, opacity: o, zIndex: 20 }}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 2 }}>
             {faces.map((f) => (
               <View key={f.key} style={{ width: cell, alignItems: 'center', gap: 3 }}>

@@ -1,4 +1,4 @@
-import { useState, type ComponentRef } from 'react';
+import { useEffect, useState, type ComponentRef } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { useSetDeleted } from '@/api/items';
@@ -22,7 +22,8 @@ import { weekdayShort } from '@/lib/dates';
 import { relTime } from '@/lib/format';
 import { useScoreItems } from '@/api/ideas';
 import { AiIdeasSheet } from '@/features/plan/AiIdeasSheet';
-import { MultiBar, SelectDot, useMulti } from '@/features/plan/Multi';
+import { setIdeaEdit, useIdeaEdit } from '@/features/plan/ideaEdit';
+import { SelectDot, useMulti } from '@/features/plan/Multi';
 import { FitBadge } from '@/features/plan/FitBadge';
 import { AiTag } from '@/features/plan/AiTag';
 import { CatIcon } from '@/features/plan/CatIcon';
@@ -40,6 +41,9 @@ export default function Ideas() {
   useTransformTarget(cardEl, 'ideas'); // the trip-coloured shape settles onto the ideas card
 
   const multi = useMulti();
+  const edit = useIdeaEdit();
+  useEffect(() => { if (!edit) multi.stop(); }, [edit]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => setIdeaEdit(false), []);
   const [aiOpen, setAiOpen] = useState(false);
   const { lang } = useT();
   const score = useScoreItems(trip.id);
@@ -61,9 +65,9 @@ export default function Ideas() {
       {!itemsLoading && !itemsError && ideas.length > 0 ? (
         <View ref={setCardEl} collapsable={false} style={{ marginTop: 16 }}>
           <BentoCard tone={tone.tone}>
-            {ideas.map((i, n) => <IdeaRow key={i.id} item={i} first={n === 0} selecting={multi.on} selected={multi.sel.includes(i.id)} onToggle={() => multi.flip(i.id)} />)}
+            {ideas.map((i, n) => <IdeaRow key={i.id} item={i} first={n === 0} selecting={edit} selected={multi.sel.includes(i.id)} onToggle={() => multi.flip(i.id)} />)}
           </BentoCard>
-          <View style={{ marginTop: 8 }}><MultiBar m={multi} count={ideas.length} /></View>
+          {edit && multi.sel.length > 0 ? <View style={{ flexDirection: 'row', marginTop: 12 }}><BentoAction danger label={`${t('item.removeIdea')} (${multi.sel.length})`} onPress={multi.remove} /></View> : null}
         </View>
       ) : null}
       {itemsLoading ? (

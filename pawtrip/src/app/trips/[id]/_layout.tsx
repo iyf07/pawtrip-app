@@ -15,6 +15,7 @@ import { AddItemSheet } from '@/features/plan/AddItemSheet';
 import { ItemDetailSheet } from '@/features/plan/ItemDetailSheet';
 import { TripProvider, useTripCtx } from '@/features/trip/TripContext';
 import { useTripTone } from '@/features/trip/tone';
+import { useIdeaEdit, setIdeaEdit } from '@/features/plan/ideaEdit';
 import { RoundButton } from '@/features/circle/Bento';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
@@ -30,7 +31,13 @@ function IdeasAdd({ status }: { status: string }) {
   const { t } = useT();
   const { addItem } = useTripCtx();
   const tone = useTripTone(status);
-  return <RoundButton tone={tone.tone} label={t('add.newIdea')} onPress={() => addItem({ origin: 'idea' })} />;
+  const edit = useIdeaEdit();
+  return (
+    <View style={{ flexDirection: 'row', gap: 8 }}>
+      <RoundButton tone={tone.tone} icon="ui-pencil" label={t('ideas.edit')} onPress={() => setIdeaEdit(!edit)} />
+      <RoundButton tone={tone.tone} label={t('add.newIdea')} onPress={() => addItem({ origin: 'idea' })} />
+    </View>
+  );
 }
 
 export default function TripLayout() {

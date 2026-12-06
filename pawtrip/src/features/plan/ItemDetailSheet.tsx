@@ -443,7 +443,7 @@ function Detail({ item }: { item: ItemView }) {
         )}
       </View>
 
-      <View style={{ flexDirection: 'row', marginTop: 12 }}><BentoAction danger label={t('item.remove')} onPress={remove} /></View>
+      <View style={{ flexDirection: 'row', marginTop: 12 }}><BentoAction danger label={t(item.confirmed ? 'item.remove' : 'item.removeIdea')} onPress={remove} /></View>
     </View>
   );
 }

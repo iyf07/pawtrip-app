@@ -19,9 +19,10 @@ export const ITEM_CATS: [CatKey, string][] = [
   ['fun', '🎉'],
   ['stay', '🏨'],
   ['transit', '🚗'],
+  ['parking', '🅿️'],
 ];
 export const catEmoji = (c: string) => ITEM_CATS.find((x) => x[0] === c)?.[1] ?? '📍';
-export const typeOfCat = (c: CatKey): ItemType => (c === 'stay' ? 'stay' : c === 'transit' ? 'transit' : c === 'food' || c === 'coffee' ? 'food' : 'activity');
+export const typeOfCat = (c: CatKey): ItemType => (c === 'stay' ? 'stay' : c === 'transit' || c === 'parking' ? 'transit' : c === 'food' || c === 'coffee' ? 'food' : 'activity');
 
 export const DOG_MODES: DogMode[] = ['with', 'sitter', 'alone', 'tbd'];
 export const DOG_MODE_ICON: Record<DogMode, string> = { with: '🐾', sitter: '🤝', alone: '🏠', tbd: '?' };

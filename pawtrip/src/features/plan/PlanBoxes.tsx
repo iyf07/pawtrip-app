@@ -10,7 +10,7 @@ import { Icon } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
 import { ConfirmSheet, Sheet } from '@/components/ui/Sheet';
 import { useToast } from '@/components/ui/Toast';
-import { BENTO_GAP, BentoAction, bentoUnits, Tile, TileHeader } from '@/features/circle/Bento';
+import { BENTO_GAP, BENTO_RADIUS, BentoAction, bentoUnits, Tile, TileHeader } from '@/features/circle/Bento';
 import { useTripCtx } from '@/features/trip/TripContext';
 import { useTripTone } from '@/features/trip/tone';
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -70,13 +70,15 @@ export function PlanBoxes({ width }: { width: number }) {
       <TransformBox tkey="map" color={th.softMint} width={w} height={h}>
         {(open) => (
           <Tile index={1} width={w} height={h} tone="mint" accessibilityLabel={t('tab.map')} onPress={() => open(() => go('map'))}>
-            <View style={pad}>
-              <TileHeader ink={th.onTint} title={t('tab.map')} />
-              {hasMap ? (
-                <View pointerEvents="none" style={{ flex: 1, borderRadius: 14, overflow: 'hidden', position: 'relative' }}>
-                  <TripMap mini pins={pins.filter((p) => p.kind !== 'idea')} line={line} center={center} dark={dark} onPin={() => {}} height="100%" />
-                </View>
-              ) : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="pin-stop" size={44} /></View>}
+            {hasMap ? (
+              <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, overflow: 'hidden', borderRadius: BENTO_RADIUS }}>
+                <TripMap mini pins={pins.filter((p) => p.kind !== 'idea')} line={line} center={center} dark={dark} onPin={() => {}} height="100%" />
+              </View>
+            ) : <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}><Icon name="pin-stop" size={44} /></View>}
+            <View style={{ padding: 14 }}>
+              <View style={{ alignSelf: 'flex-start', maxWidth: '100%', borderRadius: 12, paddingHorizontal: 10, backgroundColor: hasMap ? th.card : 'transparent' }}>
+                <TileHeader ink={th.onTint} title={t('tab.map')} />
+              </View>
             </View>
           </Tile>
         )}

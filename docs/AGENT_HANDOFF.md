@@ -1505,3 +1505,4 @@ User reported settings still looked unchanged: the preceding batch only restored
 
 ### 2026-12-05 (Codex) — settings color and parking icon
 Changed the settings paw pad from purple to cream per user request. Added `cat-parking` for CatIcon category displays; timeline and AI surfaces that explicitly render category emoji still do so. Checked standalone browser preview. Claim released.
+- Plan map box: the mini map is the whole tile background; only the 'Map' title sits top-left on a small card-coloured pill.

@@ -21,7 +21,6 @@ const MOVE_MS = 450;
  * width counts, and then the list re-sorts). `enabled={false}` is the plain row (edit mode).
  */
 export function PackRow({ index, enabled = true, dim = 1, onRight, onLeft, children }: { index: number; enabled?: boolean; /** target opacity of the line (ticked / not applicable fade, slowly) */ dim?: number; onRight: () => void; onLeft: () => void; children: ReactNode }) {
-  const th = useTheme();
   const [enter] = useState(() => new Animated.Value(0));
   useEffect(() => {
     const a = Animated.timing(enter, { toValue: 1, duration: IN_MS, delay: Math.min(index, 40) * IN_STEP, easing: Easing.out(Easing.cubic), useNativeDriver: Platform.OS !== 'web' });

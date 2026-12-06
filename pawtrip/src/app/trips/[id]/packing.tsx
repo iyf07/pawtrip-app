@@ -113,7 +113,7 @@ export default function Packing() {
                       <>
                         <Pressable onPress={() => toggle.mutate({ id: i.id, checked: !i.checked })} accessibilityRole="checkbox" accessibilityState={{ checked: i.checked }} accessibilityLabel={i.label} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                           {i.source === 'ai' ? <AiTag /> : i.source === 'template' ? <FamilyTag name={home.name} /> : null}
-                          <PackLabel label={i.label} struck={i.checked || i.skipped} />
+                          <PackLabel label={i.label} struck={i.checked} />
                         </Pressable>
                         {i.source === 'ai' && !inTemplate.has(`${i.category}|${i.label}`.toLowerCase()) ? <Chip label={t('packing.toTemplate')} onPress={() => toTemplate.mutate({ category: i.category, label: i.label }, { onError: () => toast(t('common.saveFailed')) })} /> : null}
                       </>

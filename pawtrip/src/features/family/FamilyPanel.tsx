@@ -23,6 +23,7 @@ import { ExpandBlock } from '@/components/ExpandCard';
 import { normalizeInterests } from '@/constants/options';
 import { TransformBox, isTransforming, setContainerTransformTarget } from '@/lib/container-transform';
 import { BENTO_GAP, BentoAction, BentoCard, BentoColumns } from '@/features/circle/Bento';
+import { PackingCard } from '@/features/packing/PackingCard';
 import { dogColor } from '@/features/circle/dogColor';
 import { Avatar, DogAvatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
@@ -187,7 +188,7 @@ export function FamilyPanel({ editMode, familyId, onCreated, onLeft }: { editMod
           </BentoCard>
           </View>
         </>}
-        right={<FamilyInterests index={1} from={2} members={state.members} family={state.family.kind === 'family'} />}
+        right={<View style={{ gap: BENTO_GAP }}><FamilyInterests index={1} from={2} members={state.members} family={state.family.kind === 'family'} />{state.family.kind === 'family' ? <PackingCard index={2} familyId={state.family.id} /> : null}</View>}
       />
       {/* the last thing on the page, the same red tile for everyone: members leave, the admin disbands */}
       <View style={{ flexDirection: 'row' }}>

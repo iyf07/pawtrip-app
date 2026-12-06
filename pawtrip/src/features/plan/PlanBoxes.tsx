@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, ScrollView, View } from 'react-native';
 
 import { useDress, useMakeDress } from '@/api/dress';
+import { useFamily } from '@/api/family';
+import { byCategory, useTripPacking } from '@/api/packing';
 import { useRemoveAi } from '@/api/items';
 import { useScoreItems } from '@/api/ideas';
 import { TripMap } from '@/components/TripMap';
@@ -39,6 +41,10 @@ export function PlanBoxes({ width }: { width: number }) {
   const { days } = useTripCtx();
   const weather = useWeather(trip, days);
   const dress = useDress(trip.id);
+  const home = useFamily().data?.home ?? null;
+  const packing = useTripPacking(trip.id, home?.id);
+  const packGroups = byCategory(packing.data ?? []);
+  const packDone = (packing.data ?? []).filter((i) => i.checked).length;
   const makeDress = useMakeDress(trip.id);
   const wxDays = Object.values(weather.data ?? {});
   const tried = useRef(false); // an automatic try happens once per visit, so a failure never loops
@@ -120,8 +126,32 @@ export function PlanBoxes({ width }: { width: number }) {
           </Tile>
         )}
       </TransformBox>
+      {/* packing list: 2×1, my family's list for this trip (done / all, then the categories) */}
+      {home ? (
+        <Tile index={3} width={2 * w + BENTO_GAP} height={h} tone="butter" accessibilityLabel={t('packing.title')} onPress={() => router.navigate({ pathname: '/trips/[id]/packing' as '/trips/[id]/plan', params: { id: trip.id } })}>
+          <View style={pad}>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <View style={{ flex: 1 }}><TileHeader ink={th.onTint} title={t('packing.title')} /></View>
+              {packing.data && packing.data.length > 0 ? <Text weight={800} size={TYPE.body} style={{ color: th.onTint }}>{packDone}/{packing.data.length}</Text> : null}
+            </View>
+            {packGroups.length === 0 ? <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="mascot-ideas" size={56} /></View> : (
+              <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignContent: 'center', gap: 8 }}>
+                {packGroups.slice(0, 6).map((g) => {
+                  const d = g.items.filter((i) => i.checked).length;
+                  return (
+                    <View key={g.category} style={{ flexDirection: 'row', gap: 6, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.6)', opacity: d === g.items.length ? 0.55 : 1 }}>
+                      <Text weight={700} size={TYPE.meta} style={{ color: th.onTint }}>{g.category}</Text>
+                      <Text weight={800} size={TYPE.meta} style={{ color: th.onTint }}>{d}/{g.items.length}</Text>
+                    </View>
+                  );
+                })}
+              </View>
+            )}
+          </View>
+        </Tile>
+      ) : null}
       {/* dress guide: 2×1, what the people (row one) and the dogs (row two) should wear and bring for the forecast; tap to make it */}
-      <Tile index={3} width={2 * w + BENTO_GAP} height={h} tone="lime" accessibilityLabel={t('dress.title')} onPress={dress.data ? undefined : makeGuide}>
+      <Tile index={4} width={2 * w + BENTO_GAP} height={h} tone="lime" accessibilityLabel={t('dress.title')} onPress={dress.data ? undefined : makeGuide}>
         <View style={pad}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <View style={{ flex: 1 }}><TileHeader ink={th.onTint} title={t('dress.title')} /></View>
@@ -136,7 +166,7 @@ export function PlanBoxes({ width }: { width: number }) {
         </View>
       </Tile>
       {/* AI assistant: 2×1, opens the three AI actions */}
-      <Tile index={4} width={2 * w + BENTO_GAP} height={h} tone="peach" accessibilityLabel={t('ai.assistant')} onPress={() => setMenu(true)}>
+      <Tile index={5} width={2 * w + BENTO_GAP} height={h} tone="peach" accessibilityLabel={t('ai.assistant')} onPress={() => setMenu(true)}>
         <View style={pad}>
           <TileHeader ink={th.onTint} title={t('ai.assistant')} />
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="tab-plan" size={44} /></View>

@@ -339,6 +339,42 @@ export type Database = {
           },
         ]
       }
+      family_packing: {
+        Row: {
+          category: string
+          created_at: string
+          family_id: string
+          id: string
+          label: string
+          sort: number
+        }
+        ComputedFields: never
+        Insert: {
+          category: string
+          created_at?: string
+          family_id: string
+          id?: string
+          label: string
+          sort?: number
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          family_id?: string
+          id?: string
+          label?: string
+          sort?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "family_packing_family_id_fkey"
+            columns: ["family_id"]
+            isOneToOne: false
+            referencedRelation: "families"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       feedback: {
         Row: {
           app_version: string | null
@@ -614,20 +650,20 @@ export type Database = {
           created_at: string
           id: number
           requested_by: string | null
-          trip_id: string
+          trip_id: string | null
         }
         ComputedFields: never
         Insert: {
           created_at?: string
           id?: never
           requested_by?: string | null
-          trip_id: string
+          trip_id?: string | null
         }
         Update: {
           created_at?: string
           id?: never
           requested_by?: string | null
-          trip_id?: string
+          trip_id?: string | null
         }
         Relationships: [
           {
@@ -924,6 +960,68 @@ export type Database = {
           },
         ]
       }
+      trip_packing: {
+        Row: {
+          category: string
+          checked: boolean
+          checked_by: string | null
+          created_at: string
+          family_id: string
+          id: string
+          label: string
+          sort: number
+          source: string
+          trip_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          category: string
+          checked?: boolean
+          checked_by?: string | null
+          created_at?: string
+          family_id: string
+          id?: string
+          label: string
+          sort?: number
+          source?: string
+          trip_id: string
+        }
+        Update: {
+          category?: string
+          checked?: boolean
+          checked_by?: string | null
+          created_at?: string
+          family_id?: string
+          id?: string
+          label?: string
+          sort?: number
+          source?: string
+          trip_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trip_packing_checked_by_fkey"
+            columns: ["checked_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trip_packing_family_id_fkey"
+            columns: ["family_id"]
+            isOneToOne: false
+            referencedRelation: "families"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trip_packing_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "trips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       trip_recommendations: {
         Row: {
           created_at: string
@@ -1132,6 +1230,7 @@ export type Database = {
       is_buddy_of: { Args: { uid: string }; Returns: boolean }
       is_dog_family_admin: { Args: { fid: string }; Returns: boolean }
       is_dog_family_member: { Args: { fid: string }; Returns: boolean }
+      is_family_accepted: { Args: { fid: string }; Returns: boolean }
       is_family_editor: { Args: { uid: string }; Returns: boolean }
       is_family_mate: { Args: { uid: string }; Returns: boolean }
       is_family_visible: { Args: { fid: string }; Returns: boolean }

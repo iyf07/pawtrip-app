@@ -56,7 +56,7 @@ export default function TripLayout() {
   useEffect(() => { setIdeaEdit(false); }, [last]); // each page starts with the title and out of select mode
 
   // the long label would squeeze the trip name on a phone
-  const back = <BackButton label={t(medium ? 'nav.backTrips' : 'nav.backTripsShort')} onPress={() => (section === 'trip' ? runContainerReturn('trip', goBack) : runContainerReturn(section, () => router.navigate({ pathname: '/trips/[id]/plan', params: { id } })))} />;
+  const back = <BackButton label={t(medium ? 'nav.backTrips' : 'nav.backTripsShort')} onPress={() => (last === 'packing' ? router.navigate({ pathname: '/trips/[id]/plan', params: { id } }) : section === 'trip' ? runContainerReturn('trip', goBack) : runContainerReturn(section, () => router.navigate({ pathname: '/trips/[id]/plan', params: { id } })))} />;
 
   if (q.isPending) {
     return (
@@ -94,7 +94,7 @@ export default function TripLayout() {
             bottomPad={4}
             left={back}
             sideWidth={wide ? 144 : 68}
-            center={<HeaderTitle trip={trip} title={t(last === 'map' ? 'tab.map' : last === 'ideas' ? 'tab.ideas' : last === 'group' ? 'tab.group' : 'shell.trips')} lines={[`${trip.name} · ${datesLabel(trip.start_date, trip.end_date, locale)}`, ...(cityState(trip.place) ? [cityState(trip.place)] : [])]} open={facesPage === last} onToggle={() => setFacesPage((p) => (p === last ? undefined : last))} accessibilityLabel={trip.name} />}
+            center={<HeaderTitle trip={trip} title={t(last === 'map' ? 'tab.map' : last === 'ideas' ? 'tab.ideas' : last === 'group' ? 'tab.group' : last === 'packing' ? 'packing.title' : 'shell.trips')} lines={[`${trip.name} · ${datesLabel(trip.start_date, trip.end_date, locale)}`, ...(cityState(trip.place) ? [cityState(trip.place)] : [])]} open={facesPage === last} onToggle={() => setFacesPage((p) => (p === last ? undefined : last))} accessibilityLabel={trip.name} />}
             right={last === 'plan' || last === 'ideas' ? <IdeasAdd status={trip.status} /> : undefined}
           />
         }>
@@ -104,6 +104,7 @@ export default function TripLayout() {
           <Tabs.Screen name="map" />
           <Tabs.Screen name="ideas" />
           <Tabs.Screen name="group" />
+          <Tabs.Screen name="packing" />
         </Tabs>
         </View>
         <ItemDetailSheet />

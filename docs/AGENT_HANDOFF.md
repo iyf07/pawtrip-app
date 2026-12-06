@@ -432,6 +432,8 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 ### 8.2 Active work (claims) — add a row when you start, delete it when you finish
 | Since | Agent | What | Files / area | Status |
 |---|---|---|---|---|
+| 2026-12-06 | Codex | Five-level departure scale icons | scale-morning-1 through 5 masters and assets | In progress |
+
 
 
 

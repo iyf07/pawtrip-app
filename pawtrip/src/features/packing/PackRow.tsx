@@ -68,14 +68,10 @@ export function PackRow({ index, enabled = true, dim = 1, onRight, onLeft, child
   const glideStyle = { transform: [{ translateY: glide }] };
   if (!enabled) return <Animated.View style={rise}><Animated.View style={glideStyle} onLayout={(e) => moved(e.nativeEvent.layout.y)}>{body}</Animated.View></Animated.View>;
   const measure = (w: number) => { ctl.setW(w); setRowW(w); };
-  const right = x.interpolate({ inputRange: [0, 80], outputRange: [0, 1], extrapolate: 'clamp' });
-  const left = x.interpolate({ inputRange: [-80, 0], outputRange: [1, 0], extrapolate: 'clamp' });
   return (
     <Animated.View style={rise}>
       <Animated.View style={glideStyle} onLayout={(e) => moved(e.nativeEvent.layout.y)}>
       <View onLayout={(e) => measure(e.nativeEvent.layout.width)} style={{ borderRadius: 14, overflow: 'hidden' }}>
-        <Animated.View pointerEvents="none" style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: '50%', backgroundColor: th.softMint, opacity: right }} />
-        <Animated.View pointerEvents="none" style={{ position: 'absolute', top: 0, bottom: 0, right: 0, width: '50%', backgroundColor: th.line, opacity: left }} />
         <Animated.View {...ctl.pan.panHandlers} style={[{ transform: [{ translateX: x }] }, Platform.OS === 'web' ? ({ touchAction: 'pan-y' } as object) : null]}><DragContext.Provider value={{ x, w: rowW }}>{body}</DragContext.Provider></Animated.View>
       </View>
       </Animated.View>

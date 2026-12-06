@@ -12,7 +12,6 @@ type Source = {
   trip_dogs: { dog_id: string; dogs: { photo_url: string | null; name?: string } | null }[];
 };
 
-const H = 66; // the title block and the face row share this height
 const FACE = 34;
 
 /** One piece that rises in from below and leaves upward; `delay` staggers the pieces. */
@@ -42,6 +41,7 @@ export function HeaderTitle({ trip, title, lines, open, onToggle, accessibilityL
   const { wide } = useLayout();
   const { t } = useT();
   const [w, setW] = useState(0);
+  const H = (wide ? 44 : 40) + lines.length * 19 + 6; // room for the title and every line under it, none cut off
   const faces = [
     ...trip.trip_members.map((m) => ({ key: `p-${m.user_id}`, name: m.profiles?.display_name ?? '', person: { id: m.user_id, url: m.profiles?.avatar_url } })),
     ...trip.trip_dogs.flatMap((d) => (d.dogs ? [{ key: `d-${d.dog_id}`, name: d.dogs.name ?? '', dogUrl: d.dogs.photo_url }] : [])),

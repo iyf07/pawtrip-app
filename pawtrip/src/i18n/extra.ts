@@ -405,7 +405,7 @@ export const zhExtra = {
   'home.dayOf': '第几天 · 共 {n} 天',
   'home.daysTo': '天后出发',
   'home.weather': '天气',
-  'home.today': '当前与下一个',
+  'home.today': '事项',
   'home.recommend': '推荐',
   'home.recommendRefresh': '换一批',
   'shell.home': '主页',

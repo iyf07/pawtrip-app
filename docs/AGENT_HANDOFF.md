@@ -214,6 +214,8 @@ All icons are to be redone/checked against `docs/icon-style-rules.md` (rules 1â€
 
 ## 6. State of the project (update whenever it changes)
 
+- 2026-12-05: Refreshed market, museum, workshop and amusement interest icons with integrated paws. Five-level scales remain paused.
+
 - 2026-12-05: Refreshed hiking, camping, beaches and wildlife interest icons with integrated paws; selected lake icon unchanged. Five-level scales remain paused.
 
 - 2026-12-05: Refreshed map stop, stay and idea pins with integrated paws. Stop uses a blank cream circle for its numbered overlay and adjusted vertical alignment in TripMap.web; five-level scale work remains paused.
@@ -421,7 +423,6 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 
 
 
-| 2026-12-05 | Codex | Activity interest icons | int-markets, int-museums, int-workshops, int-amusement assets and docs | In progress |
 
 ### 8.3 Rules
 - **Pull before you start, push small and often**; if `git push` is rejected, rebase and re-check, never force-push.
@@ -1397,3 +1398,6 @@ Regenerated hiking, camping, beaches and wildlife individually, checked alongsid
 
 ### later 112 (Claude)
 - Trip lists (home hero card, desktop sidebar trip rows): up to 5 people and 5 dogs, the rest as a "+N" bubble (`AvatarStack` now ends with `MoreBubble`; new `DogStack`). The AI plan function `plan-trip` now accepts any trip member (was leader only). Not seen in the browser.
+
+### 2026-12-05 (Codex) â€” activity interest icons
+Generated market, museum, workshop and amusement icons individually using existing references, and reviewed at 24/48px in browser. TypeScript and ESLint passed. Claim released.

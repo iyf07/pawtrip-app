@@ -819,3 +819,6 @@ Halal and kosher: `exec-46599a95-cfe7-4e3d-a874-aa3700c1e8c3.png`, `exec-85ae9f5
 
 ### 2026-12-05 — Outdoor interests
 `int-hiking`, `int-camping`, `int-beaches`, `int-wildlife`: generated separately with cocoa outline, muted natural colors and paw integrated into boot tread, tent entrance, sand or grass. Original files in `~/.codex/generated_images/01a1e05e-fe0c-76b2-a836-a350c627f44b/`: `exec-455d3577-2790-4246-92f4-8ef1d3efd72e.png`, `exec-47ae9a11-8691-4a0c-9af5-e06548bea5cb.png`, `exec-c0fa0d92-3b96-4ee1-8b91-134c7f818b84.png`, `exec-4cb2d110-f758-463b-b203-6eec4b8d609c.png`. 1024px masters and 512px UI assets. Lake unchanged.
+
+### 2026-12-05 — Activity interests
+`int-markets`, `int-museums`, `int-workshops`, `int-amusement`: generated separately with cocoa outline, muted natural colors and paw integrated into stall, window, pottery and wheel hub. Original files in `~/.codex/generated_images/01a1e05e-fe0c-76b2-a836-a350c627f44b/`: `exec-50f3dfe6-0ca8-4111-9012-bfc9cb975f87.png`, `exec-6a6fd9e8-5f61-4153-8c41-17bee25ab180.png`, `exec-51890210-80d2-4882-b645-bee21b5f9024.png`, `exec-dd3bce77-12a7-404e-868b-b84eacb91bd0.png`. 1024px masters and 512px UI assets.

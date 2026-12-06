@@ -22,6 +22,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { TYPE } from '@/constants/type';
 import { useT } from '@/i18n';
 import { useWeather } from '@/lib/weather';
+import { PackIcon } from '@/features/packing/PackIcon';
 import { TransformBox } from '@/lib/container-transform';
 
 import { PlanAISheet } from './PlanAISheet';
@@ -128,7 +129,8 @@ export function PlanBoxes({ width }: { width: number }) {
       </TransformBox>
       {/* packing list: 2×1, my family's list for this trip (done / all, then the categories) */}
       {home ? (
-        <Tile index={3} width={2 * w + BENTO_GAP} height={h} tone="butter" accessibilityLabel={t('packing.title')} onPress={() => router.navigate({ pathname: '/trips/[id]/packing' as '/trips/[id]/plan', params: { id: trip.id } })}>
+        <TransformBox tkey="packing" color={th.aqua} width={2 * w + BENTO_GAP} height={h}>{(open) => (
+        <Tile index={3} width={2 * w + BENTO_GAP} height={h} tone="aqua" accessibilityLabel={t('packing.title')} onPress={() => open(() => router.navigate({ pathname: '/trips/[id]/packing' as '/trips/[id]/plan', params: { id: trip.id } }))}>
           <View style={pad}>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <View style={{ flex: 1 }}><TileHeader ink={th.onTint} title={t('packing.title')} /></View>
@@ -140,7 +142,7 @@ export function PlanBoxes({ width }: { width: number }) {
                   const d = g.items.filter((i) => i.checked).length;
                   return (
                     <View key={g.category} style={{ flexDirection: 'row', gap: 6, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.6)', opacity: d === g.items.length ? 0.55 : 1 }}>
-                      <Text weight={700} size={TYPE.meta} style={{ color: th.onTint }}>{g.category}</Text>
+                      <PackIcon category={g.category} size={16} /><Text weight={700} size={TYPE.meta} style={{ color: th.onTint }}>{g.category}</Text>
                       <Text weight={800} size={TYPE.meta} style={{ color: th.onTint }}>{d}/{g.items.length}</Text>
                     </View>
                   );
@@ -149,6 +151,7 @@ export function PlanBoxes({ width }: { width: number }) {
             )}
           </View>
         </Tile>
+        )}</TransformBox>
       ) : null}
       {/* dress guide: 2×1, what the people (row one) and the dogs (row two) should wear and bring for the forecast; tap to make it */}
       <Tile index={4} width={2 * w + BENTO_GAP} height={h} tone="lime" accessibilityLabel={t('dress.title')} onPress={dress.data ? undefined : makeGuide}>

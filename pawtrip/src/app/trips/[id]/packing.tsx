@@ -1,21 +1,27 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { useFamily } from '@/api/family';
-import { byCategory, useAddTemplate, useFamilyPacking, useMakePackingList, useParsePacking, useRemovePacked, useTogglePacked, useTripPacking } from '@/api/packing';
+import { byCategory, useAddTemplate, useFamilyPacking, useMakePackingList, useParsePacking, useRemovePacked, useRenamePacked, useTogglePacked, useTripPacking } from '@/api/packing';
 import { Button } from '@/components/ui/Button';
-import { Chip } from '@/components/ui/Chip';
+import { Chip, Segmented } from '@/components/ui/Chip';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Field } from '@/components/ui/Field';
+import { Sheet } from '@/components/ui/Sheet';
 import { PageSkeleton } from '@/components/ui/Skeleton';
 import { Text } from '@/components/ui/Text';
 import { useToast } from '@/components/ui/Toast';
 import { BentoCard } from '@/features/circle/Bento';
+import { FamilyTag } from '@/features/packing/FamilyTag';
+import { PackIcon } from '@/features/packing/PackIcon';
+import { setPackingAdd, usePackingAdd } from '@/features/packing/packingUi';
+import { useIdeaEdit } from '@/features/plan/ideaEdit';
 import { AiTag } from '@/features/plan/AiTag';
 import { SelectDot } from '@/features/plan/Multi';
 import { TabBody, useTripCtx } from '@/features/trip/TripContext';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
+import { useTransformTarget } from '@/lib/container-transform';
 import { useWeather } from '@/lib/weather';
 
 /** A trip's packing list for my family: the family's template plus what the AI found missing, grouped by category; the whole family ticks things off together. */
@@ -35,7 +41,14 @@ export default function Packing() {
   const toTemplate = useAddTemplate(home?.id);
   const weather = useWeather(trip, days);
   const wxDays = Object.values(weather.data ?? {});
+  const rename = useRenamePacked();
+  const edit = useIdeaEdit();
+  const adding = usePackingAdd();
   const [label, setLabel] = useState('');
+  const [scope, setScope] = useState<'once' | 'tpl'>('once');
+  const [cardEl, setCardEl] = useState<ComponentRef<typeof View> | null>(null);
+  useTransformTarget(cardEl, 'packing'); // the aqua shape settles onto the list card
+  useEffect(() => () => setPackingAdd(false), []);
   const tried = useRef(false);
   const groups = byCategory(list.data ?? []);
   const inTemplate = new Set((template.data ?? []).map((i) => `${i.category}|${i.label}`.toLowerCase()));
@@ -53,37 +66,57 @@ export default function Packing() {
   if (!home) return <TabBody max={720}><EmptyState icon="nav-family" title={t('family.emptyF')} /></TabBody>;
   const add = () => {
     const l = label.trim();
-    if (l) addOne.mutate({ lang, text: l }, { onSuccess: () => setLabel(''), onError: failed }); // the AI picks the category
+    if (l) addOne.mutate({ lang, text: l, toTemplate: scope === 'tpl' }, { onSuccess: () => { setLabel(''); setPackingAdd(false); }, onError: failed }); // the AI picks the category
   };
   return (
     <TabBody max={720}>
-      <View style={{ marginTop: 16, gap: 12 }}>
-        {groups.map((g, gi) => {
-          const done = g.items.filter((i) => i.checked).length;
-          return (
-            <BentoCard key={g.category} index={gi} title={`${g.category} · ${done}/${g.items.length}`}>
-              {g.items.map((i) => (
-                <View key={i.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 40 }}>
-                  <Pressable onPress={() => toggle.mutate({ id: i.id, checked: !i.checked })} accessibilityRole="checkbox" accessibilityState={{ checked: i.checked }} accessibilityLabel={i.label} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, opacity: i.checked ? 0.5 : 1 }}>
-                    <SelectDot on={i.checked} />
-                    {i.source === 'ai' ? <AiTag /> : null}
-                    <Text weight={700} numberOfLines={2} style={{ flex: 1, textDecorationLine: i.checked ? 'line-through' : 'none' }}>{i.label}</Text>
-                  </Pressable>
-                  {i.source === 'ai' && !inTemplate.has(`${i.category}|${i.label}`.toLowerCase()) ? <Chip label={t('packing.toTemplate')} onPress={() => toTemplate.mutate({ category: i.category, label: i.label }, { onError: () => toast(t('common.saveFailed')) })} /> : null}
-                  <Pressable onPress={() => removeOne.mutate(i.id)} accessibilityRole="button" accessibilityLabel={`${t('item.remove')} ${i.label}`} hitSlop={8} style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' }}>
-                    <Text plain weight={800} size={13} color="muted">✕</Text>
-                  </Pressable>
+      <View ref={setCardEl} collapsable={false} style={{ marginTop: 16 }}>
+        <BentoCard tone="aqua" style={{ gap: 14 }}>
+          {groups.map((g) => {
+            const done = g.items.filter((i) => i.checked).length;
+            return (
+              <View key={g.category} style={{ gap: 2 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 36 }}>
+                  <PackIcon category={g.category} size={26} />
+                  <Text weight={800} size={16} numberOfLines={1} style={{ flex: 1, color: th.onTint }}>{g.category}</Text>
+                  <Text weight={800} size={14} style={{ color: th.onTint }}>{done}/{g.items.length}</Text>
                 </View>
-              ))}
-            </BentoCard>
-          );
-        })}
-        <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
-          <View style={{ flex: 1 }}><Field value={label} onChangeText={setLabel} placeholder={t('packing.item')} maxLength={80} accessibilityLabel={t('packing.item')} onSubmitEditing={add} /></View>
-          <Button label="+" disabled={!label.trim()} loading={addOne.isPending} onPress={add} />
-        </View>
-        <Button label={t('packing.fill')} block variant="text" loading={make.isPending} disabled={wxDays.length === 0} onPress={fill} />
+                {g.items.map((i) => (
+                  <View key={i.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 40 }}>
+                    {edit ? (
+                      <>
+                        {i.source === 'template' ? <FamilyTag name={home.name} /> : null}
+                        <View style={{ flex: 1 }}>
+                          <Field defaultValue={i.label} maxLength={80} accessibilityLabel={i.label} onEndEditing={(e) => { const v = e.nativeEvent.text.trim(); if (v && v !== i.label) rename.mutate({ id: i.id, label: v }, { onError: () => toast(t('common.saveFailed')) }); }} />
+                        </View>
+                        <Pressable onPress={() => removeOne.mutate(i.id)} accessibilityRole="button" accessibilityLabel={`${t('item.remove')} ${i.label}`} hitSlop={8} style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' }}>
+                          <Text plain weight={800} size={13} color="muted">✕</Text>
+                        </Pressable>
+                      </>
+                    ) : (
+                      <>
+                        <Pressable onPress={() => toggle.mutate({ id: i.id, checked: !i.checked })} accessibilityRole="checkbox" accessibilityState={{ checked: i.checked }} accessibilityLabel={i.label} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, opacity: i.checked ? 0.5 : 1 }}>
+                          <SelectDot on={i.checked} />
+                          {i.source === 'ai' ? <AiTag /> : i.source === 'template' ? <FamilyTag name={home.name} /> : null}
+                          <Text weight={700} numberOfLines={2} style={{ flexShrink: 1, textDecorationLine: i.checked ? 'line-through' : 'none' }}>{i.label}</Text>
+                        </Pressable>
+                        {i.source === 'ai' && !inTemplate.has(`${i.category}|${i.label}`.toLowerCase()) ? <Chip label={t('packing.toTemplate')} onPress={() => toTemplate.mutate({ category: i.category, label: i.label }, { onError: () => toast(t('common.saveFailed')) })} /> : null}
+                      </>
+                    )}
+                  </View>
+                ))}
+              </View>
+            );
+          })}
+        </BentoCard>
       </View>
+      <Button label={t('packing.fill')} block variant="text" loading={make.isPending} disabled={wxDays.length === 0} onPress={fill} style={{ marginTop: 12 }} />
+      <Sheet visible={adding} onClose={() => setPackingAdd(false)} footer={<View style={{ paddingHorizontal: 16, paddingBottom: 16 }}><Button label={t('packing.add')} block disabled={!label.trim()} loading={addOne.isPending} onPress={add} /></View>}>
+        <View style={{ gap: 14, marginTop: 4 }}>
+          <Field value={label} onChangeText={setLabel} placeholder={t('packing.item')} maxLength={80} autoFocus accessibilityLabel={t('packing.item')} onSubmitEditing={add} />
+          <Segmented value={scope} onChange={setScope} options={[{ value: 'once', label: t('packing.once') }, { value: 'tpl', label: t('packing.toTpl') }]} />
+        </View>
+      </Sheet>
       <View style={{ height: 8, backgroundColor: th.bg }} />
     </TabBody>
   );

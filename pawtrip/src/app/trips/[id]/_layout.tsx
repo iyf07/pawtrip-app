@@ -17,6 +17,7 @@ import { TripProvider, useTripCtx } from '@/features/trip/TripContext';
 import { useTripTone } from '@/features/trip/tone';
 import { useIdeaEdit, setIdeaEdit } from '@/features/plan/ideaEdit';
 import { RoundButton } from '@/features/circle/Bento';
+import { setPackingAdd } from '@/features/packing/packingUi';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
 import { clearContainerOrigin, isTransforming, runContainerReturn, type TransformKey } from '@/lib/container-transform';
@@ -40,6 +41,19 @@ function IdeasAdd({ status }: { status: string }) {
   );
 }
 
+/** The packing page's pencil (edit names, remove) and plus (add an item). */
+function PackingActions({ status }: { status: string }) {
+  const { t } = useT();
+  const tone = useTripTone(status);
+  const edit = useIdeaEdit();
+  return (
+    <View style={{ flexDirection: 'row', gap: 8 }}>
+      <RoundButton tone={tone.tone} icon={edit ? 'ui-save' : 'ui-pencil'} label={edit ? t('family.done') : t('ideas.edit')} onPress={() => setIdeaEdit(!edit)} />
+      <RoundButton tone={tone.tone} label={t('packing.add')} onPress={() => setPackingAdd(true)} />
+    </View>
+  );
+}
+
 export default function TripLayout() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t, locale } = useT();
@@ -50,7 +64,7 @@ export default function TripLayout() {
   const q = useTrip(id);
   const pathname = usePathname();
     const last = pathname.split('/').filter(Boolean).pop();
-  const section: TransformKey = last === 'map' || last === 'ideas' || last === 'group' ? last : 'trip';
+  const section: TransformKey = last === 'map' || last === 'ideas' || last === 'group' || last === 'packing' ? last : 'trip';
   // the pages report their own matching box (members card, ideas card, map) for the colour shape to settle onto
   useEffect(() => { if (!isTransforming()) clearContainerOrigin(section); }, [section]);
   useEffect(() => { setIdeaEdit(false); }, [last]); // each page starts with the title and out of select mode
@@ -95,7 +109,7 @@ export default function TripLayout() {
             left={back}
             sideWidth={wide ? 144 : 68}
             center={<HeaderTitle trip={trip} title={t(last === 'map' ? 'tab.map' : last === 'ideas' ? 'tab.ideas' : last === 'group' ? 'tab.group' : last === 'packing' ? 'packing.title' : 'shell.trips')} lines={[`${trip.name} · ${datesLabel(trip.start_date, trip.end_date, locale)}`, ...(cityState(trip.place) ? [cityState(trip.place)] : [])]} open={facesPage === last} onToggle={() => setFacesPage((p) => (p === last ? undefined : last))} accessibilityLabel={trip.name} />}
-            right={last === 'plan' || last === 'ideas' ? <IdeasAdd status={trip.status} /> : undefined}
+            right={last === 'plan' || last === 'ideas' ? <IdeasAdd status={trip.status} /> : last === 'packing' ? <PackingActions status={trip.status} /> : undefined}
           />
         }>
         <View style={{ flex: 1 }}>

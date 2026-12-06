@@ -54,7 +54,7 @@ async function fnError(error: unknown): Promise<never> {
 export function useParsePacking(familyId: string | undefined, tripId?: string) {
   const done = useInvalidate();
   return useMutation({
-    mutationFn: async (v: { lang: 'zh' | 'en'; text?: string; file?: { mime: string; data: string } }) => {
+    mutationFn: async (v: { lang: 'zh' | 'en'; text?: string; toTemplate?: boolean; file?: { mime: string; data: string } }) => {
       const { data, error } = await supabase.functions.invoke('packing-parse', { body: { familyId, tripId, ...v } });
       if (error) return fnError(error);
       return (data as { added: number }).added;
@@ -99,6 +99,17 @@ export function useAddPacked(tripId: string | undefined, familyId: string | unde
   return useMutation({
     mutationFn: async (v: { category: string; label: string }) => {
       const { error } = await supabase.from('trip_packing').insert({ trip_id: tripId!, family_id: familyId!, category: v.category, label: v.label, source: 'manual', sort: Date.now() % 2_000_000_000 });
+      if (error) throw error;
+    },
+    onSuccess: done,
+  });
+}
+
+export function useRenamePacked() {
+  const done = useInvalidate();
+  return useMutation({
+    mutationFn: async (v: { id: string; label: string }) => {
+      const { error } = await supabase.from('trip_packing').update({ label: v.label }).eq('id', v.id);
       if (error) throw error;
     },
     onSuccess: done,

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { PackIcon } from './PackIcon';
 import { Pressable, View } from 'react-native';
 
 import { byCategory, useFamilyPacking, useParsePacking, useRemoveTemplate } from '@/api/packing';
@@ -47,7 +48,7 @@ export function TemplateSheet({ visible, onClose, familyId }: { visible: boolean
       </View>
       {groups.map((g) => (
         <View key={g.category} style={{ marginTop: 18, gap: 4 }}>
-          <Text weight={800} size={16}>{g.category} · {g.items.length}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><PackIcon category={g.category} size={24} /><Text weight={800} size={16}>{g.category} · {g.items.length}</Text></View>
           {g.items.map((i) => (
             <View key={i.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 36 }}>
               <Text weight={600} style={{ flex: 1 }} numberOfLines={2}>{i.label}</Text>

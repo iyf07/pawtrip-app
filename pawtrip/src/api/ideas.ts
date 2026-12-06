@@ -7,8 +7,8 @@ import { catEmoji, typeOfCat } from '@/features/plan/model';
 import { useItemMutation } from './items';
 
 export type IdeaDraft = { title: string; cat: string; where: string; why: string; time_note: string; score: number; score_note: string; lat?: number; lon?: number };
-const IDEA_BATCH = 5;
-const IDEA_BATCHES = 4;
+const IDEA_BATCH = 20;
+const IDEA_BATCHES = 1; // one request per search: fewer model calls (each batch is a generate call plus a scoring call)
 export type IdeaError = 'rate' | 'off' | 'busy' | 'generic';
 
 async function ask(tripId: string, request: string, lang: 'zh' | 'en', count: number, more: boolean): Promise<IdeaDraft[]> {

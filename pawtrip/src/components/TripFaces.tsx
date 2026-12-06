@@ -54,8 +54,8 @@ export function TripFaces({ trip, size, max, expandable, open, onOpenChange, sid
   return <FaceGroup faces={faces} size={SIZE} open={!!open} onToggle={() => onOpenChange?.(!open)} room={headerWidth ? headerWidth - sideWidth - 24 : Math.min(width - 32 - sideWidth - 8, 560)} centerRoom={headerWidth ? headerWidth - 2 * sideWidth - 16 : undefined} headerWidth={headerWidth} headerRef={headerRef} face={face} bare={!!bare} />;
 }
 
-const CELL = 72; // widest a face's cell ever gets (its name)
-const MIN_CELL = 52; // narrowest before the row scrolls instead
+const CELL = 56; // widest a face's cell ever gets (its name, shortened with … beyond this)
+const MIN_CELL = 44; // narrowest before the row scrolls instead
 const STEP_MS = 40; // between one face and the next
 const OPEN_MS = 400; // spreading out is a little slower
 const MOVE_MS = 280; // folding back

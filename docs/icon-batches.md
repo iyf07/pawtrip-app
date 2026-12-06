@@ -831,3 +831,6 @@ Halal and kosher: `exec-46599a95-cfe7-4e3d-a874-aa3700c1e8c3.png`, `exec-85ae9f5
 
 ### 2026-12-05 — Dog arrangement status
 `dog-with`, `dog-alone`, `dog-sitter`: individually generated compact illustrations based on the approved mascot, with integrated paws. Originals in `~/.codex/generated_images/01a1e05e-fe0c-76b2-a836-a350c627f44b/`: `exec-3edb366f-1172-48f5-802f-d490d1b28859.png`, `exec-9bbb5005-cafb-4fa7-b3f7-c677326e36ad.png`, `exec-25e6912a-a457-4ada-b246-1fe0082f4872.png`. 1024px masters and 512px UI assets; previewed at 15/24/48px.
+
+### 2026-12-05 — Empty preferences
+`empty-interest`, `empty-diet`, `empty-discover`: individually generated open blank notebook, neutral no-restrictions plate and mascot peeking over a blank map. Paws integrated into each object. Originals in `~/.codex/generated_images/01a1e05e-fe0c-76b2-a836-a350c627f44b/`: `exec-605d3be4-2ff4-45a7-8422-a563698b8d28.png`, `exec-cbf52d4a-c003-429c-814e-fa8df0dba338.png`, `exec-e28b89a0-8ab4-407e-932e-d9603ea59606.png`. 1024px masters and 512px UI assets.

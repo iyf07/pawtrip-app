@@ -214,6 +214,8 @@ All icons are to be redone/checked against `docs/icon-style-rules.md` (rules 1�
 
 ## 6. State of the project (update whenever it changes)
 
+- 2026-12-05: Refreshed empty interest, no-dietary-restriction and discovery icons with integrated paws. Empty diet remains a neutral plate, not a food-map or allergy icon. Five-level scales remain paused.
+
 - 2026-12-05: Refreshed dog travel-arrangement icons (with, alone, sitter) using mascot and integrated paws; checked compact 15px avatar-badge usage. Five-level scales remain paused.
 
 - 2026-12-05: Refreshed three dog mood status icons from approved mascot. They are rendered as small as 15px in FacePile, where expression detail is limited. Five-level scales remain paused.
@@ -424,6 +426,7 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 ### 8.2 Active work (claims) — add a row when you start, delete it when you finish
 | Since | Agent | What | Files / area | Status |
 |---|---|---|---|---|
+
 
 
 
@@ -1439,3 +1442,6 @@ Generated accompanying, alone and caretaker status art from mascot reference; si
 ### later 117 (Claude): sanity check
 - Fixed: the item detail showed vote controls for other members to everyone (the database only lets the leader vote for others) → back to "me, or the leader". Home picks saved as ideas now carry the AI tag (`source: 'ai-plan'`).
 - Known, not fixed: `plan_generations` is one shared daily counter for plan-trip (10), ai-ideas (15) and score-items (15), so heavy use of one eats the others; the AI plan sheet does not stop an end time before the start time on a single day; the server's 30-mile prompt rule and the app's 50-mile gate use straight-line distance; most UI changes since later 98 have never been seen in a browser (cloud `id-login` blocks localhost via CORS, so QA needs a staging origin).
+
+### 2026-12-05 (Codex) — empty preference icons
+Generated and integrated empty-interest, empty-diet and empty-discover icons, with neutral diet meaning and mascot-based discovery. Reviewed in browser at 24/48px; TypeScript and ESLint passed. Claim released.

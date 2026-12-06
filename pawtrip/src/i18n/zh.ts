@@ -451,6 +451,8 @@ export const zh = {
   "add.setTime": "设定时间",
   "add.setNights": "设定入住",
   "add.checkIn": "入住时间",
+  "multi.all": "全选",
+  "multi.none": "取消全选",
   "fit.must": "几乎必去",
   "fit.good": "有时间必去",
   "fit.maybe": "可以不去",

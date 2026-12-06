@@ -30,6 +30,8 @@ export function AiIdeasSheet({ visible, onClose }: { visible: boolean; onClose: 
   const [checking, setChecking] = useState(false);
   const [failed, setFailed] = useState<IdeaError | null>(null);
   const [min, setMin] = useState(0); // the member filters by score; nothing is hidden for them
+  const shown = (list ?? []).map((i, n) => (i.score >= min ? n : -1)).filter((n) => n >= 0); // what the filter shows; select-all works on these
+  const allOn = shown.length > 0 && shown.every((n) => picked.includes(n));
   const busy = search.isPending || checking || save.isPending;
 
   const run = () => {
@@ -72,6 +74,8 @@ export function AiIdeasSheet({ visible, onClose }: { visible: boolean; onClose: 
         <View style={{ marginTop: 8 }}>
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>
             {[0, 6, 9].map((m) => <Chip key={m} label={t(m === 0 ? 'fit.all' : m === 6 ? 'fit.6' : 'fit.9')} on={min === m} onPress={() => setMin(m)} />)}
+            <View style={{ flex: 1 }} />
+            <Chip label={t(allOn ? 'multi.none' : 'multi.all')} on={allOn} onPress={() => setPicked(allOn ? picked.filter((n) => !shown.includes(n)) : [...new Set([...picked, ...shown])])} />
           </View>
           {list.map((i, n) => ({ i, n })).filter(({ i }) => i.score >= min).map(({ i, n }) => (
             <Pressable key={`${i.title}-${n}`} onPress={() => flip(n)} accessibilityRole="checkbox" accessibilityState={{ checked: picked.includes(n) }} accessibilityLabel={i.title} style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start', paddingVertical: 10 }}>

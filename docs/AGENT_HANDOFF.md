@@ -1454,3 +1454,6 @@ Generated and integrated empty-interest, empty-diet and empty-discover icons, wi
 
 ### later 119 (Claude)
 - The score pill shows only "n/10" everywhere (no "几乎必去 / 有时间必去" band words); the one-line reason from the AI stays. `FitBadge`'s `long` prop is unused now.
+
+### later 120 (Claude)
+- AI ideas sheet: "全选 / 取消全选" chip next to the score filter; it works on the ideas the filter currently shows.

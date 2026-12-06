@@ -436,6 +436,8 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 
 
 
+| 2026-12-05 | Codex | Standalone dog activity icons | dog-interest assets, Icon registry, dog-interests constants, docs | In progress |
+
 ### 8.3 Rules
 - **Pull before you start, push small and often**; if `git push` is rejected, rebase and re-check, never force-push.
 - **Deploying**: check 8.2 (no one else mid-deploy), pull, verify, deploy, then say so in the log. If two agents change the same area, merge before deploying.
@@ -1449,3 +1451,6 @@ Generated and integrated empty-interest, empty-diet and empty-discover icons, wi
 ### later 118 (Claude)
 - "生成失败": two real causes found by calling the functions with a test trip (testing01, trip "QA Philly"). (1) `plan-trip` took >55 s and timed out (Gemini hidden thinking + larger output); now `thinkingConfig.thinkingBudget = 0` on plan-trip / ai-ideas / score-items and a 100 s timeout: a 3-day plan returns in ~13 s. (2) Mapbox Search Box `forward` rejects the `autocomplete` parameter (400), so address search always fell back to Geocoding and merchant-name search never worked; removed it (verified: "starbucks" lists the nearest branches; the 50-mile gate geocodes the AI addresses correctly).
 - QA recipe that works: sign in with the REST password grant (publishable key from `.env.local`) as testing01 and POST to `/functions/v1/<fn>` with `Origin: https://pawtrip.expo.app`; a test trip "QA Philly" exists for testing01 (Philadelphia, Dec 6-8 2026).
+
+### later 119 (Claude)
+- The score pill shows only "n/10" everywhere (no "几乎必去 / 有时间必去" band words); the one-line reason from the AI stays. `FitBadge`'s `long` prop is unused now.

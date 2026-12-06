@@ -90,7 +90,7 @@ export function PlanAISheet({ visible, onClose }: { visible: boolean; onClose: (
                   <SelectDot on={!off.includes(keyOf(i))} />
                   <Text plain size={22}>{catEmoji(i.cat)}</Text>
                   <View style={{ flex: 1, minWidth: 0 }}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><FitBadge score={i.score} long /><Text weight={800} style={{ flexShrink: 1 }}>{i.title}</Text></View>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><FitBadge score={i.score} /><Text weight={800} style={{ flexShrink: 1 }}>{i.title}</Text></View>
                     <Meta weight={700}>{fmtRange(i.start_min, i.end_min)}{i.where ? ` · ${i.where}` : ''}</Meta>
                     {i.score_note ? <Meta>{i.score_note}</Meta> : i.why ? <Meta>{i.why}</Meta> : null}
                   </View>

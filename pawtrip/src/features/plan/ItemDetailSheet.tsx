@@ -247,7 +247,7 @@ function Detail({ item }: { item: ItemView }) {
           </Text>
         </View>
         {item.ai ? <AiTag size={12} /> : null}
-        <FitBadge score={item.fitScore} size={12} long />
+        <FitBadge score={item.fitScore} size={12} />
       </View>
 
       {conflicts.map((o) => alert(th.dangerBg, t('item.overlap', { name: o.title, min: overlapMin(item, o) }), 'ui-warning'))}

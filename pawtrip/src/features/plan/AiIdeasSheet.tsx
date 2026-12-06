@@ -78,7 +78,7 @@ export function AiIdeasSheet({ visible, onClose }: { visible: boolean; onClose: 
               <SelectDot on={picked.includes(n)} />
               <Text plain size={20}>{catEmoji(i.cat)}</Text>
               <View style={{ flex: 1, minWidth: 0 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><AiTag /><FitBadge score={i.score} long /><Text weight={800} style={{ flexShrink: 1 }}>{i.title}</Text></View>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><AiTag /><FitBadge score={i.score} /><Text weight={800} style={{ flexShrink: 1 }}>{i.title}</Text></View>
                 {i.time_note ? <Meta weight={700}>{i.time_note}</Meta> : null}
                 <Meta numberOfLines={1}>{i.where}</Meta>
                 {i.score_note ? <Meta>{i.score_note}</Meta> : i.why ? <Meta>{i.why}</Meta> : null}

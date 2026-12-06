@@ -1,9 +1,10 @@
 import { useEffect, useState, type ComponentRef, type ReactNode } from 'react';
+import { Image } from 'expo-image';
 import { Animated, Easing, View, useWindowDimensions } from 'react-native';
 
 import { PUSH_MS } from '@/lib/push-transition';
 
-type Rect = { x: number; y: number; width: number; height: number; color: string; radius: number };
+type Rect = { x: number; y: number; width: number; height: number; color: string; radius: number; /** a picture that fills the shape (blurred), the colour shows until it loads */ image?: string };
 let listener: ((r: Rect, go: () => void) => void) | null = null;
 let active = false;
 let target: { x: number; y: number; width: number; height: number } | null = null;
@@ -21,7 +22,7 @@ export const isTransforming = () => active;
 export function setContainerTransformTarget(r: { x: number; y: number; width: number; height: number }) {
   if (active) {
     target = r;
-    if (currentKey && origins[currentKey]) destinations[currentKey] = { ...r, color: origins[currentKey]!.color, radius: origins[currentKey]!.radius };
+    if (currentKey && origins[currentKey]) destinations[currentKey] = { ...r, color: origins[currentKey]!.color, radius: origins[currentKey]!.radius, image: origins[currentKey]!.image };
   }
 }
 
@@ -114,11 +115,15 @@ export function ContainerTransformHost() {
   const style = settle
     ? { left: shrink(0, settle.x), top: shrink(0, settle.y), width: shrink(width, settle.width), height: shrink(height, settle.height), borderRadius: shrink(0, rect.radius) }
     : { left: grow(rect.x, 0), top: grow(rect.y, 0), width: grow(rect.width, width), height: grow(rect.height, height), borderRadius: grow(rect.radius, 0) };
-  return <Animated.View pointerEvents="none" style={[{ position: 'absolute', zIndex: 1000, backgroundColor: rect.color, opacity: fade }, style]} />;
+  return (
+    <Animated.View pointerEvents="none" style={[{ position: 'absolute', zIndex: 1000, backgroundColor: rect.color, opacity: fade, overflow: 'hidden' }, style]}>
+      {rect.image ? <Image source={{ uri: rect.image }} blurRadius={14} contentFit="cover" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} /> : null}
+    </Animated.View>
+  );
 }
 
 /** Wraps a card: `children(open)` gets an `open(go)` that grows the card's colour over the screen, then runs `go`. */
-export function TransformBox({ color, width, height, tkey, children }: { color: string; tkey?: TransformKey; width?: number; height?: number; children: (open: (go: () => void) => void) => ReactNode }) {
+export function TransformBox({ color, image, width, height, tkey, children }: { image?: string; color: string; tkey?: TransformKey; width?: number; height?: number; children: (open: (go: () => void) => void) => ReactNode }) {
   const [el, setEl] = useState<ComponentRef<typeof View> | null>(null);
   const open = (go: () => void) => {
     if (!el) return go();
@@ -129,7 +134,7 @@ export function TransformBox({ color, width, height, tkey, children }: { color: 
       answered = true;
       clearTimeout(fallback);
       if (!w || !h) return go();
-      runContainerTransform({ x, y, width: w, height: h, color, radius: 24 }, go, tkey);
+      runContainerTransform({ x, y, width: w, height: h, color, radius: 24, image }, go, tkey);
     });
   };
   return <View ref={setEl} collapsable={false} style={width ? { width, height } : undefined}>{children(open)}</View>;

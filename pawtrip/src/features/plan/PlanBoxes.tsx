@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { Image } from 'expo-image';
+import { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
 import { useRemoveAi } from '@/api/items';
@@ -46,6 +47,10 @@ export function PlanBoxes({ width }: { width: number }) {
   const people = trip.trip_members.map((m) => ({ id: m.user_id, name: m.profiles?.display_name, url: m.profiles?.avatar_url }));
   const dogs = trip.trip_dogs.flatMap((d) => (d.dogs ? [{ id: d.dog_id, url: d.dogs.photo_url }] : []));
   const hasMap = pins.some((p) => p.kind !== 'idea');
+  // the colour shape of the map's open animation is this city, blurred (loaded ahead so it never flashes the plain colour)
+  const token = process.env.EXPO_PUBLIC_MAPBOX_TOKEN;
+  const blur = token && trip.lat != null && trip.lon != null ? `https://api.mapbox.com/styles/v1/mapbox/${dark ? 'dark-v11' : 'outdoors-v12'}/static/${trip.lon},${trip.lat},9,0/500x500@2x?access_token=${token}` : undefined;
+  useEffect(() => { if (blur) Image.prefetch(blur); }, [blur]);
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: BENTO_GAP, marginTop: 20 }}>
       {/* ideas: 2×1, every idea as a plain line (its name only) */}
@@ -67,7 +72,7 @@ export function PlanBoxes({ width }: { width: number }) {
         )}
       </TransformBox>
       {/* map: 1×1, a small still map, far zoomed out, when there is something to show */}
-      <TransformBox tkey="map" color={th.softMint} width={w} height={h}>
+      <TransformBox tkey="map" image={blur} color={th.softMint} width={w} height={h}>
         {(open) => (
           <Tile index={1} width={w} height={h} tone="mint" accessibilityLabel={t('tab.map')} onPress={() => open(() => go('map'))}>
             {hasMap ? (

@@ -1508,3 +1508,4 @@ Changed the settings paw pad from purple to cream per user request. Added `cat-p
 - Plan map box: the mini map is the whole tile background; only the 'Map' title sits top-left on a small card-coloured pill.
 - Header title block height now follows its line count (title + lines*19) so the last line is not cut.
 - Home box 'home.today' renamed 事项 (zh).
+- Map box open animation: the expanding shape shows a blurred Mapbox static image of the trip city (TransformBox `image`, expo-image blurRadius, prefetched). Not browser-verified.

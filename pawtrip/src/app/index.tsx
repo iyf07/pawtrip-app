@@ -6,7 +6,7 @@ import { useMyProfile, useSettings } from '@/api/profile';
 import { useCreateItem, useItems } from '@/api/items';
 import { useRecommendations } from '@/api/recommend';
 import { useTrips, type TripListItem } from '@/api/trips';
-import { AvatarStack, DogAvatar } from '@/components/ui/Avatar';
+import { AvatarStack, DogStack } from '@/components/ui/Avatar';
 import { Icon } from '@/components/ui/Icon';
 import { Header, Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
@@ -78,10 +78,8 @@ export default function Home() {
           </View>
           <Text weight={800} size={TYPE.box} numberOfLines={2} style={{ color: th.onTint, lineHeight: 22 }}>{trip.name}</Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <AvatarStack people={people} max={5} size={28} />
-            <View style={{ flexDirection: 'row', gap: 4 }}>
-              {trip.trip_dogs.slice(0, 4).map((d) => <DogAvatar key={d.dog_id} url={d.dogs?.photo_url ?? null} size={26} />)}
-            </View>
+            <AvatarStack people={people} max={5} size={26} border={th.softLavender} />
+            <DogStack dogs={trip.trip_dogs.map((d) => ({ id: d.dog_id, url: d.dogs?.photo_url }))} max={5} size={26} border={th.softLavender} />
           </View>
         </View>
       </View>

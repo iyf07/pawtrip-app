@@ -421,6 +421,8 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 
 
 
+| 2026-12-05 | Codex | Activity interest icons | int-markets, int-museums, int-workshops, int-amusement assets and docs | In progress |
+
 ### 8.3 Rules
 - **Pull before you start, push small and often**; if `git push` is rejected, rebase and re-check, never force-push.
 - **Deploying**: check 8.2 (no one else mid-deploy), pull, verify, deploy, then say so in the log. If two agents change the same area, merge before deploying.
@@ -1392,3 +1394,6 @@ Regenerated hiking, camping, beaches and wildlife individually, checked alongsid
 
 ### later 111 (Claude)
 - Plan page ideas box with no ideas shows the same `mascot-ideas` as the ideas page empty state (instead of blank space). Not seen in the browser.
+
+### later 112 (Claude)
+- Trip lists (home hero card, desktop sidebar trip rows): up to 5 people and 5 dogs, the rest as a "+N" bubble (`AvatarStack` now ends with `MoreBubble`; new `DogStack`). The AI plan function `plan-trip` now accepts any trip member (was leader only). Not seen in the browser.

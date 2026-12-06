@@ -13,7 +13,7 @@ import { useMyProfile } from '@/api/profile';
 import { useTrips, type TripListItem } from '@/api/trips';
 import { useAuth } from '@/auth/AuthProvider';
 import { NotificationBell } from '@/components/NotificationBell';
-import { Avatar, AvatarStack, DogAvatar } from '@/components/ui/Avatar';
+import { Avatar, AvatarStack, DogAvatar, DogStack } from '@/components/ui/Avatar';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { Meta, Text } from '@/components/ui/Text';
 import { useLayout } from '@/hooks/use-layout';
@@ -181,7 +181,8 @@ function TripList({ selected }: { selected: string | null }) {
             <Meta numberOfLines={1}>{datesLabel(trip.start_date, trip.end_date, locale)}</Meta>
             <Meta numberOfLines={1}>{cityState(trip.place) || '—'}</Meta>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
-              <AvatarStack people={trip.trip_members.map((m) => ({ id: m.user_id, name: m.profiles?.display_name, url: m.profiles?.avatar_url }))} size={22} max={4} />
+              <AvatarStack people={trip.trip_members.map((m) => ({ id: m.user_id, name: m.profiles?.display_name, url: m.profiles?.avatar_url }))} size={22} max={5} />
+              <DogStack dogs={(trip.trip_dogs ?? []).map((d) => ({ id: d.dog_id, url: d.dogs?.photo_url }))} size={22} max={5} />
             </View>
           </View>
         </Row>

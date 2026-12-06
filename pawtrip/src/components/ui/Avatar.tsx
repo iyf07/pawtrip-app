@@ -43,14 +43,29 @@ export function Avatar({ id, name, url, size = 32, border = 3 }: PersonProps) {
 /** How far each avatar tucks under the next in a row of faces: the same everywhere (the trip page's rule). */
 export const faceOverlap = (size: number) => -Math.round(size * 0.28);
 
-export function AvatarStack({ people, max = 4, size = 32 }: { people: { id: string; name?: string | null; url?: string | null }[]; max?: number; size?: number }) {
+export function AvatarStack({ people, max = 4, size = 32, border }: { people: { id: string; name?: string | null; url?: string | null }[]; max?: number; size?: number; border?: string }) {
   return (
-    <View style={{ flexDirection: 'row' }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
       {people.slice(0, max).map((p, i) => (
         <View key={p.id} style={{ marginLeft: i === 0 ? 0 : faceOverlap(size) }}>
           <Avatar id={p.id} name={p.name} url={p.url} size={size} />
         </View>
       ))}
+      {people.length > max ? <MoreBubble n={people.length - max} size={size} border={border ?? '#FFFFFF'} /> : null}
+    </View>
+  );
+}
+
+/** The dogs of a trip as overlapping faces, the rest as "+N". */
+export function DogStack({ dogs, max = 5, size = 28, border }: { dogs: { id: string; url?: string | null }[]; max?: number; size?: number; border?: string }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+      {dogs.slice(0, max).map((d, i) => (
+        <View key={d.id} style={{ marginLeft: i === 0 ? 0 : faceOverlap(size) }}>
+          <DogAvatar url={d.url ?? null} size={size} border={2} />
+        </View>
+      ))}
+      {dogs.length > max ? <MoreBubble n={dogs.length - max} size={size} border={border ?? '#FFFFFF'} /> : null}
     </View>
   );
 }

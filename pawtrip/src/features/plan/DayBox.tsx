@@ -51,7 +51,7 @@ export function DayHeader({ iso, wx, unit, color, boxRef, open, e, x, width, tog
   return (
     <View ref={boxRef} collapsable={false} style={{ backgroundColor: th.bg, paddingTop: 8 }}>
       <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={open ? t('plan.fold') : t('plan.unfold')} onPress={toggle}
-        style={{ backgroundColor: color, borderTopLeftRadius: R, borderTopRightRadius: R, borderBottomLeftRadius: open ? R : 0, borderBottomRightRadius: open ? R : 0, paddingHorizontal: 10, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        style={{ backgroundColor: color, borderTopLeftRadius: R, borderTopRightRadius: R, borderBottomLeftRadius: 0, borderBottomRightRadius: 0, paddingHorizontal: 10, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         {arrow('‹', onPrev, t('plan.previousDates'))}
         <View style={{ flex: 1, overflow: 'hidden' }}><Animated.View style={[{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 }, slideStyle(x, width)]}>
           {wx ? <WeatherIcon icon={wx.icon} size={42} /> : null}

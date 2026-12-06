@@ -1509,3 +1509,4 @@ Changed the settings paw pad from purple to cream per user request. Added `cat-p
 - Header title block height now follows its line count (title + lines*19) so the last line is not cut.
 - Home box 'home.today' renamed 事项 (zh).
 - Map box open animation: the expanding shape shows a blurred Mapbox static image of the trip city (TransformBox `image`, expo-image blurRadius, prefetched). Not browser-verified.
+- Day box fold/unfold (DayWindow): content fades out, box squashes to a 6px strip, swaps view (timeline/list) while flat, then opens out (240 + 440 ms). Not browser-verified.

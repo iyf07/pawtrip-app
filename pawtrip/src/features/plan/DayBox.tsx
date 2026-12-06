@@ -79,19 +79,26 @@ export function DayWindow({ e, x, width, open, toggle, grid, list, px, label, cl
   }, [closedH, ch]);
   const [full] = useState(() => new Animated.Value(px + 34));
   useEffect(() => { full.setValue(px + 34); }, [px, full]);
-  const height = Animated.add(ch, Animated.multiply(e, Animated.add(full, Animated.multiply(ch, -1))));
-  // the timeline is only there while the box is open (and while it folds back): the folded box is the to-do list alone
-  const [gridOn, setGridOn] = useState(open);
-  const [listOn, setListOn] = useState(!open);
+  // folding or unfolding: the content goes away, the box squashes down to a thin strip, then opens out again showing the other view
+  const FLAT = 6;
+  const [shown, setShown] = useState(open); // the view the box currently holds (it changes while the box is flat)
+  const [sq] = useState(() => new Animated.Value(1)); // 1 normal, 0 squashed flat
+  const first = useRef(true);
   useEffect(() => {
-    const id = e.addListener(({ value }) => { setGridOn(value > 0.001); setListOn(value < 0.001); }); // follows the unfold animation, so it is gone the moment the box is folded
-    return () => e.removeListener(id);
-  }, [e]);
+    if (first.current) { first.current = false; return; }
+    Animated.timing(sq, { toValue: 0, duration: 240, easing: Easing.in(Easing.cubic), useNativeDriver: false }).start(({ finished }) => {
+      if (!finished) return;
+      setShown(open);
+      Animated.timing(sq, { toValue: 1, duration: 440, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
+    });
+  }, [open, sq]);
+  const height = Animated.add(FLAT, Animated.multiply(sq, Animated.add(shown ? full : ch, -FLAT)));
+  const show = { opacity: sq.interpolate({ inputRange: [0, 0.6, 1], outputRange: [0, 0, 1], extrapolate: 'clamp' }) }; // gone early in the squash, back late in the unfold
   return (
     <Animated.View style={{ height, overflow: 'hidden', backgroundColor: th.card, paddingHorizontal: 16, paddingTop: 12 }}>
-      <Animated.View pointerEvents={open ? 'auto' : 'none'} style={[{ opacity: e.interpolate({ inputRange: [0.2, 1], outputRange: [0, 1], extrapolate: 'clamp' }) }, slideStyle(x, width)]}>{gridOn || open ? grid : null}</Animated.View>
-      <Animated.View pointerEvents={open ? 'none' : 'auto'} style={[{ position: 'absolute', left: 16, right: 16, top: 12, bottom: 0, opacity: e.interpolate({ inputRange: [0, 0.5], outputRange: [1, 0], extrapolate: 'clamp' }) }]}>{listOn && !open ? list : null}</Animated.View>
-      {open ? null : <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={toggle} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 28 }} />}
+      <Animated.View pointerEvents={shown ? 'auto' : 'none'} style={show}><Animated.View style={slideStyle(x, width)}>{shown ? grid : null}</Animated.View></Animated.View>
+      <Animated.View pointerEvents={shown ? 'none' : 'auto'} style={[{ position: 'absolute', left: 16, right: 16, top: 12, bottom: 0 }, show]}>{!shown ? list : null}</Animated.View>
+      {shown ? null : <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={toggle} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 28 }} />}
     </Animated.View>
   );
 }

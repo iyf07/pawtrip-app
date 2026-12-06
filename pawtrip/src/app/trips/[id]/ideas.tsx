@@ -87,6 +87,7 @@ export default function Ideas() {
             </ScrollView>
           ) : null}
           <BentoCard tone={tone.tone}>
+            {ideas.length === 0 ? <View style={{ alignItems: 'center', paddingVertical: 20, gap: 10 }}><Icon name="mascot-ideas" size={72} /><Button label={t('fit.all')} small variant="text" onPress={() => { setCat(null); setMin(0); setSort('new'); }} /></View> : null}
             {ideas.map((i, n) => <IdeaRow key={i.id} item={i} first={n === 0} selecting={edit} selected={multi.sel.includes(i.id)} onToggle={() => multi.flip(i.id)} />)}
           </BentoCard>
           {edit && multi.sel.length > 0 ? <View style={{ flexDirection: 'row', marginTop: 12 }}><BentoAction danger label={`${t('item.removeIdea')} (${multi.sel.length})`} onPress={multi.remove} /></View> : null}

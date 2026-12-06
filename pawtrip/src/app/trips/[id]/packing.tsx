@@ -65,6 +65,9 @@ export default function Packing() {
   }, [list.data]);
   const groups = byCategory(list.data ?? []).map((g) => ({ ...g, items: [...g.items].sort((a, b) => (ranks[a.id] ?? rank(a)) - (ranks[b.id] ?? rank(b))) }));
   const order = new Map(groups.flatMap((g) => g.items).map((i, n) => [i.id, n] as const)); // entrance order, top to bottom
+  const live = (list.data ?? []).filter((i) => !i.skipped);
+  const totalAll = live.length;
+  const doneAll = live.filter((i) => i.checked).length;
   const inTemplate = new Set((template.data ?? []).map((i) => `${i.category}|${i.label}`.toLowerCase()));
   const failed = (e: unknown) => toast((e as { kind?: string }).kind === 'busy' ? t('plan.ai.err.busy') : t('common.saveFailed'));
   const fill = () => { if (!make.isPending && wxDays.length > 0) make.mutate({ lang, days: wxDays }, { onError: failed }); };
@@ -86,6 +89,7 @@ export default function Packing() {
     <TabBody max={720}>
       <View ref={setCardEl} collapsable={false} style={{ marginTop: 16 }}>
         <BentoCard tone="aqua" style={{ gap: 14 }}>
+          {totalAll > 0 ? <View accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: totalAll, now: doneAll }} style={{ height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.7)', overflow: 'hidden' }}><View style={{ width: `${Math.round((doneAll / totalAll) * 100)}%`, height: 8, borderRadius: 4, backgroundColor: th.gold }} /></View> : null}
           {groups.map((g) => {
             const done = g.items.filter((i) => i.checked).length;
             const total = g.items.filter((i) => !i.skipped).length;

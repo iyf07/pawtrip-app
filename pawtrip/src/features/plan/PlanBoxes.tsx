@@ -83,11 +83,14 @@ export function PlanBoxes({ width }: { width: number }) {
         {(open) => (
           <Tile index={0} width={2 * w + BENTO_GAP} height={h} tone={mine.tone} accessibilityLabel={t('tab.ideas')} onPress={() => open(() => go('ideas'))}>
             <View style={pad}>
-              <TileHeader ink={th.onTint} title={t('tab.ideas')} />
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <View style={{ flex: 1 }}><TileHeader ink={th.onTint} title={t('tab.ideas')} /></View>
+                {ideas.length > 0 ? <Text weight={800} size={TYPE.body} style={{ color: th.onTint }}>{ideas.length}</Text> : null}
+              </View>
               {ideas.length === 0 ? <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="mascot-ideas" size={Math.min(72, h - 80)} /></View> : <ScrollView nestedScrollEnabled showsVerticalScrollIndicator={false} style={{ flex: 1 }} contentContainerStyle={{ gap: 6 }}>
                 {ideas.map((i) => (
                   <View key={i.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                    <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: th.line }} />
+                    <Icon name="tab-ideas" size={18} />
                     <Text weight={800} size={TYPE.body} numberOfLines={1} style={{ flex: 1, color: th.onTint }}>{i.title}</Text>
                   </View>
                 ))}

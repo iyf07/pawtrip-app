@@ -448,6 +448,7 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 
 
 
+
 ### 8.3 Rules
 - **Pull before you start, push small and often**; if `git push` is rejected, rebase and re-check, never force-push.
 - **Deploying**: check 8.2 (no one else mid-deploy), pull, verify, deploy, then say so in the log. If two agents change the same area, merge before deploying.
@@ -1545,3 +1546,6 @@ Generated `rel-lover`, `rel-family`, `rel-neighbor` master/UI assets, with integ
 - Home: packing list tile (my household's list for the current trip) between the weather/dress tile and the schedule tile.
 - Home order now: hero 2×1; weather 1×1 + packing 1×1 (aqua); schedule 2×1; dress guide 2×1; "AI 推荐". Packing tile is aqua (butter clashed with dogs) and has a colour-zoom (`TransformKey` 'packing') on the plan page; the trip packing page is ONE aqua card with all categories (each with a `PackIcon`, `features/packing/PackIcon.tsx`, keyword→`pack-*` icon).
 - Packing page: header pencil (edit names, ✕ delete; uses the shared `ideaEdit` flag) and plus (sheet from below via `packingUi.ts`: item field + "仅这次 / 加入模板", sends `toTemplate`); template items show a `FamilyTag` (gold pill with the family name). New `useRenamePacked`. Category prompts ask for short names. UI not yet checked in a browser (cloud login blocks local checks).
+
+### 2026-12-06 (Codex) — packing category icons
+Replaced the nine `pack-*` placeholder PNGs with generated paw-integrated category artwork and 1024 masters; the existing `PackIcon` mapping picks them up. Compared all nine at 28px in a standalone browser preview; the authenticated packing screen was not exercised. Claim released.

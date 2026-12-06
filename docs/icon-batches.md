@@ -855,3 +855,6 @@ Parking: warm sand car between parking-space lines with a paw-shaped windshield 
 
 ### 2026-12-06 — relationship artwork
 Generated transparent assets and 1024/512 variants for lover (`exec-8fc20952-dbd5-4376-918a-1ccf2f5c3a6d.png`), family (`exec-199084d5-2c1b-4dd5-921b-1737e530b45b.png`) and neighbor (`exec-eac779db-5e0a-4b59-a19c-6427cf419de3.png`). Not registered; complete relationship set before integration.
+
+### 2026-12-06 — packing category icons
+Replaced all nine `pack-*` placeholders: docs (9c7f0ff2), clothes (ff3a0ab3), toiletries (44e41270), health (41651a2f), electronics (8c9ee94d), dog (e899b5ed), food (c12a7897), outdoors (43543c30), other (b95616ce). Each generated individually with a paw integrated into the object, exported transparent 512 UI and 1024 masters. Browser preview at 28px.

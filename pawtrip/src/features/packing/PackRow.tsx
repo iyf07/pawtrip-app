@@ -1,6 +1,7 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, Easing, PanResponder, Platform, View } from 'react-native';
 
+import { Text } from '@/components/ui/Text';
 import { useTheme } from '@/hooks/use-theme';
 
 const DAMPING = 0.6; // the row follows the finger at 60 % of the distance
@@ -9,13 +10,15 @@ const BACK_MS = 300;
 const IN_MS = 350;
 const IN_STEP = 50;
 const IN_RISE = 24;
+const FADE_MS = 600;
+const MOVE_MS = 450;
 
 /**
  * One packing line. It enters once (24 px up from below, 350 ms ease-out, 50 ms after the line before it). Swipe right = ticked,
  * swipe left = not applicable to this trip; the row follows the finger at 60 % and springs back in 300 ms (a pull past 40 % of the
  * width counts, and then the list re-sorts). `enabled={false}` is the plain row (edit mode).
  */
-export function PackRow({ index, enabled = true, onRight, onLeft, children }: { index: number; enabled?: boolean; onRight: () => void; onLeft: () => void; children: ReactNode }) {
+export function PackRow({ index, enabled = true, dim = 1, onRight, onLeft, children }: { index: number; enabled?: boolean; /** target opacity of the line (ticked / not applicable fade, slowly) */ dim?: number; onRight: () => void; onLeft: () => void; children: ReactNode }) {
   const th = useTheme();
   const [enter] = useState(() => new Animated.Value(0));
   useEffect(() => {
@@ -23,6 +26,18 @@ export function PackRow({ index, enabled = true, onRight, onLeft, children }: { 
     a.start();
     return () => a.stop();
   }, [enter, index]);
+  // the line fades slowly to its grey, and when the list re-sorts it glides from its old place to the new one
+  const [fade] = useState(() => new Animated.Value(dim));
+  useEffect(() => { Animated.timing(fade, { toValue: dim, duration: FADE_MS, easing: Easing.inOut(Easing.quad), useNativeDriver: Platform.OS !== 'web' }).start(); }, [fade, dim]);
+  const [glide] = useState(() => new Animated.Value(0));
+  const last = useRef<number | null>(null);
+  const moved = (y: number) => {
+    if (last.current !== null && last.current !== y) {
+      glide.setValue(last.current - y);
+      Animated.timing(glide, { toValue: 0, duration: MOVE_MS, easing: Easing.inOut(Easing.cubic), useNativeDriver: Platform.OS !== 'web' }).start();
+    }
+    last.current = y;
+  };
   const [x] = useState(() => new Animated.Value(0));
   const [ctl] = useState(() => {
     const st = { start: 0, cur: 0, w: 0, right: onRight, left: onLeft };
@@ -46,17 +61,34 @@ export function PackRow({ index, enabled = true, onRight, onLeft, children }: { 
   });
   useEffect(() => { ctl.setFns(onRight, onLeft); });
   const rise = { opacity: enter, transform: [{ translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [IN_RISE, 0] }) }] };
-  if (!enabled) return <Animated.View style={rise}>{children}</Animated.View>;
+  const body = <Animated.View style={{ opacity: fade }}>{children}</Animated.View>;
+  const glideStyle = { transform: [{ translateY: glide }] };
+  if (!enabled) return <Animated.View style={rise}><Animated.View style={glideStyle} onLayout={(e) => moved(e.nativeEvent.layout.y)}>{body}</Animated.View></Animated.View>;
   const measure = ctl.setW;
   const right = x.interpolate({ inputRange: [0, 80], outputRange: [0, 1], extrapolate: 'clamp' });
   const left = x.interpolate({ inputRange: [-80, 0], outputRange: [1, 0], extrapolate: 'clamp' });
   return (
     <Animated.View style={rise}>
+      <Animated.View style={glideStyle} onLayout={(e) => moved(e.nativeEvent.layout.y)}>
       <View onLayout={(e) => measure(e.nativeEvent.layout.width)} style={{ borderRadius: 14, overflow: 'hidden' }}>
         <Animated.View pointerEvents="none" style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: '50%', backgroundColor: th.softMint, opacity: right }} />
         <Animated.View pointerEvents="none" style={{ position: 'absolute', top: 0, bottom: 0, right: 0, width: '50%', backgroundColor: th.line, opacity: left }} />
-        <Animated.View {...ctl.pan.panHandlers} style={[{ transform: [{ translateX: x }] }, Platform.OS === 'web' ? ({ touchAction: 'pan-y' } as object) : null]}>{children}</Animated.View>
+        <Animated.View {...ctl.pan.panHandlers} style={[{ transform: [{ translateX: x }] }, Platform.OS === 'web' ? ({ touchAction: 'pan-y' } as object) : null]}>{body}</Animated.View>
       </View>
+      </Animated.View>
     </Animated.View>
+  );
+}
+
+/** The name of a packing line; when it is ticked or not applicable a line is drawn through it slowly (600 ms). */
+export function PackLabel({ label, struck }: { label: string; struck: boolean }) {
+  const th = useTheme();
+  const [p] = useState(() => new Animated.Value(struck ? 1 : 0));
+  useEffect(() => { Animated.timing(p, { toValue: struck ? 1 : 0, duration: FADE_MS, easing: Easing.inOut(Easing.quad), useNativeDriver: false }).start(); }, [p, struck]);
+  return (
+    <View style={{ flexShrink: 1, justifyContent: 'center' }}>
+      <Text weight={700} numberOfLines={2}>{label}</Text>
+      <Animated.View pointerEvents="none" style={{ position: 'absolute', left: 0, top: '50%', height: 2, borderRadius: 1, backgroundColor: th.muted, width: p.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }} />
+    </View>
   );
 }

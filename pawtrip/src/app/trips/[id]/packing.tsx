@@ -13,12 +13,11 @@ import { Text } from '@/components/ui/Text';
 import { useToast } from '@/components/ui/Toast';
 import { BentoCard } from '@/features/circle/Bento';
 import { FamilyTag } from '@/features/packing/FamilyTag';
-import { PackRow } from '@/features/packing/PackRow';
+import { PackLabel, PackRow } from '@/features/packing/PackRow';
 import { PackIcon } from '@/features/packing/PackIcon';
 import { setPackingAdd, usePackingAdd } from '@/features/packing/packingUi';
 import { useIdeaEdit } from '@/features/plan/ideaEdit';
 import { AiTag } from '@/features/plan/AiTag';
-import { SelectDot } from '@/features/plan/Multi';
 import { TabBody, useTripCtx } from '@/features/trip/TripContext';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
@@ -53,7 +52,18 @@ export default function Packing() {
   const tried = useRef(false);
   // every tap re-sorts: open items first, then ticked, then the ones that do not apply (greyed, at the bottom)
   const rank = (i: { checked: boolean; skipped: boolean }) => (i.skipped ? 2 : i.checked ? 1 : 0);
-  const groups = byCategory(list.data ?? []).map((g) => ({ ...g, items: [...g.items].sort((a, b) => rank(a) - rank(b)) }));
+  // the sort follows the change after a beat, so the line first greys and strikes, then glides to its new place
+  const [ranks, setRanks] = useState<Record<string, number>>({});
+  useEffect(() => {
+    const now = Object.fromEntries((list.data ?? []).map((i) => [i.id, rank(i)]));
+    const same = Object.keys(now).every((k) => ranks[k] === now[k]) && Object.keys(ranks).length === Object.keys(now).length;
+    if (same) return;
+    const fresh = Object.keys(now).some((k) => ranks[k] === undefined);
+    const id = setTimeout(() => setRanks(now), fresh ? 0 : 700);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [list.data]);
+  const groups = byCategory(list.data ?? []).map((g) => ({ ...g, items: [...g.items].sort((a, b) => (ranks[a.id] ?? rank(a)) - (ranks[b.id] ?? rank(b))) }));
   const order = new Map(groups.flatMap((g) => g.items).map((i, n) => [i.id, n] as const)); // entrance order, top to bottom
   const inTemplate = new Set((template.data ?? []).map((i) => `${i.category}|${i.label}`.toLowerCase()));
   const failed = (e: unknown) => toast((e as { kind?: string }).kind === 'busy' ? t('plan.ai.err.busy') : t('common.saveFailed'));
@@ -87,7 +97,7 @@ export default function Packing() {
                   <Text weight={800} size={14} style={{ color: th.onTint }}>{done}/{total}</Text>
                 </View>
                 {g.items.map((i) => (
-                  <PackRow key={i.id} index={order.get(i.id) ?? 0} enabled={!edit} onRight={() => toggle.mutate({ id: i.id, checked: !i.checked })} onLeft={() => toggle.mutate({ id: i.id, skipped: !i.skipped })}>
+                  <PackRow key={i.id} index={order.get(i.id) ?? 0} enabled={!edit} dim={i.skipped ? 0.35 : i.checked ? 0.5 : 1} onRight={() => toggle.mutate({ id: i.id, checked: !i.checked })} onLeft={() => toggle.mutate({ id: i.id, skipped: !i.skipped })}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 40 }}>
                     {edit ? (
                       <>
@@ -101,10 +111,9 @@ export default function Packing() {
                       </>
                     ) : (
                       <>
-                        <Pressable onPress={() => toggle.mutate({ id: i.id, checked: !i.checked })} accessibilityRole="checkbox" accessibilityState={{ checked: i.checked }} accessibilityLabel={i.label} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, opacity: i.skipped ? 0.35 : i.checked ? 0.5 : 1 }}>
-                          <SelectDot on={i.checked} />
+                        <Pressable onPress={() => toggle.mutate({ id: i.id, checked: !i.checked })} accessibilityRole="checkbox" accessibilityState={{ checked: i.checked }} accessibilityLabel={i.label} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                           {i.source === 'ai' ? <AiTag /> : i.source === 'template' ? <FamilyTag name={home.name} /> : null}
-                          <Text weight={700} numberOfLines={2} style={{ flexShrink: 1, textDecorationLine: i.checked ? 'line-through' : 'none', color: i.skipped ? th.muted : undefined }}>{i.label}</Text>
+                          <PackLabel label={i.label} struck={i.checked || i.skipped} />
                         </Pressable>
                         {i.source === 'ai' && !inTemplate.has(`${i.category}|${i.label}`.toLowerCase()) ? <Chip label={t('packing.toTemplate')} onPress={() => toTemplate.mutate({ category: i.category, label: i.label }, { onError: () => toast(t('common.saveFailed')) })} /> : null}
                       </>

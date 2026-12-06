@@ -1554,3 +1554,4 @@ Replaced the nine `pack-*` placeholder PNGs with generated paw-integrated catego
 
 ### 2026-12-06 (Codex) — complete relationship icon artwork
 Generated remaining six relationship assets and registered all ten `rel-*` icons. Relation request notifications use the matching icon. Current friends page has no relationship selector, so no selector chips were changed; restore integration there if the selector returns. Compared all ten in standalone browser preview, not a live notification. Claim released.
+- Packing rows: ticked and not-applicable both fade slowly (600 ms) and get an animated strike-through (`PackLabel`); the re-sort follows 700 ms later and the row glides to its new place (450 ms, `PackRow` FLIP). The round tick dot is gone (swipe replaces it).

@@ -135,3 +135,21 @@ Two looks live side by side, chosen by what the icon *is*:
 **Rule of thumb**: an icon that *does* something (button, control, tab) = tier A. An icon that *means* something (a thing, a place, a food, a dog) = tier B. Anything with a person/dog character uses the mascot's face and proportions.
 
 **Where the code sits** (for the swap): all icons are registered in `src/components/ui/Icon.tsx` (`SOURCES`). Tier A icons are used at 24–28 px in buttons, cards' action tiles (`BentoAction`, 56 px today → should become ~28 px on a soft plate), `Tile`/`BentoCard` headers; keep file names so no code changes are needed, but when tier A arrives also shrink the 56 px action-card icons in `features/circle/Bento.tsx` (`BentoAction`) and in `FamilyPanel.tsx` / `profile.tsx` / `DogForm.tsx`.
+
+## Packing-list category icons (to be drawn by another agent)
+
+One icon per packing category, shown at 16–28 px (category header in the trip packing card, chips on the home/plan packing tiles, the family template sheet). Look: colourful "cute" set, same palette and weight as the rest (NOT mono-line). 512 px PNG with transparent background, plus the 1024 master (see `feedback-icon-assets-unzip` rule: keep masters + UI files).
+
+| File (`pawtrip/assets/icons/`) | Category it stands for | Subject to draw |
+|---|---|---|
+| `pack-docs.png` | documents, ID, tickets | passport / ticket |
+| `pack-clothes.png` | clothing, shoes | T-shirt or jacket |
+| `pack-toiletries.png` | toiletries, skincare | toothbrush / soap bottle |
+| `pack-health.png` | medicine, first aid | first-aid kit / pill |
+| `pack-electronics.png` | electronics, chargers | phone with charging cable |
+| `pack-dog.png` | dog gear | leash, bowl or bone |
+| `pack-food.png` | food and drinks | apple / snack / bottle |
+| `pack-outdoors.png` | outdoors, camping, sport | tent or boot |
+| `pack-other.png` | anything else | open suitcase / small bag |
+
+Code: icons are registered in `src/components/ui/Icon.tsx` (`pack-*` names); the category-name → icon mapping (keyword regexes, Chinese and English) is `src/features/packing/PackIcon.tsx`. Replacing a PNG under the same name needs no code change. Current files are first placeholders drawn as SVG; redraw them to match the set. If a new category kind is needed, add a file, register it, and add its keywords to `PackIcon.tsx`.

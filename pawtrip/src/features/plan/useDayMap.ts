@@ -17,7 +17,10 @@ export function useDayMap() {
     .sort((a, b) => a.start! - b.start!)
     .filter((i) => coords[i.id])
     .map((i) => ({ id: i.id, ...coords[i.id] }));
-  const { line, travelTo } = useDayRoute(stops);
+  const hotel = stays.find((i) => coords[i.id]);
+  const h = hotel ? coords[hotel.id] : null;
+  // the drive starts at the stay and ends back there (when the day has stops and the stay has a place)
+  const { line, travelTo } = useDayRoute(h && stops.length > 0 ? [{ id: 'hotel-out', ...h }, ...stops, { id: 'hotel-in', ...h }] : stops);
   const pins = buildPins(
     stops,
     looseIdeas.filter((i) => coords[i.id]).map((i) => ({ id: i.id, ...coords[i.id] })),

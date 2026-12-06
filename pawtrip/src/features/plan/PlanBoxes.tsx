@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, ScrollView, View } from 'react-native';
 
 import { useDress, useMakeDress } from '@/api/dress';
@@ -41,6 +41,7 @@ export function PlanBoxes({ width }: { width: number }) {
   const dress = useDress(trip.id);
   const makeDress = useMakeDress(trip.id);
   const wxDays = Object.values(weather.data ?? {});
+  const tried = useRef(false); // an automatic try happens once per visit, so a failure never loops
   const makeGuide = () => { if (makeDress.isPending || wxDays.length === 0) return; makeDress.mutate({ lang, days: wxDays }, { onError: () => toast(t('common.saveFailed')) }); };
   const [ai, setAi] = useState(false);
   const [menu, setMenu] = useState(false);
@@ -54,6 +55,15 @@ export function PlanBoxes({ width }: { width: number }) {
   const pad = { flex: 1, padding: 18, gap: 6 } as const;
   const people = trip.trip_members.map((m) => ({ id: m.user_id, name: m.profiles?.display_name, url: m.profiles?.avatar_url }));
   const dogs = trip.trip_dogs.flatMap((d) => (d.dogs ? [{ id: d.dog_id, url: d.dogs.photo_url }] : []));
+  // made by itself when there is none, and again when the last one is more than a day old (a manual redo restarts that day)
+  const [now] = useState(() => Date.now());
+  const stale = dress.isSuccess && (!dress.data || now - new Date(dress.data.updated_at).getTime() > 86_400_000);
+  useEffect(() => {
+    if (!stale || tried.current || makeDress.isPending || wxDays.length === 0) return;
+    tried.current = true;
+    makeDress.mutate({ lang, days: wxDays });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stale, wxDays.length]);
   const hasMap = pins.some((p) => p.kind !== 'idea');
   // the colour shape of the map's open animation is this city, blurred (loaded ahead so it never flashes the plain colour)
   const token = process.env.EXPO_PUBLIC_MAPBOX_TOKEN;

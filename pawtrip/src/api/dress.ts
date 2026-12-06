@@ -9,7 +9,7 @@ export const useDress = (tripId: string | undefined) =>
     queryKey: ['dress', tripId],
     enabled: !!tripId,
     queryFn: async () => {
-      const { data, error } = await supabase.from('trip_dress').select('people, dogs').eq('trip_id', tripId!).maybeSingle();
+      const { data, error } = await supabase.from('trip_dress').select('people, dogs, updated_at').eq('trip_id', tripId!).maybeSingle();
       if (error) throw error;
       return data;
     },

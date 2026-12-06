@@ -1527,3 +1527,4 @@ AI ideas and AI plan draft now render CatIcon for their categories, including pa
 ### later 126 (Claude)
 - Timeline opening hour: <7 → 6, 7-9 → 7, 9-12 → 9, 12-14 → 12, ≥14 → 14.
 - Dress guide box (plan page, 2×1 between map/members and the AI assistant): row one people, row two dogs, from the forecast. Backend: table `trip_dress` (members read; migration 20261205230000), edge function `dress-guide` (deployed; takes {tripId, lang, days:[{date,hi,lo,rain,sky}] °F}, counts against the daily AI quota, stores the result). App: `api/dress.ts`, box in `PlanBoxes.tsx` (tap to make; ↻ to redo). `database.types.ts` regenerated with `supabase gen types typescript --linked`. Function not exercised end-to-end yet (no test login in this session); UI not browser-verified.
+- Dress guide: made automatically when missing and again when older than 24 h (once per visit; manual ↻ resets the day since it updates updated_at).

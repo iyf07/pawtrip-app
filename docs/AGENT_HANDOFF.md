@@ -432,7 +432,6 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 ### 8.2 Active work (claims) — add a row when you start, delete it when you finish
 | Since | Agent | What | Files / area | Status |
 |---|---|---|---|---|
-| 2026-12-05 | Codex | Parking category icon | cat-parking assets, Icon and CatIcon | In progress |
 
 
 
@@ -1503,3 +1502,6 @@ User reported settings still looked unchanged: the preceding batch only restored
 
 ### later 124 (Claude)
 - Plan page boxes (`PlanBoxes.tsx`): ideas 2×1, map 1×1 (mini still Mapbox map via `TripMap mini`, far zoomed out, only when the day has stops/stay; else the pin icon), members 1×1 (people row + dogs row, 5 each + number), AI assistant 2×1 (one sheet: AI plan / fit check / remove all AI). All box titles are top-left `TileHeader` (TYPE.box, same as the circle's boxes). Not browser-verified.
+
+### 2026-12-05 (Codex) — settings color and parking icon
+Changed the settings paw pad from purple to cream per user request. Added `cat-parking` for CatIcon category displays; timeline and AI surfaces that explicitly render category emoji still do so. Checked standalone browser preview. Claim released.

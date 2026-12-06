@@ -89,6 +89,7 @@ const SOURCES = {
   'cat-fun': require('../../../assets/icons/cat-fun.png'),
   'cat-stay': require('../../../assets/icons/cat-stay.png'),
   'cat-transit': require('../../../assets/icons/cat-transit.png'),
+  'cat-parking': require('../../../assets/icons/cat-parking.png'),
   'ui-camera': require('../../../assets/icons/ui-camera.png'),
   'ui-pencil': require('../../../assets/icons/ui-pencil.png'),
   'ui-trash': require('../../../assets/icons/ui-trash.png'),

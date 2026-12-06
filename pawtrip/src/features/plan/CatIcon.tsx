@@ -13,6 +13,7 @@ const HAS_ICON: Partial<Record<CatKey, IconName>> = {
   fun: 'cat-fun',
   stay: 'cat-stay',
   transit: 'cat-transit',
+  parking: 'cat-parking',
   food: 'cat-food',
   sights: 'cat-sights',
 };

@@ -846,3 +846,6 @@ Halal and kosher: `exec-46599a95-cfe7-4e3d-a874-aa3700c1e8c3.png`, `exec-85ae9f5
 
 ### 2026-12-05 — settings navigation
 Replaced `nav-settings` with a rounded golden gear whose center forms a paw, with cream and lavender accents. Generated as a transparent single icon; 1024 master and 512 UI asset. Source: `exec-6de052f7-b6e2-44ef-84b2-e5c528f07c46.png`.
+
+### 2026-12-05 — parking and settings color
+Parking: warm sand car between parking-space lines with a paw-shaped windshield motif (`exec-bde29bad-c106-41b2-b761-5b8a033a4f60.png`); registered in CatIcon. Settings: replaced purple paw pad with cream (`exec-4ea452f9-7bb5-45cc-ba1c-c2b8dfb93a88.png`). 1024 masters and 512 UI assets.

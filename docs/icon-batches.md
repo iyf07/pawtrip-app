@@ -834,3 +834,6 @@ Halal and kosher: `exec-46599a95-cfe7-4e3d-a874-aa3700c1e8c3.png`, `exec-85ae9f5
 
 ### 2026-12-05 — Empty preferences
 `empty-interest`, `empty-diet`, `empty-discover`: individually generated open blank notebook, neutral no-restrictions plate and mascot peeking over a blank map. Paws integrated into each object. Originals in `~/.codex/generated_images/01a1e05e-fe0c-76b2-a836-a350c627f44b/`: `exec-605d3be4-2ff4-45a7-8422-a563698b8d28.png`, `exec-cbf52d4a-c003-429c-814e-fa8df0dba338.png`, `exec-e28b89a0-8ab4-407e-932e-d9603ea59606.png`. 1024px masters and 512px UI assets.
+
+### 2026-12-05 — Standalone dog activities
+`dog-int-dog-park`, `dog-int-sniffing`, `dog-int-sleeping`, `dog-int-off-leash`: generated individually from the mascot reference with integrated paws, replacing scale-icon reuse in `dog-interests.ts`. Originals in `~/.codex/generated_images/01a1e05e-fe0c-76b2-a836-a350c627f44b/`: `exec-14aab95b-b45e-4735-a993-e00cd4e34d59.png`, `exec-6e6926e3-0bc3-489b-8524-376d6a0445f9.png`, `exec-df3042bc-a8d6-42cd-815b-d43322d32a1d.png`, `exec-94542363-1f43-4056-8e9b-6482a4ec9cd4.png`. 1024px masters and 512px UI assets.

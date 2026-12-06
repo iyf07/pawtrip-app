@@ -214,6 +214,8 @@ All icons are to be redone/checked against `docs/icon-style-rules.md` (rules 1�
 
 ## 6. State of the project (update whenever it changes)
 
+- 2026-12-05: Dog park, sniffing, sleeping and off-leash interests now use standalone mascot icons rather than 5-level scale art. Off-leash interest does not imply recall ability; scale redesign remains paused.
+
 - 2026-12-05: Refreshed empty interest, no-dietary-restriction and discovery icons with integrated paws. Empty diet remains a neutral plate, not a food-map or allergy icon. Five-level scales remain paused.
 
 - 2026-12-05: Refreshed dog travel-arrangement icons (with, alone, sitter) using mascot and integrated paws; checked compact 15px avatar-badge usage. Five-level scales remain paused.
@@ -436,7 +438,6 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 
 
 
-| 2026-12-05 | Codex | Standalone dog activity icons | dog-interest assets, Icon registry, dog-interests constants, docs | In progress |
 
 ### 8.3 Rules
 - **Pull before you start, push small and often**; if `git push` is rejected, rebase and re-check, never force-push.
@@ -1457,3 +1458,6 @@ Generated and integrated empty-interest, empty-diet and empty-discover icons, wi
 
 ### later 120 (Claude)
 - AI ideas sheet: "全选 / 取消全选" chip next to the score filter; it works on the ideas the filter currently shows.
+
+### 2026-12-05 (Codex) — standalone dog activity icons
+Generated and registered four mascot-based dog interest icons (dog park, sniffing, sleeping, off-leash) and removed their reuse of preference-scale images. Off-leash art uses a fenced field; no recall claim. Reviewed 28/48px in browser, tsc and ESLint passed. Claim released.

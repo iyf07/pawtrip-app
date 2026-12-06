@@ -79,21 +79,28 @@ export function PackRow({ index, enabled = true, dim = 1, onRight, onLeft, child
 }
 
 /** The name of a packing line; when it is ticked or not applicable a line is drawn through it slowly (600 ms). */
-export function PackLabel({ label, struck }: { label: string; struck: boolean }) {
+export function PackLabel({ label, struck, skipped }: { label: string; struck: boolean; skipped: boolean }) {
   const th = useTheme();
   const drag = useContext(DragContext);
   const [p] = useState(() => new Animated.Value(struck ? 1 : 0));
+  const [g] = useState(() => new Animated.Value(skipped ? 1 : 0));
+  const [tw, setTw] = useState(0);
   useEffect(() => { Animated.timing(p, { toValue: struck ? 1 : 0, duration: FADE_MS, easing: Easing.inOut(Easing.quad), useNativeDriver: false }).start(); }, [p, struck]);
-  // while the finger drags: right = the line runs left to right, left = the name greys from the right edge inward (full at the trigger distance)
+  useEffect(() => { Animated.timing(g, { toValue: skipped ? 1 : 0, duration: FADE_MS, easing: Easing.inOut(Easing.quad), useNativeDriver: false }).start(); }, [g, skipped]);
+  // while the finger drags: right = the line runs left to right, left = the letters turn grey from the right edge inward (both full at the trigger distance)
   const full = Math.max(1, (drag?.w ?? 1) * TRIGGER * DAMPING);
   const run = drag ? drag.x.interpolate({ inputRange: [0, full], outputRange: [0, 1], extrapolate: 'clamp' }) : null;
-  const grey = drag ? drag.x.interpolate({ inputRange: [-full, 0], outputRange: [1, 0], extrapolate: 'clamp' }) : null;
-  const lineW = run ? Animated.add(p, run).interpolate({ inputRange: [0, 1, 2], outputRange: ['0%', '100%', '100%'] }) : p.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] });
+  const left = drag ? drag.x.interpolate({ inputRange: [-full, 0], outputRange: [1, 0], extrapolate: 'clamp' }) : null;
+  const lineW = (run ? Animated.add(p, run) : Animated.add(p, 0)).interpolate({ inputRange: [0, 1, 2], outputRange: ['0%', '100%', '100%'] });
+  const greyW = (left ? Animated.add(g, left) : Animated.add(g, 0)).interpolate({ inputRange: [0, 1, 2], outputRange: [0, tw, tw] });
   return (
     <View style={{ flexShrink: 1, justifyContent: 'center' }}>
-      <Text weight={700} numberOfLines={2}>{label}</Text>
+      <Text weight={700} numberOfLines={2} onLayout={(e) => setTw(e.nativeEvent.layout.width)}>{label}</Text>
       <Animated.View pointerEvents="none" style={{ position: 'absolute', left: 0, top: '50%', height: 2, borderRadius: 1, backgroundColor: th.muted, width: lineW }} />
-      {grey ? <Animated.View pointerEvents="none" style={{ position: 'absolute', right: 0, top: 0, bottom: 0, backgroundColor: th.aqua, opacity: 0.75, width: grey.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }} /> : null}
+      {/* the same words in grey, shown from the right edge inward; it sits on the card's own colour so only the letters change */}
+      <Animated.View pointerEvents="none" style={{ position: 'absolute', right: 0, top: 0, bottom: 0, overflow: 'hidden', backgroundColor: th.aqua, width: greyW }}>
+        <View style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: tw, justifyContent: 'center' }}><Text weight={700} numberOfLines={2} style={{ color: th.muted }}>{label}</Text></View>
+      </Animated.View>
     </View>
   );
 }

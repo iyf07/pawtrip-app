@@ -97,7 +97,7 @@ export default function Packing() {
                   <Text weight={800} size={14} style={{ color: th.onTint }}>{done}/{total}</Text>
                 </View>
                 {g.items.map((i) => (
-                  <PackRow key={i.id} index={order.get(i.id) ?? 0} enabled={!edit} dim={i.skipped ? 0.35 : i.checked ? 0.5 : 1} onRight={() => toggle.mutate({ id: i.id, checked: !i.checked })} onLeft={() => toggle.mutate({ id: i.id, skipped: !i.skipped })}>
+                  <PackRow key={i.id} index={order.get(i.id) ?? 0} enabled={!edit} dim={i.checked ? 0.5 : 1} onRight={() => toggle.mutate({ id: i.id, checked: !i.checked })} onLeft={() => toggle.mutate({ id: i.id, skipped: !i.skipped })}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 40 }}>
                     {edit ? (
                       <>
@@ -113,7 +113,7 @@ export default function Packing() {
                       <>
                         <Pressable onPress={() => toggle.mutate({ id: i.id, checked: !i.checked })} accessibilityRole="checkbox" accessibilityState={{ checked: i.checked }} accessibilityLabel={i.label} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                           {i.source === 'ai' ? <AiTag /> : i.source === 'template' ? <FamilyTag name={home.name} /> : null}
-                          <PackLabel label={i.label} struck={i.checked} />
+                          <PackLabel label={i.label} struck={i.checked} skipped={i.skipped} />
                         </Pressable>
                         {i.source === 'ai' && !inTemplate.has(`${i.category}|${i.label}`.toLowerCase()) ? <Chip label={t('packing.toTemplate')} onPress={() => toTemplate.mutate({ category: i.category, label: i.label }, { onError: () => toast(t('common.saveFailed')) })} /> : null}
                       </>

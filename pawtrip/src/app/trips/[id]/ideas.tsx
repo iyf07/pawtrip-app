@@ -1,5 +1,8 @@
-import { useEffect, useState, type ComponentRef } from 'react';
-import { Pressable, View } from 'react-native';
+import { useEffect, useMemo, useState, type ComponentRef } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
+
+import { Chip } from '@/components/ui/Chip';
+import type { CatKey } from '@/constants/theme';
 
 import { useSetDeleted } from '@/api/items';
 import { Button } from '@/components/ui/Button';
@@ -49,8 +52,16 @@ export default function Ideas() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { lang } = useT();
   const score = useScoreItems(trip.id);
-  const checkFit = () => score.mutate(lang, { onSuccess: (n) => toast(t('fit.checked', { n })), onError: () => toast(t('common.saveFailed')) });
-  const ideas = items.filter((i) => isLive(i) && isIdea(i));
+  // the menu stays open with a spinner on the action while the audit runs, then closes with the result
+  const checkFit = () => { if (!score.isPending) score.mutate(lang, { onSuccess: (n) => { setMenuOpen(false); toast(t('fit.checked', { n })); }, onError: () => { setMenuOpen(false); toast(t('common.saveFailed')); } }); };
+  const all = items.filter((i) => isLive(i) && isIdea(i));
+  // filter by category and by score, and optionally sort by score (best first)
+  const [cat, setCat] = useState<CatKey | null>(null);
+  const [min, setMin] = useState(0);
+  const [byScore, setByScore] = useState(false);
+  const cats = useMemo(() => [...new Set(all.map((i) => i.cat))], [all]);
+  const ideas = all.filter((i) => (!cat || i.cat === cat) && (min === 0 || (i.fitScore ?? 0) >= min)).sort((a, b) => (byScore ? (b.fitScore ?? -1) - (a.fitScore ?? -1) : 0));
+  const scored = all.some((i) => i.fitScore != null);
   const deleted = items.filter((i) => !isLive(i)).sort((a, b) => (b.deletedAt ?? 0) - (a.deletedAt ?? 0));
 
   async function restore(i: ItemView) {
@@ -66,6 +77,14 @@ export default function Ideas() {
     <TabBody max={1100}>
       {!itemsLoading && !itemsError && ideas.length > 0 ? (
         <View ref={setCardEl} collapsable={false} style={{ marginTop: 16 }}>
+          {all.length > 3 ? (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 12, alignItems: 'center' }}>
+              <Chip label={t('fit.all')} on={!cat && min === 0 && !byScore} onPress={() => { setCat(null); setMin(0); setByScore(false); }} />
+              {cats.length > 1 ? cats.map((c) => <Chip key={c} icon={<CatIcon cat={c} size={18} />} label="" on={cat === c} onPress={() => setCat(cat === c ? null : c)} />) : null}
+              {scored ? [6, 9].map((m) => <Chip key={m} label={t(m === 6 ? 'fit.6' : 'fit.9')} on={min === m} onPress={() => setMin(min === m ? 0 : m)} />) : null}
+              {scored ? <Chip icon={<Icon name="tab-members" size={18} />} label={t('ideas.sortFit')} on={byScore} onPress={() => setByScore((v) => !v)} /> : null}
+            </ScrollView>
+          ) : null}
           <BentoCard tone={tone.tone}>
             {ideas.map((i, n) => <IdeaRow key={i.id} item={i} first={n === 0} selecting={edit} selected={multi.sel.includes(i.id)} onToggle={() => multi.flip(i.id)} />)}
           </BentoCard>
@@ -97,7 +116,7 @@ export default function Ideas() {
         <Text weight={800} size={22} style={{ marginBottom: 12 }}>{t('ai.assistant')}</Text>
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <BentoAction icon={<Icon name="tab-plan" size={36} />} label={t('ideas.ai.title')} onPress={() => { setMenuOpen(false); setAiOpen(true); }} />
-          <BentoAction icon={<Icon name="tab-members" size={36} />} label={t('fit.check')} onPress={() => { setMenuOpen(false); checkFit(); }} />
+          <BentoAction icon={score.isPending ? <ActivityIndicator color={th.onTint} /> : <Icon name="tab-members" size={36} />} label={score.isPending ? t('fit.checking') : t('fit.check')} onPress={checkFit} />
         </View>
       </Sheet>
       <AiIdeasSheet visible={aiOpen} onClose={() => setAiOpen(false)} />

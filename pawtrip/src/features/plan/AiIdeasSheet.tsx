@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import type { CatKey } from '@/constants/theme';
-import { Pressable, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import { useAiIdeas, useSaveIdeas, type IdeaDraft, type IdeaError } from '@/api/ideas';
 import { Button } from '@/components/ui/Button';
@@ -9,6 +9,7 @@ import { Sheet } from '@/components/ui/Sheet';
 import { Meta, Text } from '@/components/ui/Text';
 import { useToast } from '@/components/ui/Toast';
 import { useTripCtx } from '@/features/trip/TripContext';
+import { useTheme } from '@/hooks/use-theme';
 import { useT, type Key } from '@/i18n';
 import { keepNear } from '@/lib/near';
 
@@ -22,6 +23,7 @@ import { CatIcon } from './CatIcon';
 export function AiIdeasSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const { t, lang } = useT();
   const toast = useToast();
+  const th = useTheme();
   const { trip } = useTripCtx();
   const search = useAiIdeas(trip.id);
   const save = useSaveIdeas(trip.id);
@@ -82,7 +84,8 @@ export function AiIdeasSheet({ visible, onClose }: { visible: boolean; onClose: 
 
   return (
     <Sheet visible={visible} tall onClose={() => { if (!busy) onClose(); }} footer={footer}>
-      <Text weight={800} size={22}>{t('ideas.ai.title')}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><Text weight={800} size={22}>{t('ideas.ai.title')}</Text>{running ? <ActivityIndicator color={th.gold} /> : null}</View>
+      {running ? <Text weight={700} color="muted" style={{ marginTop: 6 }}>{t('ideas.ai.searching')}</Text> : null}
       {list ? (
         <View style={{ marginTop: 8 }}>
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>

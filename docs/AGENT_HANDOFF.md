@@ -432,6 +432,8 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 ### 8.2 Active work (claims) — add a row when you start, delete it when you finish
 | Since | Agent | What | Files / area | Status |
 |---|---|---|---|---|
+| 2026-12-06 | Codex | Five-level environment scale icons | scale-noise-1 through 5 masters and assets | In progress |
+
 
 
 
@@ -1560,3 +1562,4 @@ Generated remaining six relationship assets and registered all ten `rel-*` icons
 
 ### 2026-12-06 (Codex) — departure scale redesign
 User resumed five-level scale redesign. Replaced `scale-morning-1..5` with matching paw-shaped clock art showing 6, 8, 10, 13 and 15 o'clock respectively, respecting displayed ranges; standalone 32px browser preview. All other scale sets remain to be redesigned. Claim released.
+- AI ideas dedupe: `ai-ideas` also skips ideas whose name contains / is contained in an existing or previously shown one, or that share the street address of an existing item. Ideas page: filter chips (category icons, 6+/9+ score) and "sort by score" (shown with more than 3 ideas). Fit check and AI search now show progress (spinner on the action; spinner + "正在搜索…" in the AI ideas sheet). Daily AI limits raised to 60 (plan-trip 30).

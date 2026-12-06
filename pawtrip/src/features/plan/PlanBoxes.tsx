@@ -180,7 +180,7 @@ export function PlanBoxes({ width }: { width: number }) {
         <View style={{ gap: 10 }}>
           <View style={{ flexDirection: 'row', gap: 10 }}>
             <BentoAction icon={<Icon name="tab-plan" size={36} />} label={t('plan.ai.title')} onPress={() => { setMenu(false); setAi(true); }} />
-            {canCheck ? <BentoAction icon={<Icon name="tab-members" size={36} />} label={t('fit.check')} onPress={() => { setMenu(false); score.mutate(lang, { onSuccess: (n) => toast(t('fit.checked', { n })), onError: () => toast(t('common.saveFailed')) }); }} /> : null}
+            {canCheck ? <BentoAction icon={score.isPending ? <ActivityIndicator color={th.onTint} /> : <Icon name="tab-members" size={36} />} label={score.isPending ? t('fit.checking') : t('fit.check')} onPress={() => { if (!score.isPending) score.mutate(lang, { onSuccess: (n) => { setMenu(false); toast(t('fit.checked', { n })); }, onError: () => { setMenu(false); toast(t('common.saveFailed')); } }); }} /> : null}
           </View>
           {planned > 0 ? <View style={{ flexDirection: 'row' }}><BentoAction danger icon={<Icon name="tab-ideas" size={36} />} label={t('plan.clearAll')} onPress={() => { setMenu(false); setAsk(true); }} /></View> : null}
         </View>

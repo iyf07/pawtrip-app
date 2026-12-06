@@ -849,3 +849,6 @@ Replaced `nav-settings` with a rounded golden gear whose center forms a paw, wit
 
 ### 2026-12-05 — parking and settings color
 Parking: warm sand car between parking-space lines with a paw-shaped windshield motif (`exec-bde29bad-c106-41b2-b761-5b8a033a4f60.png`); registered in CatIcon. Settings: replaced purple paw pad with cream (`exec-4ea452f9-7bb5-45cc-ba1c-c2b8dfb93a88.png`). 1024 masters and 512 UI assets.
+
+### 2026-12-05 — spouse relationship
+`rel-spouse`: interlocking gold rings with integrated cream paw, transparent UI asset and master; source `exec-d63ee78f-017c-400d-b25d-4e5e80edfd7c.png`. Not registered or used yet; complete other relationship icons before uniform integration.

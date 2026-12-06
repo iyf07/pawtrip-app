@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type ComponentRef, type RefObject } from 'react';
 import { Animated, Easing, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 
 import { Avatar, DogAvatar } from '@/components/ui/Avatar';
@@ -18,7 +18,7 @@ const MAX = 4;
 
 /** Everyone on the trip as ONE row of overlapping avatars (people first, then dogs); extra faces collapse into "+N".
  *  `expandable`: tap the row and a panel with every face and its name opens over the title; tap again and it folds back. */
-export function TripFaces({ trip, size, max, expandable, open, onOpenChange, sideWidth = 68, headerWidth, bare }: { /** folded: draw nothing (another button sits there); the title still opens the faces */ bare?: boolean; trip: Source; size?: number; max?: number; expandable?: boolean; open?: boolean; onOpenChange?: (open: boolean) => void; sideWidth?: number; headerWidth?: number }) {
+export function TripFaces({ trip, size, max, expandable, open, onOpenChange, sideWidth = 68, headerWidth, headerRef, bare }: { headerRef?: RefObject<ComponentRef<typeof View> | null>; /** folded: draw nothing (another button sits there); the title still opens the faces */ bare?: boolean; trip: Source; size?: number; max?: number; expandable?: boolean; open?: boolean; onOpenChange?: (open: boolean) => void; sideWidth?: number; headerWidth?: number }) {
   const { t } = useT();
   const th = useTheme();
   const { wide } = useLayout();
@@ -51,7 +51,7 @@ export function TripFaces({ trip, size, max, expandable, open, onOpenChange, sid
   );
   if (!expandable) return row;
 
-  return <FaceGroup faces={faces} size={SIZE} open={!!open} onToggle={() => onOpenChange?.(!open)} room={headerWidth ? headerWidth - sideWidth - 24 : Math.min(width - 32 - sideWidth - 8, 560)} centerRoom={headerWidth ? headerWidth - 2 * sideWidth - 16 : undefined} headerWidth={headerWidth} face={face} bare={!!bare} />;
+  return <FaceGroup faces={faces} size={SIZE} open={!!open} onToggle={() => onOpenChange?.(!open)} room={headerWidth ? headerWidth - sideWidth - 24 : Math.min(width - 32 - sideWidth - 8, 560)} centerRoom={headerWidth ? headerWidth - 2 * sideWidth - 16 : undefined} headerWidth={headerWidth} headerRef={headerRef} face={face} bare={!!bare} />;
 }
 
 const CELL = 72; // widest a face's cell ever gets (its name)
@@ -91,7 +91,7 @@ function FaceCell({ f, i, count, open, size, cell, foldedLeft, openLeft, face, g
 }
 
 /** At most two faces and a "+N" circle; opened, the faces spread to the left in one row (replacing the title), each with its name. */
-function FaceGroup({ faces, size, open, onToggle, room, centerRoom, headerWidth, face, bare }: { centerRoom?: number; bare: boolean; faces: Face[]; size: number; open: boolean; onToggle: () => void; room: number; headerWidth?: number; face: (f: Face, s: number) => React.ReactNode }) {
+function FaceGroup({ faces, size, open, onToggle, room, centerRoom, headerWidth, headerRef, face, bare }: { headerRef?: RefObject<ComponentRef<typeof View> | null>; centerRoom?: number; bare: boolean; faces: Face[]; size: number; open: boolean; onToggle: () => void; room: number; headerWidth?: number; face: (f: Face, s: number) => React.ReactNode }) {
   const th = useTheme();
   const { t } = useT();
   const [q] = useState(() => new Animated.Value(1)); // the "+N" circle
@@ -114,12 +114,22 @@ function FaceGroup({ faces, size, open, onToggle, room, centerRoom, headerWidth,
     if (open) dur(o, 1, 220, 180);
     else dur(o, 0, 100, 0);
   }, [open, o]);
+  // where the header's middle is, measured from this group's left edge (the opened row takes the title's place, centred on the header)
+  const me = useRef<ComponentRef<typeof View>>(null);
+  const [mid, setMid] = useState<number | null>(null);
+  useEffect(() => {
+    if (!open) return;
+    const h = headerRef?.current;
+    if (!me.current || !h) return;
+    me.current.measureInWindow((x) => h.measureInWindow((hx, _y, hw) => setMid(hx + hw / 2 - x)));
+  }, [open, headerWidth, headerRef]);
   const slotLeft = (k: number) => k * (size + overlap);
   // centred in the header while it fits between the two side buttons; wider than that it sits against the right edge and grows to the left
-  const rowStart = headerWidth && count * cell <= (centerRoom ?? 0) ? groupW + 16 - headerWidth / 2 - (count * cell) / 2 : groupW + 8 - count * cell;
+  const rowStart = headerWidth && count * cell <= (centerRoom ?? 0) ? (mid ?? groupW + 16 - headerWidth / 2) - (count * cell) / 2 : groupW + 8 - count * cell;
   const scrollLeft = groupW + 8 - room;
   return (
     <Pressable
+      ref={me}
       accessibilityRole="button"
       accessibilityState={{ expanded: open }}
       accessibilityLabel={`${t('people', { n: faces.filter((f) => f.person).length })} · ${t('dogs', { n: faces.filter((f) => !f.person).length })}`}

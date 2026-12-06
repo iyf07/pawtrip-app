@@ -1,5 +1,5 @@
 import { Tabs, router, useLocalSearchParams, usePathname } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Animated, Easing, View } from 'react-native';
 
 import { useTrip, useTripRealtime } from '@/api/trips';
@@ -46,6 +46,7 @@ export default function TripLayout() {
   const th = useTheme();
   const { wide, medium } = useLayout();
   const [headerW, setHeaderW] = useState(0);
+  const headerRef = useRef<ComponentRef<typeof View>>(null); // the faces centre themselves on this
   const [facesOpen, setFacesOpen] = useState(false); // the opened face group replaces the title
   const [titleFade] = useState(() => new Animated.Value(1));
   useTripRealtime(id);
@@ -96,7 +97,7 @@ export default function TripLayout() {
         size={wide ? "full" : "narrow"}
         contentStyle={{ paddingHorizontal: 0 }}
         top={
-          <View onLayout={(e) => setHeaderW(Math.round(e.nativeEvent.layout.width))}><Header
+          <View ref={headerRef} collapsable={false} onLayout={(e) => setHeaderW(Math.round(e.nativeEvent.layout.width))}><Header
             bottomPad={4}
             left={back}
             sideWidth={wide ? 144 : 68}
@@ -110,7 +111,7 @@ export default function TripLayout() {
             titleAccessibilityLabel={trip.name}
             right={
               <View>
-                <TripFaces trip={trip} expandable open={facesOpen} onOpenChange={setFacesOpen} sideWidth={wide ? 144 : 68} headerWidth={headerW || undefined} bare={last === 'ideas'} />
+                <TripFaces trip={trip} expandable open={facesOpen} onOpenChange={setFacesOpen} sideWidth={wide ? 144 : 68} headerWidth={headerW || undefined} headerRef={headerRef} bare={last === 'ideas'} />
                 {last === 'ideas' && !facesOpen ? <View style={{ position: 'absolute', right: 0, top: -6 }}><IdeasAdd status={trip.status} /></View> : null}
               </View>
             }

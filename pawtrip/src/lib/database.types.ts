@@ -39,6 +39,33 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_suggested: {
+        Row: {
+          created_at: string
+          title_key: string
+          trip_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          title_key: string
+          trip_id: string
+        }
+        Update: {
+          created_at?: string
+          title_key?: string
+          trip_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_suggested_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "trips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       buddies: {
         Row: {
           accepted_at: string | null
@@ -427,6 +454,8 @@ export type Database = {
           edited_by: string | null
           emoji: string | null
           end_min: number | null
+          fit_note: string | null
+          fit_score: number | null
           id: string
           lat: number | null
           lon: number | null
@@ -462,6 +491,8 @@ export type Database = {
           edited_by?: string | null
           emoji?: string | null
           end_min?: number | null
+          fit_note?: string | null
+          fit_score?: number | null
           id?: string
           lat?: number | null
           lon?: number | null
@@ -496,6 +527,8 @@ export type Database = {
           edited_by?: string | null
           emoji?: string | null
           end_min?: number | null
+          fit_note?: string | null
+          fit_score?: number | null
           id?: string
           lat?: number | null
           lon?: number | null

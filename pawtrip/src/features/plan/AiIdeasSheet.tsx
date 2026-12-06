@@ -11,7 +11,9 @@ import { useTripCtx } from '@/features/trip/TripContext';
 import { useT, type Key } from '@/i18n';
 import { keepNear } from '@/lib/near';
 
+import { Chip } from '@/components/ui/Chip';
 import { AiTag } from './AiTag';
+import { FitBadge } from './FitBadge';
 import { SelectDot } from './Multi';
 import { catEmoji } from './model';
 
@@ -27,6 +29,7 @@ export function AiIdeasSheet({ visible, onClose }: { visible: boolean; onClose: 
   const [picked, setPicked] = useState<number[]>([]);
   const [checking, setChecking] = useState(false);
   const [failed, setFailed] = useState<IdeaError | null>(null);
+  const [min, setMin] = useState(0); // the member filters by score; nothing is hidden for them
   const busy = search.isPending || checking || save.isPending;
 
   const run = () => {
@@ -67,15 +70,18 @@ export function AiIdeasSheet({ visible, onClose }: { visible: boolean; onClose: 
       <Text weight={800} size={22}>{t('ideas.ai.title')}</Text>
       {list ? (
         <View style={{ marginTop: 8 }}>
-          {list.map((i, n) => (
+          <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>
+            {[0, 6, 9].map((m) => <Chip key={m} label={t(m === 0 ? 'fit.all' : m === 6 ? 'fit.6' : 'fit.9')} on={min === m} onPress={() => setMin(m)} />)}
+          </View>
+          {list.map((i, n) => ({ i, n })).filter(({ i }) => i.score >= min).map(({ i, n }) => (
             <Pressable key={`${i.title}-${n}`} onPress={() => flip(n)} accessibilityRole="checkbox" accessibilityState={{ checked: picked.includes(n) }} accessibilityLabel={i.title} style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start', paddingVertical: 10 }}>
               <SelectDot on={picked.includes(n)} />
               <Text plain size={20}>{catEmoji(i.cat)}</Text>
               <View style={{ flex: 1, minWidth: 0 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><AiTag /><Text weight={800} style={{ flexShrink: 1 }}>{i.title}</Text></View>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><AiTag /><FitBadge score={i.score} long /><Text weight={800} style={{ flexShrink: 1 }}>{i.title}</Text></View>
                 {i.time_note ? <Meta weight={700}>{i.time_note}</Meta> : null}
                 <Meta numberOfLines={1}>{i.where}</Meta>
-                {i.why ? <Meta>{i.why}</Meta> : null}
+                {i.score_note ? <Meta>{i.score_note}</Meta> : i.why ? <Meta>{i.why}</Meta> : null}
               </View>
             </Pressable>
           ))}

@@ -3,7 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 
 /** One proposed entry from the planner. `day` is an index into the trip's days; times are minutes after midnight. */
-export type DraftItem = { day: number; title: string; cat: string; start_min: number; end_min: number; why: string; where: string; lat?: number; lon?: number };
+export type DraftItem = { day: number; title: string; cat: string; start_min: number; end_min: number; why: string; where: string; score: number; score_note: string; lat?: number; lon?: number };
 export type PlanDraft = { items: DraftItem[]; days: string[] };
 
 /** Why a generation failed, from the Edge Function's error code. */

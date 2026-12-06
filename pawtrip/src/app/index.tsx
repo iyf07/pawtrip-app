@@ -6,6 +6,7 @@ import { useMyProfile, useSettings } from '@/api/profile';
 import { useCreateItem, useItems } from '@/api/items';
 import { useRecommendations } from '@/api/recommend';
 import { useTrips, type TripListItem } from '@/api/trips';
+import { FitBadge } from '@/features/plan/FitBadge';
 import { AvatarStack, DogStack } from '@/components/ui/Avatar';
 import { Icon } from '@/components/ui/Icon';
 import { Header, Screen } from '@/components/ui/Screen';
@@ -141,11 +142,11 @@ export default function Home() {
   const create = useCreateItem(trip?.id);
   const [added, setAdded] = useState<string[]>([]);
   const ideas = (rec.data?.items ?? []).filter((s) => !!s.place); // an idea without a place is no idea
-  async function addIdea(s: { title: string; cat: string; place: string }) {
+  async function addIdea(s: { title: string; cat: string; place: string; score?: number; score_note?: string }) {
     if (!trip || added.includes(s.title)) return;
     setAdded((a) => [...a, s.title]);
     try {
-      await create.mutateAsync({ trip_id: trip.id, type: typeOfCat(s.cat as CatKey), cat: s.cat, title: s.title.slice(0, 120), addr: s.place, emoji: catEmoji(s.cat) });
+      await create.mutateAsync({ trip_id: trip.id, type: typeOfCat(s.cat as CatKey), cat: s.cat, title: s.title.slice(0, 120), addr: s.place, emoji: catEmoji(s.cat), fit_score: s.score ?? null, fit_note: s.score_note ?? null });
       toast(t('toast.ideaSaved'));
     } catch {
       setAdded((a) => a.filter((x) => x !== s.title));
@@ -158,7 +159,7 @@ export default function Home() {
         <View key={s.title} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, borderTopWidth: i ? 1.5 : 0, borderStyle: 'dashed', borderColor: th.line, opacity: rec.refresh.isPending ? 0.5 : 1 }}>
           <CatIcon cat={s.cat as CatKey} size={28} />
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text weight={800} size={TYPE.body} numberOfLines={1} style={{ color: th.onTint }}>{s.title}</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><FitBadge score={s.score} /><Text weight={800} size={TYPE.body} numberOfLines={1} style={{ color: th.onTint, flexShrink: 1 }}>{s.title}</Text></View>
             <Text weight={700} size={TYPE.meta} numberOfLines={1} color="muted">{s.place}</Text>
             <Text size={TYPE.meta} numberOfLines={2} color="muted">{s.why}</Text>
           </View>

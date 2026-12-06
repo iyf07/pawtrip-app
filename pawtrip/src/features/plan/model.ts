@@ -37,6 +37,8 @@ export const ALONE_CAP_MIN: Record<number, number> = { 1: 0, 2: 60, 3: 240, 4: 3
 export type ItemRow = {
   source?: string | null;
   url?: string | null;
+  fit_score?: number | null;
+  fit_note?: string | null;
   id: string;
   trip_id: string;
   type: string;
@@ -74,6 +76,9 @@ export type ItemView = {
   /** drafted by the AI planner */
   ai: boolean;
   url: string;
+  /** how well it fits the group's preferences, 0-10, and why */
+  fitScore: number | null;
+  fitNote: string;
   id: string;
   type: ItemType;
   cat: CatKey;
@@ -137,6 +142,8 @@ export function buildItems(rows: ItemRow[], days: string[]): ItemView[] {
         checkOutEnd: stayFrom == null ? null : r.check_out_end_min,
         ai: r.source === 'ai-plan',
         url: r.url ?? '',
+        fitScore: r.fit_score ?? null,
+        fitNote: r.fit_note ?? '',
         addr: r.addr,
         notes: r.notes,
         travel: r.travel_min,

@@ -430,6 +430,8 @@ dogs (list page on phone, profile view/edit); my profile (view/edit); settings; 
 
 
 
+| 2026-12-05 | Codex | Dog trip-arrangement icons | dog-with, dog-alone, dog-sitter assets and docs | In progress |
+
 ### 8.3 Rules
 - **Pull before you start, push small and often**; if `git push` is rejected, rebase and re-check, never force-push.
 - **Deploying**: check 8.2 (no one else mid-deploy), pull, verify, deploy, then say so in the log. If two agents change the same area, merge before deploying.
@@ -1425,3 +1427,7 @@ Generated happy, neutral, unhappy states using the approved brown-and-white masc
 ### later 115 (Claude)
 - AI ideas: new Edge Function `ai-ideas` (any trip member; ~20 new ideas per call: plain name, street address, why, and `time_note` for anything with a fixed time). Ideas page has an "AI 想法" tile → `AiIdeasSheet`: pick any, they are saved as ideas (source `ai-plan`, AI tag) with the time put at the top of the notes, a map link, and addresses geocoded + kept within 50 miles (`lib/near.ts`, also used by `PlanAISheet`).
 - No repeats: table `ai_suggested(trip_id, title_key)` (migration 20261205200000) records every title the AI showed; `ai-ideas` and the home `recommend` function exclude it plus every existing item title (deleted too) in the prompt and in a server-side filter. Deploys: `supabase functions deploy ai-ideas|recommend`. Not seen in the browser; not run against Gemini yet.
+
+### later 116 (Claude)
+- Match score 0-10 (`items.fit_score` / `fit_note`, migration 20261205210000). Bands: 9-10 almost a must, 6-8 go if there is time, 3-5 optional, 0-2 not recommended / red flag (`FitBadge`, `fitBand`). Preferences are priorities, not strict rules: nothing is hidden or gated by the server; `ai-ideas`, `plan-trip` and `recommend` return every idea/entry with a score + one-line reason (sorted by score) and the user decides. AI ideas sheet has filter chips (all / 6+ / 9+); the AI plan draft has tick boxes (≤2 start unticked); home picks show the badge.
+- New Edge Function `score-items` + `useScoreItems`: audits every existing entry of the trip against everyone's and the dogs' preferences and stores score + reason (admin write, no edited_by change). Buttons: "匹配度审核" on the ideas page and as a plan box. Badges appear on timeline blocks, to-do lines, idea rows and the detail. Not seen in the browser; not run against Gemini yet.

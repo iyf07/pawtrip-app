@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
 import { useRemoveAi } from '@/api/items';
+import { useScoreItems } from '@/api/ideas';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { ConfirmSheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
@@ -20,11 +21,12 @@ import { isIdea, isLive } from './model';
 
 /** The bottom of the phone plan page: every other place and action as a 1×1 box, two per row. */
 export function PlanBoxes({ width }: { width: number }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const th = useTheme();
   const toast = useToast();
   const { trip, items } = useTripCtx();
   const clear = useRemoveAi(trip.id);
+  const score = useScoreItems(trip.id);
   const [ai, setAi] = useState(false);
   const [ask, setAsk] = useState(false);
   const planned = items.filter((i) => isLive(i) && i.ai).length; // what the AI drafted, plan entries and ideas
@@ -36,6 +38,7 @@ export function PlanBoxes({ width }: { width: number }) {
     { key: 'map', icon: 'pin-stop', label: t('tab.map'), tone: 'mint', color: th.softMint, transform: true, onPress: () => go('map') },
     { key: 'group', icon: 'tab-members', label: t('tab.group'), tone: 'squad', color: th.squad, transform: true, onPress: () => go('group') },
     ...(true ? [{ key: 'ai', icon: 'tab-plan' as IconName, label: t('plan.ai.title'), tone: 'peach' as Tone, color: th.peach, onPress: () => setAi(true) }] : []),
+    ...(items.some((i) => isLive(i) && i.type !== 'stay' && i.type !== 'transit') ? [{ key: 'fit', icon: 'tab-members' as IconName, label: t('fit.check'), tone: 'lime' as Tone, color: th.lime, onPress: () => score.mutate(lang, { onSuccess: (n) => toast(t('fit.checked', { n })), onError: () => toast(t('common.saveFailed')) }) }] : []),
     ...(planned > 0 ? [{ key: 'clear', icon: 'tab-ideas' as IconName, label: t('plan.clearAll'), tone: 'peach' as Tone, color: th.peach, onPress: () => setAsk(true) }] : []),
   ];
   const { col: w, row: h } = bentoUnits(width - 32); // the same 1×1 as the circle and home pages

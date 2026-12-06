@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { useApplyDraft } from '@/api/items';
 import { usePlanDraft, type PlanDraft, type PlanError } from '@/api/plan';
@@ -15,6 +15,8 @@ import { parseIso, weekdayShort } from '@/lib/dates';
 import { keepNear } from '@/lib/near';
 
 import { catEmoji } from './model';
+import { FitBadge } from './FitBadge';
+import { SelectDot } from './Multi';
 import { DayChips, TimeField } from './TimeFields';
 
 /** The leader describes what they want (optional); Gemini drafts the whole trip from everyone's preferences, the dogs' traits,
@@ -32,6 +34,8 @@ export function PlanAISheet({ visible, onClose }: { visible: boolean; onClose: (
   const [fromDay, setFromDay] = useState(0); // planning runs from (this day, start time) to (that day, end time)
   const [toDay, setToDay] = useState(Math.max(0, days.length - 1));
   const [draft, setDraft] = useState<PlanDraft | null>(null);
+  const [off, setOff] = useState<string[]>([]); // entries the leader unticked (low fits start unticked)
+  const keyOf = (i: { day: number; start_min: number }) => `${i.day}-${i.start_min}`;
   const [failed, setFailed] = useState<PlanError | null>(null);
 
   const [checking, setChecking] = useState(false);
@@ -45,7 +49,7 @@ export function PlanAISheet({ visible, onClose }: { visible: boolean; onClose: (
         setChecking(true);
         try {
           const ok = await verify(d);
-          if (ok.items.length === 0) setFailed('generic'); else setDraft(ok);
+          if (ok.items.length === 0) setFailed('generic'); else { setDraft(ok); setOff(ok.items.filter((i) => i.score <= 2).map(keyOf)); }
         } finally { setChecking(false); }
       },
       onError: (e) => setFailed((e as { kind?: PlanError }).kind ?? 'generic'),
@@ -53,7 +57,9 @@ export function PlanAISheet({ visible, onClose }: { visible: boolean; onClose: (
   };
   const add = () => {
     if (!draft) return;
-    apply.mutate(draft, {
+    const chosen = { ...draft, items: draft.items.filter((i) => !off.includes(keyOf(i))) };
+    if (chosen.items.length === 0) return;
+    apply.mutate(chosen, {
       onSuccess: (n) => { setDay(Math.min(...draft.items.map((i) => i.day))); setDraft(null); setRequest(''); onClose(); toast(t('plan.ai.added', { n })); },
       onError: () => toast(t('common.saveFailed')),
     });
@@ -62,7 +68,7 @@ export function PlanAISheet({ visible, onClose }: { visible: boolean; onClose: (
   const byDay = draft ? draft.days.map((iso, day) => ({ iso, day, list: draft.items.filter((i) => i.day === day) })).filter((d) => d.list.length > 0) : [];
   const footer = draft ? (
     <View style={{ gap: 8, paddingHorizontal: 16, paddingBottom: 16 }}>
-      <Button label={t('plan.ai.add', { n: draft.items.length })} block loading={apply.isPending} onPress={add} />
+      <Button label={t('plan.ai.add', { n: draft.items.length - off.length })} block loading={apply.isPending} onPress={add} />
       <Button label={t('plan.ai.again')} variant="text" disabled={apply.isPending} loading={generate.isPending || checking} onPress={run} />
     </View>
   ) : (
@@ -80,14 +86,15 @@ export function PlanAISheet({ visible, onClose }: { visible: boolean; onClose: (
             <View key={d.iso} style={{ marginTop: 14 }}>
               <Text weight={800} size={13} color="muted">{`${weekdayShort(d.iso, locale)} ${parseIso(d.iso).getMonth() + 1}/${parseIso(d.iso).getDate()}`}</Text>
               {d.list.map((i) => (
-                <View key={`${i.day}-${i.start_min}`} style={{ flexDirection: 'row', gap: 10, marginTop: 8 }}>
+                <Pressable key={keyOf(i)} onPress={() => setOff((o) => (o.includes(keyOf(i)) ? o.filter((x) => x !== keyOf(i)) : [...o, keyOf(i)]))} accessibilityRole="checkbox" accessibilityState={{ checked: !off.includes(keyOf(i)) }} accessibilityLabel={i.title} style={{ flexDirection: 'row', gap: 10, marginTop: 8, opacity: off.includes(keyOf(i)) ? 0.5 : 1 }}>
+                  <SelectDot on={!off.includes(keyOf(i))} />
                   <Text plain size={22}>{catEmoji(i.cat)}</Text>
                   <View style={{ flex: 1, minWidth: 0 }}>
-                    <Text weight={800}>{i.title}</Text>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><FitBadge score={i.score} long /><Text weight={800} style={{ flexShrink: 1 }}>{i.title}</Text></View>
                     <Meta weight={700}>{fmtRange(i.start_min, i.end_min)}{i.where ? ` · ${i.where}` : ''}</Meta>
-                    {i.why ? <Meta>{i.why}</Meta> : null}
+                    {i.score_note ? <Meta>{i.score_note}</Meta> : i.why ? <Meta>{i.why}</Meta> : null}
                   </View>
-                </View>
+                </Pressable>
               ))}
             </View>
           ))}

@@ -20,8 +20,10 @@ import { TYPE } from '@/constants/type';
 import { useT, type Key } from '@/i18n';
 import { weekdayShort } from '@/lib/dates';
 import { relTime } from '@/lib/format';
+import { useScoreItems } from '@/api/ideas';
 import { AiIdeasSheet } from '@/features/plan/AiIdeasSheet';
 import { MultiBar, SelectDot, useMulti } from '@/features/plan/Multi';
+import { FitBadge } from '@/features/plan/FitBadge';
 import { AiTag } from '@/features/plan/AiTag';
 import { CatIcon } from '@/features/plan/CatIcon';
 
@@ -39,6 +41,9 @@ export default function Ideas() {
 
   const multi = useMulti();
   const [aiOpen, setAiOpen] = useState(false);
+  const { lang } = useT();
+  const score = useScoreItems(trip.id);
+  const checkFit = () => score.mutate(lang, { onSuccess: (n) => toast(t('fit.checked', { n })), onError: () => toast(t('common.saveFailed')) });
   const ideas = items.filter((i) => isLive(i) && isIdea(i));
   const deleted = items.filter((i) => !isLive(i)).sort((a, b) => (b.deletedAt ?? 0) - (a.deletedAt ?? 0));
 
@@ -81,7 +86,7 @@ export default function Ideas() {
         null
       )}
 
-      {!itemsLoading && !itemsError ? <View style={{ flexDirection: 'row', marginTop: 16 }}><BentoAction icon={<Icon name="tab-plan" size={40} />} label={t('ideas.ai.title')} onPress={() => setAiOpen(true)} /></View> : null}
+      {!itemsLoading && !itemsError ? <View style={{ flexDirection: 'row', marginTop: 16 }}><BentoAction icon={<Icon name="tab-plan" size={40} />} label={t('ideas.ai.title')} onPress={() => setAiOpen(true)} /><BentoAction icon={<Icon name="tab-members" size={40} />} label={t('fit.check')} onPress={checkFit} /></View> : null}
       <AiIdeasSheet visible={aiOpen} onClose={() => setAiOpen(false)} />
 
       {deleted.length > 0 ? (
@@ -134,6 +139,7 @@ function IdeaRow({ item, first, selecting, selected, onToggle }: { item: ItemVie
       <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           {item.ai ? <AiTag /> : null}
+          <FitBadge score={item.fitScore} />
           <Text weight={800} size={TYPE.body} numberOfLines={2} style={{ flexShrink: 1 }}>{item.title}</Text>
         </View>
         <Meta numberOfLines={1}>{t(`cat.${item.cat}` as Key)} · {when}</Meta>

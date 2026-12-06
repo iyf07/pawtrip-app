@@ -6,7 +6,7 @@ import { catEmoji, typeOfCat } from '@/features/plan/model';
 
 import { useItemMutation } from './items';
 
-export type IdeaDraft = { title: string; cat: string; where: string; why: string; time_note: string; lat?: number; lon?: number };
+export type IdeaDraft = { title: string; cat: string; where: string; why: string; time_note: string; score: number; score_note: string; lat?: number; lon?: number };
 export type IdeaError = 'rate' | 'off' | 'busy' | 'generic';
 
 async function ask(tripId: string, request: string, lang: 'zh' | 'en'): Promise<IdeaDraft[]> {
@@ -36,10 +36,24 @@ export const useSaveIdeas = (tripId: string | undefined) =>
       ...(i.lat != null && i.lon != null ? { lat: i.lat, lon: i.lon } : {}),
       notes: [i.time_note, i.why].filter(Boolean).join('\n'),
       url: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${i.title} ${i.where}`)}`,
+      fit_score: i.score,
+      fit_note: i.score_note,
       confirmed: false,
       source: 'ai-plan',
     }));
     const { error } = await supabase.from('items').insert(rows);
     if (error) throw error;
     return rows.length;
+  });
+
+/** Score every entry the trip already has against the group's and the dogs' preferences (stored on each entry). Resolves to how many were scored. */
+export const useScoreItems = (tripId: string | undefined) =>
+  useItemMutation(tripId, async (lang: 'zh' | 'en') => {
+    const { data, error } = await supabase.functions.invoke('score-items', { body: { tripId, lang } });
+    if (error) {
+      let code = '';
+      try { code = (await (error as { context?: Response }).context?.json())?.error ?? ''; } catch { /* no body */ }
+      throw Object.assign(new Error(code || 'score_failed'), { kind: (code === 'rate_limited' ? 'rate' : code === 'model_rate_limited' ? 'busy' : 'generic') as IdeaError });
+    }
+    return (data as { scored: number }).scored;
   });

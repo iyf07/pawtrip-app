@@ -45,6 +45,7 @@ import { Icon, type IconName } from '@/components/ui/Icon';
 
 import { CatIcon } from './CatIcon';
 import { AiTag } from './AiTag';
+import { FitBadge } from './FitBadge';
 import { WhenFields, type When } from './TimeFields';
 import { InfoTip } from '@/components/ui/InfoTip';
 
@@ -246,6 +247,7 @@ function Detail({ item }: { item: ItemView }) {
           </Text>
         </View>
         {item.ai ? <AiTag size={12} /> : null}
+        <FitBadge score={item.fitScore} size={12} long />
       </View>
 
       {conflicts.map((o) => alert(th.dangerBg, t('item.overlap', { name: o.title, min: overlapMin(item, o) }), 'ui-warning'))}
@@ -407,6 +409,8 @@ function Detail({ item }: { item: ItemView }) {
           </View>
         </View>,
       )}
+
+      {item.fitScore != null && item.fitNote ? <Meta style={{ marginTop: 8 }}>{item.fitNote}</Meta> : null}
 
       {item.url ? row(
         'pin-stop',

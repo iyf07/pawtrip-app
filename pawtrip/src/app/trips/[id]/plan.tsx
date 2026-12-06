@@ -27,6 +27,7 @@ import { parseIso, todayIso, weekdayShort } from '@/lib/dates';
 import { tempOut, useWeather } from '@/lib/weather';
 import { Reveal } from '@/components/ui/Reveal';
 import { MultiBar, SelectDot, useMulti } from '@/features/plan/Multi';
+import { FitBadge } from '@/features/plan/FitBadge';
 import { AiTag } from '@/features/plan/AiTag';
 import { PlanActions } from '@/features/plan/PlanActions';
 import { DayHeader, DayStrip, DayWindow, useDayBox } from '@/features/plan/DayBox';
@@ -192,6 +193,7 @@ export default function Plan() {
               <Text weight={800} size={TYPE.meta} color="muted" numberOfLines={1} style={{ textDecorationLine: done ? 'line-through' : 'none' }}>{fmtRange(it.start!, it.end ?? it.start! + 60)}</Text>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 {it.ai ? <AiTag /> : null}
+                <FitBadge score={it.fitScore} />
                 <Text weight={800} size={TYPE.body} numberOfLines={2} style={{ flex: 1, textDecorationLine: done ? 'line-through' : 'none' }}>{it.title}</Text>
               </View>
             </View>
@@ -542,6 +544,7 @@ function Block({ item, col, n, travel, index, y0 }: { y0: number; item: ItemView
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1, paddingRight: n > 1 ? 0 : 44 }}>
           <Text plain size={short ? 16 : 18}>{catEmoji(item.cat)}</Text>
           {item.ai ? <AiTag /> : null}
+          <FitBadge score={item.fitScore} />
           <Text weight={item.confirmed ? 800 : 700} size={15} numberOfLines={short ? 1 : 2} style={{ flexShrink: 1 }}>
             {item.title}
           </Text>

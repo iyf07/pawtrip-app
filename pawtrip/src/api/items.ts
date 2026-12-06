@@ -43,6 +43,8 @@ export type NewItem = {
   check_out_min?: number | null;
   check_in_end_min?: number | null;
   check_out_end_min?: number | null;
+  fit_score?: number | null;
+  fit_note?: string | null;
   lat?: number | null;
   lon?: number | null;
 };
@@ -97,6 +99,8 @@ export const useApplyDraft = (tripId: string | undefined) =>
       date: days[i.day],
       start_min: i.start_min,
       end_min: i.end_min,
+      fit_score: i.score,
+      fit_note: i.score_note,
       confirmed: true,
       source: 'ai-plan',
     }));

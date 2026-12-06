@@ -1474,3 +1474,4 @@ Generated and registered four mascot-based dog interest icons (dog park, sniffin
 ### later 122 (Claude)
 - AI ideas now arrive in 4 batches of 5 (`ai-ideas` takes `count` and `more`; later batches skip the daily quota but need a first batch from the last 15 min). Each batch is geocoded/gated and appended to the list as it arrives; a later batch failing keeps what came in.
 - Ideas pencil turns into the save/check icon (label "完成") while editing. Not browser-verified.
+- Plan page multi-select toggle is now the same pencil/check round button (MultiBar).

@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useDeleteMany } from '@/api/items';
 import { Text } from '@/components/ui/Text';
 import { useToast } from '@/components/ui/Toast';
-import { BentoAction } from '@/features/circle/Bento';
+import { BentoAction, RoundButton } from '@/features/circle/Bento';
 import { useTripCtx } from '@/features/trip/TripContext';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
@@ -36,14 +36,11 @@ export function SelectDot({ on }: { on: boolean }) {
 /** "Select" / "Done" toggle and, when something is chosen, the red delete tile. */
 export function MultiBar({ m, count }: { m: ReturnType<typeof useMulti>; count: number }) {
   const { t } = useT();
-  const th = useTheme();
   if (count === 0) return null;
   return (
     <View style={{ gap: 10 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
-        <Pressable onPress={m.on ? m.stop : m.start} accessibilityRole="button" hitSlop={8} style={{ paddingHorizontal: 12, paddingVertical: 6 }}>
-          <Text weight={800} color="muted" size={14} style={{ color: th.text }}>{t(m.on ? 'multi.done' : 'multi.select')}</Text>
-        </Pressable>
+        <RoundButton icon={m.on ? 'ui-save' : 'ui-pencil'} label={m.on ? t('family.done') : t('ideas.edit')} onPress={m.on ? m.stop : m.start} />
       </View>
       {m.on && m.sel.length > 0 ? <View style={{ flexDirection: 'row' }}><BentoAction danger label={`${t('item.remove')} (${m.sel.length})`} onPress={m.remove} /></View> : null}
     </View>

@@ -858,3 +858,6 @@ Generated transparent assets and 1024/512 variants for lover (`exec-8fc20952-dbd
 
 ### 2026-12-06 — packing category icons
 Replaced all nine `pack-*` placeholders: docs (9c7f0ff2), clothes (ff3a0ab3), toiletries (44e41270), health (41651a2f), electronics (8c9ee94d), dog (e899b5ed), food (c12a7897), outdoors (43543c30), other (b95616ce). Each generated individually with a paw integrated into the object, exported transparent 512 UI and 1024 masters. Browser preview at 28px.
+
+### 2026-12-06 — remaining relationship icons
+Generated brother (f44db48c), sister (b671b18b), bestie (8035ce37), pal (237ab411), classmate (0272fff5), colleague (0c94eae6), saved UI assets and masters. All ten registered and used in relationship request notifications; current friends page has no relation selector. Standalone 28px preview.

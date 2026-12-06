@@ -7,7 +7,7 @@ import { useMyDogs } from '@/api/dogs';
 import { useFamily, useRespondFamilyInvite } from '@/api/family';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
-import { Icon } from '@/components/ui/Icon';
+import { hasIcon, Icon } from '@/components/ui/Icon';
 import { Sheet } from '@/components/ui/Sheet';
 import { Meta, Text } from '@/components/ui/Text';
 import { useToast } from '@/components/ui/Toast';
@@ -16,6 +16,11 @@ import { useT, type Key } from '@/i18n';
 
 /** Notifications above settings in the nav. For now: friend requests waiting for my answer. */
 export type NotificationPreview = { key: string; id: string; name: string; avatar: string | null; text: string };
+
+function RelationIcon({ relation }: { relation: string | null }) {
+  const name = `rel-${relation}`;
+  return hasIcon(name) ? <Icon name={name} size={28} /> : null;
+}
 
 export function NotificationBell({ size, box, radius, renderTrigger }: { size: number; box: number; radius: number; /** draw your own opener (a bento tile) instead of the bell: the total, a way to open the full list, and a preview of the newest items */ renderTrigger?: (info: { count: number; open: () => void; items: NotificationPreview[] }) => ReactNode }) {
   const { t } = useT();
@@ -128,6 +133,7 @@ export function NotificationBell({ size, box, radius, renderTrigger }: { size: n
               <View key={`rel-${b.userId}`} style={{ gap: 8, paddingVertical: 12, borderTopWidth: 1.5, borderStyle: 'dashed', borderColor: th.line }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                   <Avatar id={b.userId} name={b.name} url={b.avatar} size={44} />
+                  <RelationIcon relation={b.relationProposed} />
                   <Text weight={800} size={16} style={{ flex: 1 }}>{t('friend.relAsks', { name: b.name, rel: t(`rel.${b.relationProposed}` as Key) })}</Text>
                 </View>
                 <View style={{ flexDirection: 'row', gap: 8, paddingLeft: 56 }}>

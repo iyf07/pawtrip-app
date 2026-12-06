@@ -5,6 +5,8 @@ import { View } from 'react-native';
 import { useMyProfile, useSettings } from '@/api/profile';
 import { useCreateItem, useItems } from '@/api/items';
 import { useDress } from '@/api/dress';
+import { useFamily } from '@/api/family';
+import { byCategory, useTripPacking } from '@/api/packing';
 import { useRecommendations } from '@/api/recommend';
 import { useTrips, type TripListItem } from '@/api/trips';
 import { FitBadge } from '@/features/plan/FitBadge';
@@ -55,6 +57,10 @@ export default function Home() {
   const items = useItems(trip?.id, days).items;
   const wx = weather.data?.[days[dayIdx] ?? ''];
   const dress = useDress(trip?.id);
+  const home = useFamily().data?.home ?? null;
+  const packing = useTripPacking(trip?.id, home?.id);
+  const packGroups = byCategory(packing.data ?? []);
+  const packDone = (packing.data ?? []).filter((i) => i.checked).length;
   const unit = settings.data?.temp_unit === 'C' ? 'C' : 'F';
 
   const { col, row: phoneRow } = bentoUnits(width);
@@ -128,6 +134,31 @@ export default function Home() {
       </View>
     </Tile>
   );
+
+  // my household's packing list for this trip: done / all, then the categories
+  const packingTile = trip && home ? (
+    <Tile index={2} width={wide ? 2 * box + BENTO_GAP : width} height={row} tone="butter" accessibilityLabel={t('packing.title')} onPress={() => router.push({ pathname: '/trips/[id]/packing' as '/trips/[id]/plan', params: { id: trip.id } })}>
+      <View style={pad}>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <View style={{ flex: 1 }}><TileHeader ink={th.onTint} title={t('packing.title')} /></View>
+          {packing.data && packing.data.length > 0 ? <Text weight={800} size={TYPE.body} style={{ color: th.onTint }}>{packDone}/{packing.data.length}</Text> : null}
+        </View>
+        {packGroups.length === 0 ? <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="mascot-ideas" size={56} /></View> : (
+          <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignContent: 'center', gap: 8 }}>
+            {packGroups.slice(0, 6).map((g) => {
+              const d = g.items.filter((i) => i.checked).length;
+              return (
+                <View key={g.category} style={{ flexDirection: 'row', gap: 6, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.6)', opacity: d === g.items.length ? 0.55 : 1 }}>
+                  <Text weight={700} size={TYPE.meta} style={{ color: th.onTint }}>{g.category}</Text>
+                  <Text weight={800} size={TYPE.meta} style={{ color: th.onTint }}>{d}/{g.items.length}</Text>
+                </View>
+              );
+            })}
+          </View>
+        )}
+      </View>
+    </Tile>
+  ) : null;
 
   // what is on now and what comes next, across the whole trip (before it starts: just the first thing)
   const nowLin = underway ? dayIdx * 1440 + nowMinutesIn(trip?.tz) : -1;
@@ -208,12 +239,14 @@ export default function Home() {
             {heroTile}
             {wide ? (
               <>
-                <View style={{ flexDirection: 'row', gap: BENTO_GAP, alignItems: 'flex-start' }}>{weatherTile}{scheduleTile}</View>
+                <View style={{ flexDirection: 'row', gap: BENTO_GAP, alignItems: 'flex-start' }}>{weatherTile}{packingTile}</View>
+                <View style={{ flexDirection: 'row', gap: BENTO_GAP, alignItems: 'flex-start' }}>{scheduleTile}</View>
                 {recommendTile}
               </>
             ) : (
               <>
                 {weatherTile}
+                {packingTile}
                 {scheduleTile}
                 {recommendTile}
               </>
